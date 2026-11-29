@@ -7486,6 +7486,48 @@ function Turnstile({ onToken, resetKey }) {
   if (!TURNSTILE_KEY) return null;
   return <div ref={ref} style={{ display:"flex", justifyContent:"center", margin:"0 0 14px" }}/>;
 }
+// Shown when someone opens the link from the password reset email.
+function ResetPasswordScreen({ onDone }) {
+  const [pw, setPw] = useState("");
+  const [pw2, setPw2] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  const inp = { width:"100%", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:12, padding:"13px 16px", fontSize:15, color:T.ink, outline:"none", fontFamily:sans, boxSizing:"border-box", WebkitAppearance:"none", marginBottom:12 };
+  async function submit(e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (pw.length < 8) { setError("Use at least 8 characters."); return; }
+    if (pw !== pw2) { setError("The two passwords don't match."); return; }
+    setError(""); setBusy(true);
+    const { error: upErr } = await supabase.auth.updateUser({ password: pw });
+    setBusy(false);
+    if (upErr) { setError(upErr.message || "We couldn't update your password. Please try the link again."); return; }
+    setDone(true);
+  }
+  return (
+    <div style={{ minHeight:"100svh", background:"transparent", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", padding:"40px 28px", boxSizing:"border-box", fontFamily:sans }}>
+      <div style={{ width:"100%", maxWidth:400, textAlign:"center" }}>
+        <Logo stacked size={17} align="center"/>
+        <h2 style={{ fontFamily:serif, fontSize:26, color:T.black, margin:"32px 0 10px", fontWeight:"normal" }}>{done ? "Password updated" : "Choose a new password"}</h2>
+        {done ? (
+          <>
+            <p style={{ fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 24px" }}>You're signed in with your new password.</p>
+            <button onClick={onDone} style={ctaBtn(true)}>Continue</button>
+          </>
+        ) : (
+          <form onSubmit={submit} style={{ textAlign:"left" }}>
+            <p style={{ fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 22px", textAlign:"center" }}>Pick something you haven't used before. At least 8 characters.</p>
+            <input type="password" autoComplete="new-password" value={pw} onChange={e => setPw(e.target.value)} placeholder="New password" aria-label="New password" style={inp}/>
+            <input type="password" autoComplete="new-password" value={pw2} onChange={e => setPw2(e.target.value)} placeholder="Confirm new password" aria-label="Confirm new password" style={inp}/>
+            {error && <p role="alert" style={{ fontSize:13, color:T.bad, margin:"0 0 12px" }}>{error}</p>}
+            <button type="submit" disabled={busy} style={{ ...ctaBtn(!busy), marginTop:4 }}>{busy ? "Saving…" : "Save new password"}</button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 function LoginScreen({ onWaitlist }) {
   const [inviteCode, setInviteCode] = useState(() => { try { const m = /[?&]code=([A-Za-z0-9_-]{3,40})/.exec(window.location.search); return m ? m[1].toUpperCase() : ""; } catch (e) { return ""; } });
   const [captcha, setCaptcha] = useState("");
@@ -8380,6 +8422,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
 
 // ─── ROOT ─────────────────────────────────────────────────────────────────────
 export default function SillageApp() {
+  const [recovering, setRecovering] = useState(() => { try { return /type=recovery/.test(window.location.hash); } catch (e) { return false; } });
   const [appScreen, setAppScreen] = useState("loading"); // loading | waitlist | login | onboarding | app
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState("Discover");
@@ -8454,6 +8497,7 @@ export default function SillageApp() {
     supabase.auth.getSession().then(({ data: { session } }) => routeSession(session));
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (_event === "PASSWORD_RECOVERY") setRecovering(true);
       routeSession(session);
     });
 
@@ -8887,6 +8931,7 @@ export default function SillageApp() {
   if (typeof window !== "undefined" && (window.location.hash === "#brands" || /^\/brands\/?$/.test(window.location.pathname))) return <BrandSubmitPage/>;
   // Public Black Friday sales page (memoironskin.com/black-friday). No account needed.
   if (typeof window !== "undefined" && (window.location.hash === "#black-friday" || /^\/black-friday\/?$/.test(window.location.pathname))) return <BlackFridayPage/>;
+  if (recovering) return <ResetPasswordScreen onDone={() => { try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {} setRecovering(false); }}/>;
   if (appScreen === "loading") return <LoadingScreen/>;
   if (appScreen === "waitlist" && wantsJoinLink()) return <LoginScreen onWaitlist={() => { window.location.href = window.location.pathname; }}/>;
   if (appScreen === "waitlist" && Date.now() < BF_LANDING_UNTIL) return <BlackFridayPage landing/>;
