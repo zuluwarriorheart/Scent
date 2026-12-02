@@ -245,6 +245,7 @@ function Icon({ name, size=18, color=T.mid }) {
   const s = { width:size, height:size, display:"inline-flex", alignItems:"center", justifyContent:"center", flexShrink:0 };
   const icons = {
     finished: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>,
+    swap: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg>,
     bottle: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6M8 3v2.5c0 .5-.5 1-1 1.5L6 8.5C5.5 9 5 9.5 5 10v10a1 1 0 001 1h12a1 1 0 001-1V10c0-.5-.5-1-1-1.5l-1-1.5c-.5-.5-1-1-1-1.5V3"/><path d="M5 13h14"/></svg>,
     travel: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3h4v3h-4z"/><rect x="7" y="6" width="10" height="15" rx="2.5"/><path d="M7 12h10"/></svg>,
     sample: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3h4M9 3v1.5a1 1 0 01-.3.7L7 7v12a1 1 0 001 1h8a1 1 0 001-1V7l-1.7-1.8a1 1 0 01-.3-.7V3"/><path d="M7 11h10"/><circle cx="12" cy="15" r="1" fill={color} stroke="none"/></svg>,
@@ -806,17 +807,18 @@ const STATUSES = [
   { key:"sample_finished", label:"Sample, finished", iconName:"finished", group:"sample" },
   { key:"smelled",         label:"Smelled",           iconName:"nose",     group:"tried"  },
   { key:"tried_skin",      label:"Tried on skin",     iconName:"skin",     group:"tried"  },
+  { key:"up_to_swap",      label:"Up to swap",        iconName:"swap",     group:"swap"   },
 ];
 // A fragrance can hold several statuses at once (e.g. own the sample, wishlist the bottle, smelled on a blotter).
 // Bottle and Sample each hold one status at a time; Smelled can hold both. `primaryStatus` is the single status the cards and badges show.
-const STATUS_PRIORITY = ["bottle_owned","bottle_finished","travel_have","travel_finished","sample_have","sample_finished","bottle_wishlist","travel_wishlist","sample_wishlist","tried_skin","smelled"];
+const STATUS_PRIORITY = ["bottle_owned","bottle_finished","travel_have","travel_finished","sample_have","sample_finished","bottle_wishlist","travel_wishlist","sample_wishlist","tried_skin","smelled","up_to_swap"];
 const primaryStatus = arr => STATUS_PRIORITY.find(k => (arr || []).includes(k)) || null;
 const isFinishedSet = arr => (arr || []).some(k => k === "bottle_finished" || k === "travel_finished" || k === "sample_finished");
 function toggleStatus(arr, key) {
   const cur = arr || [], def = STATUSES.find(x => x.key === key);
   if (!def) return cur;
   if (cur.includes(key)) return cur.filter(k => k !== key);
-  const keep = def.group === "tried" ? cur : cur.filter(k => ((STATUSES.find(x => x.key === k) || {}).group) !== def.group);
+  const keep = (def.group === "tried" || def.group === "swap") ? cur : cur.filter(k => ((STATUSES.find(x => x.key === k) || {}).group) !== def.group);
   return [...keep, key];
 }
 const SIZES_ML = [2,5,10,15,30,50,75,100];
@@ -826,8 +828,9 @@ function StatusSelector({ value, onChange, size, onSize }) {
     { title:"Travel size", items:STATUSES.filter(s=>s.group==="travel") },
     { title:"Sample", items:STATUSES.filter(s=>s.group==="sample") },
     { title:"Smelled",items:STATUSES.filter(s=>s.group==="tried")  },
+    { title:"Swap", items:STATUSES.filter(s=>s.group==="swap") },
   ];
-  const SHORT = { bottle_owned:"Own", bottle_wishlist:"Wishlist", sample_have:"Own", sample_wishlist:"Wishlist", travel_have:"Own", travel_wishlist:"Wishlist", travel_finished:"Finished", bottle_finished:"Finished", sample_finished:"Finished", smelled:"On blotter", tried_skin:"Tried on skin" };
+  const SHORT = { bottle_owned:"Own", bottle_wishlist:"Wishlist", sample_have:"Own", sample_wishlist:"Wishlist", travel_have:"Own", travel_wishlist:"Wishlist", travel_finished:"Finished", bottle_finished:"Finished", sample_finished:"Finished", smelled:"On blotter", tried_skin:"Tried on skin", up_to_swap:"Up to swap" };
   return (
     <div>
       {groups.map((g,gi) => (
@@ -5390,11 +5393,11 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
   const [subF,setSubF]=useState("");
   const TABS=[["all","All"],["bottle","Bottles"],["travel","Travel size"],["sample","Samples"],["kit","Discovery kits"]];
   const PRE={bottle:["bottle_owned","bottle_wishlist","bottle_finished"],travel:["travel_have","travel_wishlist","travel_finished"],sample:["sample_have","sample_wishlist","sample_finished"]};
-  const SUBS=ctab==="all"?[["smelled","Smelled on blotter"],["tried_skin","Tried on skin"],["finished","Finished"],["wishlist","Wishlist"]]:[["own","Own"],["wishlist","Wishlist"],["finished","Finished"]];
+  const SUBS=ctab==="all"?[["smelled","Smelled on blotter"],["tried_skin","Tried on skin"],["finished","Finished"],["wishlist","Wishlist"],["swap","Up to swap"]]:[["own","Own"],["wishlist","Wishlist"],["finished","Finished"],["swap","Up to swap"]];
   const has=(id,k)=>((sets||{})[id]||[]).includes(k);
   const mineSet=f=>(sets||{})[f.id]||[];
   const inTab=f=>ctab==="all"?!!(userStatuses[f.id]||reactions[f.id]):mineSet(f).some(k=>(PRE[ctab]||[]).includes(k));
-  const subOk=(f,k)=>{const st=mineSet(f);if(!k)return true;
+  const subOk=(f,k)=>{const st=mineSet(f);if(!k)return true;if(k==="swap")return st.includes("up_to_swap");
     if(ctab==="all")return k==="smelled"?st.includes("smelled"):k==="tried_skin"?st.includes("tried_skin"):k==="finished"?isFinishedSet(st):st.some(x=>/_wishlist$/.test(x));
     const P=PRE[ctab]||[];return k==="own"?st.includes(P[0]):k==="wishlist"?st.includes(P[1]):st.includes(P[2]);};
   const rxOk=(f,k)=>!k||reactions[f.id]===k;
@@ -8012,12 +8015,34 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
   const [editing, setEditing] = useState(false);
   const [match, setMatch] = useState(null);
   const [matchInfo, setMatchInfo] = useState(false);
+  const [swaps, setSwaps] = useState(null);   // fragrances another member has marked Up to swap
 
   useEffect(() => {
     setMatch(null); setMatchInfo(false);
     if (isSillage || isSelf) return;
     let live = true;
     supabase.rpc("taste_match", { p_username: username }).then(({ data, error }) => { if (live && !error && data && data[0]) setMatch(data[0]); });
+    return () => { live = false; };
+  }, [username]);
+
+  useEffect(() => {
+    setSwaps(null);
+    if (isSillage || isSelf) return;
+    let live = true;
+    (async () => {
+      try {
+        const { data, error } = await supabase.rpc("member_swaps", { p_username: username });
+        if (!live || error || !data || !data.length) { if (live) setSwaps([]); return; }
+        const ids = data.map(r => r.fragrance_id);
+        const r2 = await fetchFragRows(sel => supabase.from("fragrances").select(sel).in("id", ids));
+        if (!live) return;
+        if (r2.error || !r2.data) { setSwaps([]); return; }
+        const byId = {}; r2.data.map(mapFrag).forEach(m => { byId[m.id] = m; });
+        if (fragSink.fn) fragSink.fn(Object.values(byId));
+        setSwaps(ids.map(id => byId[id]).filter(Boolean));
+        setTab(t => (t === "posts" ? "lists" : t));
+      } catch (e) { if (live) setSwaps([]); }
+    })();
     return () => { live = false; };
   }, [username]);
 
@@ -8065,7 +8090,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
   const stats = [[member.followers || 0, "followers"], [member.following || 0, "following"]];
   if (isSelf) stats.push([Object.keys(userStatuses || {}).length, "fragrances"]);
   else if (mock && !real) stats.push([Object.keys(member.statuses || {}).length, "fragrances"]);
-  const tabs = isSillage ? ["posts", "reviews"] : isSelf ? ["stats", "lists", "reviews", "posts"] : real ? ["posts"] : ["reviews", "layering", "collection", "in common"];
+  const tabs = isSillage ? ["posts", "reviews"] : isSelf ? ["stats", "lists", "reviews", "posts"] : real ? (swaps && swaps.length ? ["lists", "posts"] : ["posts"]) : ["reviews", "layering", "collection", "in common"];
 
   const initials = isSillage ? "m." : (member.username || member.name || "?").slice(0, 2).toUpperCase();
 
@@ -8216,11 +8241,18 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
             <TasteProfile entries={journalEntries || []} userStatuses={userStatuses || {}} reactions={reactions || {}} fragrances={fragrances} wears={wears} onOpenFrag={onOpenFrag}/>
           </>)}
 
+          {!editing && tab === "lists" && !isSelf && swaps && swaps.length > 0 && (
+            <div>
+              <ProfileListRow name="Up to swap" items={swaps} last initials={initials} username={member.username} onOpenFrag={onOpenFrag} userStatuses={userStatuses || {}}/>
+            </div>
+          )}
+
           {!editing && tab === "lists" && isSelf && (() => {
             const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
             const st = id => (statusSets || {})[id] || [];
             const LISTS = [
               ["Bottles", f => st(f.id).includes("bottle_owned")],
+              ["Up to swap", f => st(f.id).includes("up_to_swap")],
               ["Travel sizes", f => st(f.id).includes("travel_have")],
               ["Samples", f => st(f.id).includes("sample_have")],
               ["Smelled on blotter", f => st(f.id).includes("smelled")],
