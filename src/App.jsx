@@ -2940,10 +2940,10 @@ async function renderFragranceCard(frag, fmt, bg) {
   // Section A: bottle + accords
   const accords = [...(frag.accords || [])].sort((a, b) => b.v - a.v).slice(0, 6);
   const aTop = Math.max(top + (sub ? 176 : 130), qy + plate + 50);
-  const footBottom = H - (story ? 260 : 80), notesBottom = footBottom - 56, gap = square ? 22 : 16, labelH = square ? 46 : 54, tgap = 16;
+  const footBottom = H - (story ? 260 : square ? 64 : 80), notesBottom = footBottom - 56, gap = square ? 22 : 16, labelH = square ? 54 : 54, tgap = 16;
   const rowsAll = prepped.filter(t => t.tiles.length || t.extra.length);
   const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? labelH : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
-  const hMax = story ? 540 : square ? 270 : 330, hMin = accords.length ? (square ? 235 : 300) : 150, cellTarget = story ? 170 : 130;
+  const hMax = story ? 780 : square ? 245 : 520, hMin = accords.length ? (story ? 620 : square ? 235 : 430) : 150, cellTarget = story ? 150 : 100;
   const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - rowsAll.length * cellTarget));
   let ax = pad, aw = W - pad*2;
   if (bottle) {
@@ -2959,11 +2959,11 @@ async function renderFragranceCard(frag, fmt, bg) {
   }
   if (accords.length >= 3) {
     g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink; g.textAlign = "left";
-    g.fillText("MAIN ACCORDS", ax, aTop + 14); g.globalAlpha = 1;
+    g.fillText("SCENT ACCORDS", ax, aTop + 14); g.globalAlpha = 1;
     drawAccordBloom(g, accords, ax, aTop + 28, aw, hA - 28, ink, bg[2]);
   } else if (accords.length) {
     g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink; g.textAlign = "left";
-    g.fillText("MAIN ACCORDS", ax, aTop + 14); g.globalAlpha = 1;
+    g.fillText("SCENT ACCORDS", ax, aTop + 14); g.globalAlpha = 1;
     accords.forEach((a, i) => {
       const y = aTop + 40 + i * 64;
       g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; g.textAlign = "left"; g.fillText(String(a.n).toLowerCase(), ax, y + 28);
