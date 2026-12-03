@@ -2823,7 +2823,7 @@ const SHARE_FORMATS = [
   { id:"portrait", label:"Portrait", sub:"1080 × 1350 · feed", w:1080, h:1350 },
   { id:"story", label:"Story", sub:"1080 × 1920 · stories", w:1080, h:1920 },
 ];
-const SHARE_BG = [ ["cream","Cream","#FAF7F5","#1A1420"], ["white","White","#FFFFFF","#1A1420"], ["mist","Mist","#E8EDF1","#1A1420"], ["sage","Sage","#E6ECE3","#1A1420"], ["lavender","Lavender","#ECE8F3","#1A1420"], ["butter","Butter","#F7F0DC","#1A1420"], ["auto","Auto","",""] ];
+const SHARE_BG = [ ["cream","Cream","#FAF7F5","#1A1420"], ["white","White","#FFFFFF","#1A1420"], ["black","Black","#0A0A0A","#F6F0F7"], ["mist","Mist","#CFE0EC","#1A1420"], ["sage","Sage","#C9DCC3","#1A1420"], ["lavender","Lavender","#D9CDEB","#1A1420"], ["butter","Butter","#F3E2A9","#1A1420"], ["auto","Auto","",""] ];
 const AUTO_TINTS = { pink:"mist", peony:"mist", peach:"mist", blossom:"mist", rose:"mist", lychee:"mist", litchi:"mist", papaya:"butter", turmeric:"butter", sesame:"butter", maple:"butter", lemongrass:"sage", oregano:"sage", shiso:"sage", olive:"sage", fern:"sage", wisteria:"lavender", passion:"lavender", lavender:"lavender", iris:"lavender", violet:"lavender" };
 function loadShareImg(src) { return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
 async function renderNotesCard(frag, fmt, bg) {
@@ -2835,7 +2835,7 @@ async function renderNotesCard(frag, fmt, bg) {
   const c = document.createElement("canvas"); c.width = fmt.w; c.height = fmt.h;
   const g = c.getContext("2d");
   g.fillStyle = bg[2]; g.fillRect(0, 0, fmt.w, fmt.h);
-  const ink = bg[3], dark = bg[0] === "night", pad = 80, tall = fmt.h > fmt.w;
+  const ink = bg[3], dark = bg[0] === "night" || bg[0] === "black", pad = 80, tall = fmt.h > fmt.w;
   g.textAlign = "left"; g.fillStyle = ink;
   const top = tall ? (fmt.h > 1500 ? 200 : 110) : 90;
   g.globalAlpha = 0.6; g.font = "500 26px 'DM Sans Variable', sans-serif";
@@ -2858,8 +2858,8 @@ async function renderNotesCard(frag, fmt, bg) {
     const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
     const o = oc.getContext("2d");
     o.filter = "brightness(1.05)"; o.drawImage(im, 0, 0, oc.width, oc.height); o.filter = "none";
-    o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + Math.round(cell*0.035) + "px)";
-    const ins = cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
+    o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + (dark ? 0 : Math.round(cell*0.035)) + "px)";
+    const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
     g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x, y); g.restore();
     g.fillStyle = ink; g.font = "500 30px 'Fraunces Variable', Georgia, serif"; g.textAlign = "center";
     g.fillText(list[i].n, x + cell/2, y + cell + 40);
@@ -2879,7 +2879,7 @@ const CARD_ACCENTS = ["#C9206B", "#8C6BB1", "#6FA38A", "#D9A441", "#5F8FB4"];
 function fragShareUrl(frag) { return "https://www.memoironskin.com/?f=" + encodeURIComponent(frag.id); }
 // Full fragrance card: bottle (when we have a permitted image), main accords, notes and a QR code back to the fragrance.
 async function renderFragranceCard(frag, fmt, bg) {
-  const W = fmt.w, H = fmt.h, pad = 80, ink = bg[3], dark = bg[0] === "night", story = fmt.id === "story", square = fmt.id === "square";
+  const W = fmt.w, H = fmt.h, pad = 80, ink = bg[3], dark = bg[0] === "night" || bg[0] === "black", story = fmt.id === "story", square = fmt.id === "square";
   const seen = [], list = [];
   allNoteList(frag.notes).forEach(x => { const u = notePhotoFor(x.n); if (u && !seen.includes(u)) { seen.push(u); list.push({ n:x.n, u }); } });
   list.splice(6);
@@ -2911,7 +2911,7 @@ async function renderFragranceCard(frag, fmt, bg) {
     const dw = bottle.width * sc, dh = bottle.height * sc;
     const oc = document.createElement("canvas"); oc.width = Math.round(dw); oc.height = Math.round(dh);
     const o = oc.getContext("2d"); o.drawImage(bottle, 0, 0, oc.width, oc.height);
-    o.globalCompositeOperation = "destination-in"; const ins = Math.min(dw, dh) * 0.03; o.filter = "blur(" + Math.round(ins) + "px)";
+    o.globalCompositeOperation = "destination-in"; const ins = dark ? 0 : Math.min(dw, dh) * 0.03; o.filter = "blur(" + Math.round(ins) + "px)";
     o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, dw - ins*2, dh - ins*2, Math.min(dw, dh) * 0.12); o.fill();
     g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, pad, aTop + (hA - dh)/2); g.restore();
     ax = pad + bw + 56; aw = W - pad - ax;
@@ -2943,8 +2943,8 @@ async function renderFragranceCard(frag, fmt, bg) {
       const x2 = (W - rowW)/2 + k*(cell+gap);
       const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
       const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
-      o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + Math.round(cell*0.035) + "px)";
-      const ins = cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
+      o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + (dark ? 0 : Math.round(cell*0.035)) + "px)";
+      const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
       g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x2, y); g.restore();
       g.fillStyle = ink; g.font = "500 " + (cell < 130 ? 20 : 26) + "px 'Fraunces Variable', Georgia, serif"; g.textAlign = "center";
       let lab = it.n; while (g.measureText(lab).width > cell + gap - 4 && lab.length > 4) lab = lab.slice(0, -2);
@@ -3011,7 +3011,7 @@ function ShareNotesButton({ frag }) {
           </div>
           <Lbl mb={8}>Background</Lbl>
           <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:16 }}>
-            {SHARE_BG.map(b => <button key={b[0]} onClick={() => setBgId(b[0])} style={{ ...selBtn(bgId === b[0]), minHeight:44 }}><span style={{ width:14, height:14, borderRadius:7, background:b[0]==="auto"?"conic-gradient(#F6E6EA,#E6ECE3,#ECE8F3,#F7F0DC,#F6E6EA)":b[2], border:"1px solid #bbb", display:"inline-block" }}/>{b[1]}</button>)}
+            {SHARE_BG.map(b => <button key={b[0]} onClick={() => setBgId(b[0])} style={{ ...selBtn(bgId === b[0]), minHeight:44 }}><span style={{ width:14, height:14, borderRadius:7, background:b[0]==="auto"?"conic-gradient(#E7C9D3,#C9DCC3,#D9CDEB,#F3E2A9,#E7C9D3)":b[2], border:"1px solid #bbb", display:"inline-block" }}/>{b[1]}</button>)}
           </div>
           <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
             <button disabled={busy} onClick={() => go("download")} style={{ ...selBtn(true), minHeight:48, padding:"10px 20px" }}>{busy ? "Making…" : "Download image"}</button>
