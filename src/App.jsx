@@ -2904,9 +2904,9 @@ function drawAccordBloom(g, list, x, y, w, h, ink, bgCol) {
 async function renderFragranceCard(frag, fmt, bg) {
   const W = fmt.w, H = fmt.h, pad = 80, ink = bg[3], dark = bg[0] === "night" || bg[0] === "black", story = fmt.id === "story", square = fmt.id === "square";
   const N = frag.notes || {};
-  let tiers = [["TOP", N.top], ["MIDDLE", N.mid], ["BASE", N.base]].filter(t => (t[1] || []).length);
-  if (!tiers.length && (N.all || []).length) tiers = [["NOTES", N.all]];
-  const MAXT = 5;
+  const allN = [...(N.top || []), ...(N.mid || []), ...(N.base || []), ...(N.all || [])];
+  const tiers = allN.length ? [["NOTES", allN]] : [];
+  const MAXT = 6;
   const prepped = tiers.map(([label, arr]) => {
     const seen = [], tiles = [], extra = [];
     arr.forEach(x => { const u = notePhotoFor(x.n); if (u && !seen.includes(u) && tiles.length < MAXT) { seen.push(u); tiles.push({ n:x.n, u }); } else if (!u || !seen.includes(u)) extra.push(x.n); });
@@ -2935,8 +2935,8 @@ async function renderFragranceCard(frag, fmt, bg) {
   const aTop = top + (sub ? 176 : 130);
   const footBottom = H - (story ? 260 : square ? 50 : 56), notesBottom = footBottom - plate - 16, gap = square ? 22 : 16, labelH = square ? 54 : 54, tgap = 16;
   const rowsAll = prepped.filter(t => t.tiles.length || t.extra.length);
-  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? labelH : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
-  const hMax = story ? 780 : square ? 245 : 440, hMin = accords.length ? (story ? 620 : square ? 235 : 380) : 150, cellTarget = story ? 150 : 100;
+  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? labelH + 36 : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
+  const hMax = story ? 560 : square ? 330 : 440, hMin = accords.length ? (story ? 460 : square ? 280 : 380) : 150, cellTarget = story ? 150 : 140;
   const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - rowsAll.length * cellTarget));
   let ax = pad, aw = W - pad*2;
   if (bottle) {
@@ -2977,7 +2977,7 @@ async function renderFragranceCard(frag, fmt, bg) {
   g.fillText("memoir", pad, fy);
   g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", pad + w1 + 8, fy);
   // Notes by tier
-  const nTop = aTop + hA + (hA ? 36 : 0), labelW = square ? 130 : 150, x0 = pad + labelW;
+  const nTop = aTop + hA + (hA ? 36 : 0), x0 = pad;
   const rows = rowsAll, nr = rows.length;
   if (nr) {
     const cellW = (W - pad - x0 - gap*(MAXT-1)) / MAXT;
@@ -2985,7 +2985,7 @@ async function renderFragranceCard(frag, fmt, bg) {
     let y = nTop;
     rows.forEach((t, i) => {
       g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
-      g.fillText(t.label, pad, y + (t.tiles.length ? cell/2 + 8 : 22)); g.globalAlpha = 1;
+      g.fillText(t.label, pad, y + 14); g.globalAlpha = 1; if (t.tiles.length) y += 36;
       if (t.tiles.length) {
         t.tiles.forEach((it, k) => {
           const x = x0 + k*(cell+gap);
