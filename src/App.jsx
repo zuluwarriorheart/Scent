@@ -2919,16 +2919,9 @@ async function renderFragranceCard(frag, fmt, bg) {
   const g = c.getContext("2d");
   g.fillStyle = bg[2]; g.fillRect(0, 0, W, H);
   g.fillStyle = ink; g.textAlign = "left";
-  // QR top right
-  const qrPx = story ? 150 : 112, plate = qrPx + 28, top = story ? 200 : square ? 90 : 110, qx = W - pad - plate, qy = top - 40;
-  const qr = QR.create(fragShareUrl(frag), { errorCorrectionLevel:"M" }), mods = qr.modules, nm = mods.size, ms = qrPx / nm;
-  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(qx, qy, plate, plate, 18); g.fill();
-  g.fillStyle = "#1A1420";
-  for (let r = 0; r < nm; r++) for (let k = 0; k < nm; k++) if (mods.get(r, k)) g.fillRect(qx + 14 + k*ms, qy + 14 + r*ms, Math.ceil(ms), Math.ceil(ms));
-  g.fillStyle = ink; g.globalAlpha = 0.65; g.font = "500 20px 'DM Sans Variable', sans-serif"; g.textAlign = "center";
-  g.fillText("Scan to open", qx + plate/2, qy + plate + 28); g.globalAlpha = 1;
+  const qrPx = story ? 96 : 80, plate = qrPx + 20, top = story ? 200 : square ? 90 : 110;
   // header
-  const maxTitle = qx - pad - 30;
+  const maxTitle = W - pad*2;
   g.textAlign = "left"; g.globalAlpha = 0.6; g.font = "500 26px 'DM Sans Variable', sans-serif";
   g.fillText(String(frag.house || "").toUpperCase().split("").join(String.fromCharCode(8202)), pad, top); g.globalAlpha = 1;
   g.font = "600 66px 'Fraunces Variable', Georgia, serif";
@@ -2939,8 +2932,8 @@ async function renderFragranceCard(frag, fmt, bg) {
   if (sub) { g.globalAlpha = 0.65; g.font = "400 28px 'DM Sans Variable', sans-serif"; let ss = sub; while (g.measureText(ss).width > maxTitle && ss.length > 4) ss = ss.slice(0, -2); g.fillText(ss, pad, top + 126); g.globalAlpha = 1; }
   // Section A: bottle + accords
   const accords = [...(frag.accords || [])].sort((a, b) => b.v - a.v).slice(0, 6);
-  const aTop = Math.max(top + (sub ? 176 : 130), qy + plate + 50);
-  const footBottom = H - (story ? 260 : square ? 64 : 80), notesBottom = footBottom - 56, gap = square ? 22 : 16, labelH = square ? 54 : 54, tgap = 16;
+  const aTop = top + (sub ? 176 : 130);
+  const footBottom = H - (story ? 260 : square ? 50 : 56), notesBottom = footBottom - plate - 16, gap = square ? 22 : 16, labelH = square ? 54 : 54, tgap = 16;
   const rowsAll = prepped.filter(t => t.tiles.length || t.extra.length);
   const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? labelH : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
   const hMax = story ? 780 : square ? 245 : 520, hMin = accords.length ? (story ? 620 : square ? 235 : 430) : 150, cellTarget = story ? 150 : 100;
@@ -2970,13 +2963,20 @@ async function renderFragranceCard(frag, fmt, bg) {
       g.fillStyle = accordColor(a.n); g.beginPath(); g.roundRect(ax, y + 36, Math.max(aw * 0.18, aw * Math.min(1, a.v / 100)), 12, 6); g.fill();
     });
   }
-  // Footer wordmark
-  const fy = footBottom - 8;
-  g.textAlign = "left"; g.fillStyle = ink;
-  g.font = "500 28px 'Fraunces Variable', Georgia, serif"; const w1 = g.measureText("memoir").width;
-  g.fillText("memoir", pad, fy);
-  g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", pad + w1 + 8, fy);
-  g.textAlign = "right"; g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", W - pad, fy); g.globalAlpha = 1;
+  // Footer: QR bottom left, wordmark and address bottom right
+  const qx = pad, qy = footBottom + 8 - plate;
+  const qr = QR.create(fragShareUrl(frag), { errorCorrectionLevel:"M" }), mods = qr.modules, nm = mods.size, ms = qrPx / nm;
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(qx, qy, plate, plate, 14); g.fill();
+  g.fillStyle = "#1A1420";
+  for (let r = 0; r < nm; r++) for (let k = 0; k < nm; k++) if (mods.get(r, k)) g.fillRect(qx + 10 + k*ms, qy + 10 + r*ms, Math.ceil(ms), Math.ceil(ms));
+  g.fillStyle = ink; g.globalAlpha = 0.65; g.font = "500 20px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
+  g.fillText("Scan to open", qx + plate + 18, qy + plate/2 + 7); g.globalAlpha = 1;
+  const fy = footBottom - 30;
+  g.textAlign = "right"; g.fillStyle = ink;
+  g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; const w2 = g.measureText("on skin").width;
+  g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", W - pad, fy);
+  g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; g.fillText("memoir", W - pad - w2 - 8, fy);
+  g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", W - pad, fy + 36); g.globalAlpha = 1;
   // Notes by tier
   const nTop = aTop + hA + (hA ? 36 : 0), labelW = square ? 130 : 150, x0 = pad + labelW;
   const rows = rowsAll, nr = rows.length;
@@ -3001,7 +3001,7 @@ async function renderFragranceCard(frag, fmt, bg) {
             g.font = "500 " + fs + "px 'Fraunces Variable', Georgia, serif"; lines = []; let cur = "";
             String(it.n).split(" ").forEach(w => { const tryL = cur ? cur + " " + w : w; if (g.measureText(tryL).width <= maxLw || !cur) cur = tryL; else { lines.push(cur); cur = w; } });
             lines.push(cur);
-            if (fs <= 15 || lines.every(l => g.measureText(l).width <= maxLw)) break; fs -= 1;
+            if (fs <= 13 || (lines.length <= 2 && lines.every(l => g.measureText(l).width <= maxLw))) break; fs -= 1;
           }
           lines.slice(0, 2).forEach((ln, li) => g.fillText(ln, x + cell/2, y + cell + fs + 4 + li*(fs + 3)));
         });
