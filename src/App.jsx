@@ -2874,24 +2874,120 @@ async function renderNotesCard(frag, fmt, bg) {
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return blob;
 }
+function loadShareImgCors(src) { return new Promise(res => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
+const CARD_ACCENTS = ["#C9206B", "#8C6BB1", "#6FA38A", "#D9A441", "#5F8FB4"];
+function fragShareUrl(frag) { return "https://www.memoironskin.com/?f=" + encodeURIComponent(frag.id); }
+// Full fragrance card: bottle (when we have a permitted image), main accords, notes and a QR code back to the fragrance.
+async function renderFragranceCard(frag, fmt, bg) {
+  const W = fmt.w, H = fmt.h, pad = 80, ink = bg[3], dark = bg[0] === "night", story = fmt.id === "story", square = fmt.id === "square";
+  const seen = [], list = [];
+  allNoteList(frag.notes).forEach(x => { const u = notePhotoFor(x.n); if (u && !seen.includes(u)) { seen.push(u); list.push({ n:x.n, u }); } });
+  list.splice(6);
+  try { await document.fonts.load("600 64px 'Fraunces Variable'"); await document.fonts.load("500 28px 'DM Sans Variable'"); } catch {}
+  const [noteImgs, bottle, QR] = await Promise.all([
+    Promise.all(list.map(m => loadShareImgCors(m.u))),
+    frag.image ? loadShareImgCors(frag.image) : Promise.resolve(null),
+    import("qrcode").then(m => m.default || m),
+  ]);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = bg[2]; g.fillRect(0, 0, W, H);
+  g.fillStyle = ink; g.textAlign = "left";
+  const top = story ? 200 : square ? 90 : 110;
+  g.globalAlpha = 0.6; g.font = "500 26px 'DM Sans Variable', sans-serif";
+  g.fillText(String(frag.house || "").toUpperCase().split("").join(String.fromCharCode(8202)), pad, top); g.globalAlpha = 1;
+  g.font = "600 66px 'Fraunces Variable', Georgia, serif";
+  let title = frag.name; while (g.measureText(title).width > W - pad*2 && title.length > 4) title = title.slice(0, -2);
+  if (title !== frag.name) title += "…";
+  g.fillText(title, pad, top + 78);
+  const sub = [frag.perfumer ? "by " + frag.perfumer : "", frag.year || "", frag.concentration || ""].filter(Boolean).join("  ·  ");
+  if (sub) { g.globalAlpha = 0.65; g.font = "400 28px 'DM Sans Variable', sans-serif"; g.fillText(sub, pad, top + 126); g.globalAlpha = 1; }
+  // Section A: bottle + accords
+  const aTop = top + (sub ? 176 : 130), hA = story ? 480 : square ? 300 : 420;
+  const accords = [...(frag.accords || [])].sort((a, b) => b.v - a.v).slice(0, 5);
+  let ax = pad, aw = W - pad*2;
+  if (bottle) {
+    const bw = Math.min(hA, W * 0.36), sc = Math.min(bw / bottle.width, hA / bottle.height);
+    const dw = bottle.width * sc, dh = bottle.height * sc;
+    const oc = document.createElement("canvas"); oc.width = Math.round(dw); oc.height = Math.round(dh);
+    const o = oc.getContext("2d"); o.drawImage(bottle, 0, 0, oc.width, oc.height);
+    o.globalCompositeOperation = "destination-in"; const ins = Math.min(dw, dh) * 0.03; o.filter = "blur(" + Math.round(ins) + "px)";
+    o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, dw - ins*2, dh - ins*2, Math.min(dw, dh) * 0.12); o.fill();
+    g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, pad, aTop + (hA - dh)/2); g.restore();
+    ax = pad + bw + 56; aw = W - pad - ax;
+  }
+  if (accords.length) {
+    g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink;
+    g.fillText("MAIN ACCORDS", ax, aTop + 18); g.globalAlpha = 1;
+    const rowH = Math.min(story ? 92 : 78, (hA - 40) / accords.length);
+    accords.forEach((a, i) => {
+      const y = aTop + 40 + i * rowH;
+      g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; g.textAlign = "left"; g.fillText(String(a.n).toLowerCase(), ax, y + 28);
+      const bw2 = Math.max(aw * 0.18, aw * Math.min(1, a.v / 100));
+      g.fillStyle = CARD_ACCENTS[i % CARD_ACCENTS.length]; g.beginPath(); g.roundRect(ax, y + 38, bw2, 14, 7); g.fill();
+    });
+  }
+  // Footer geometry (QR bottom right)
+  const qrPx = story ? 150 : square ? 96 : 120, plate = qrPx + 28, footBottom = H - (story ? 260 : 80), qy = footBottom - plate;
+  // Section B: notes
+  const nTop = aTop + hA + (square ? 40 : 56);
+  if (noteImgs.some(Boolean)) {
+    g.fillStyle = ink; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.textAlign = "left"; g.fillText("NOTES", pad, nTop); g.globalAlpha = 1;
+    const items = list.map((m, i) => ({ n:m.n, im:noteImgs[i] })).filter(x => x.im);
+    const n = items.length, cols = story ? Math.min(3, n) : Math.min(6, n), rows = Math.ceil(n / cols), gap = 16, labelH = 44;
+    const availH = qy - 30 - (nTop + 28);
+    const cell = Math.max(60, Math.min(260, (W - pad*2 - gap*(cols-1)) / cols, (availH - rows*labelH - gap*(rows-1)) / rows));
+    items.forEach((it, i) => {
+      const r = Math.floor(i / cols), k = i % cols, inRow = r === rows - 1 ? n - r*cols : cols;
+      const rowW = inRow*cell + gap*(inRow-1), y = nTop + 28 + r*(cell+labelH+gap);
+      const x2 = (W - rowW)/2 + k*(cell+gap);
+      const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
+      const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
+      o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + Math.round(cell*0.035) + "px)";
+      const ins = cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
+      g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x2, y); g.restore();
+      g.fillStyle = ink; g.font = "500 " + (cell < 130 ? 20 : 26) + "px 'Fraunces Variable', Georgia, serif"; g.textAlign = "center";
+      let lab = it.n; while (g.measureText(lab).width > cell + gap - 4 && lab.length > 4) lab = lab.slice(0, -2);
+      g.fillText(lab === it.n ? lab : lab + "…", x2 + cell/2, y + cell + 32);
+    });
+  }
+  // QR plate (always dark on white so it scans on any background)
+  const qr = QR.create(fragShareUrl(frag), { errorCorrectionLevel:"M" }), mods = qr.modules, nm = mods.size, ms = qrPx / nm, qx = W - pad - plate;
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(qx, qy, plate, plate, 18); g.fill();
+  g.strokeStyle = "rgba(26,20,32,0.12)"; g.lineWidth = 2; g.stroke();
+  g.fillStyle = "#1A1420";
+  for (let r = 0; r < nm; r++) for (let k = 0; k < nm; k++) if (mods.get(r, k)) g.fillRect(qx + 14 + k*ms, qy + 14 + r*ms, Math.ceil(ms), Math.ceil(ms));
+  g.textAlign = "right"; g.fillStyle = ink; g.font = "500 26px 'Fraunces Variable', Georgia, serif";
+  g.fillText("Scan to open this fragrance", qx - 24, qy + plate/2 - 4);
+  g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", qx - 24, qy + plate/2 + 30); g.globalAlpha = 1;
+  // wordmark
+  const fy = footBottom - 8; g.textAlign = "left"; g.fillStyle = ink;
+  g.font = "500 28px 'Fraunces Variable', Georgia, serif"; const w1 = g.measureText("memoir").width;
+  g.fillText("memoir", pad, fy);
+  g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", pad + w1 + 8, fy);
+  return await new Promise(r => c.toBlob(r, "image/png"));
+}
 function ShareNotesButton({ frag }) {
   const [open, setOpen] = useState(false);
   const [fmtId, setFmtId] = useState("square");
   const [bgId, setBgId] = useState("cream");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [kind, setKind] = useState("card");
   const has = [allNoteList(frag.notes)].some(a => (a || []).some(x => notePhotoFor(x.n)));
-  if (!has) return null;
+  const hasCard = (frag.accords || []).length > 0 || !!frag.image || has;
+  if (!has && !hasCard) return null;
   const fmt = SHARE_FORMATS.find(f => f.id === fmtId);
   const autoId = (() => { const c = {}; [allNoteList(frag.notes)].forEach(a => (a || []).forEach(x => { if (!notePhotoFor(x.n)) return; const w = String(x.n).toLowerCase().split(/\s+/).find(t => AUTO_TINTS[t]); if (w) c[AUTO_TINTS[w]] = (c[AUTO_TINTS[w]] || 0) + 1; })); return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || "cream"; })();
   const bg = SHARE_BG.find(b => b[0] === (bgId === "auto" ? autoId : bgId));
-  const fname = `${String(frag.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-notes-${fmt.id}.png`;
+  const kindUse = has ? kind : "card";
+  const fname = `${String(frag.name).toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${kindUse === "card" ? "card" : "notes"}-${fmt.id}.png`;
   async function go(mode) {
     setBusy(true); setErr("");
     try {
-      const blob = await renderNotesCard(frag, fmt, bg);
+      const blob = kindUse === "card" ? await renderFragranceCard(frag, fmt, bg) : await renderNotesCard(frag, fmt, bg);
       const file = new File([blob], fname, { type:"image/png" });
-      if (mode === "share" && navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title:`${frag.name} notes` }); }
+      if (mode === "share" && navigator.canShare && navigator.canShare({ files:[file] })) { await navigator.share({ files:[file], title: kindUse === "card" ? frag.name : `${frag.name} notes` }); }
       else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
     } catch (e) { if (e && e.name !== "AbortError") setErr("Could not make the image. Try again."); }
     setBusy(false);
@@ -2899,9 +2995,16 @@ function ShareNotesButton({ frag }) {
   const canShare = typeof navigator !== "undefined" && !!navigator.canShare;
   return (
     <div style={{ marginTop:18 }}>
-      <button onClick={() => setOpen(o => !o)} style={{ minHeight:46, padding:"10px 18px", borderRadius:14, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, fontFamily:sans, fontSize:14, fontWeight:600, cursor:"pointer" }}>Share these notes</button>
+      <button onClick={() => setOpen(o => !o)} style={{ minHeight:46, padding:"10px 18px", borderRadius:14, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, fontFamily:sans, fontSize:14, fontWeight:600, cursor:"pointer" }}>Share this fragrance</button>
       {open && (
         <div style={{ marginTop:12, padding:16, borderRadius:14, background:T.lift, border:`1px solid ${T.rule}` }}>
+          {has && hasCard && (<>
+            <Lbl mb={8}>Card</Lbl>
+            <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
+              <button onClick={() => setKind("card")} style={{ ...selBtn(kind === "card"), minHeight:44 }}>Full card</button>
+              <button onClick={() => setKind("notes")} style={{ ...selBtn(kind === "notes"), minHeight:44 }}>Notes only</button>
+            </div>
+          </>)}
           <Lbl mb={8}>Size</Lbl>
           <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
             {SHARE_FORMATS.map(f => <button key={f.id} onClick={() => setFmtId(f.id)} style={{ ...selBtn(fmtId === f.id), minHeight:52, flexDirection:"column", gap:2, padding:"8px 14px" }}><span>{f.label}</span><span style={{ fontSize:11, fontWeight:400, opacity:0.8 }}>{f.sub}</span></button>)}
@@ -8904,6 +9007,19 @@ export default function SillageApp() {
   useEffect(() => {
     if (modalFragId) trackEvent("fragrance_view", { fragrance: modalFragId, source: trackState.source || "other", dedupeMs: 1800000 });
   }, [modalFragId]);
+  // QR codes on shared fragrance cards open here: /?f=<fragrance id>. Waits for sign-in (the library is members only).
+  useEffect(() => {
+    if (!uid) return;
+    let fid = null; try { fid = new URLSearchParams(window.location.search).get("f"); } catch (e) {}
+    if (!fid || !isUuid(fid)) return;
+    (async () => {
+      try {
+        const { data } = await fetchFragRows(sel => supabase.from("fragrances").select(sel).eq("id", fid).limit(1));
+        if (data && data[0]) { mergeFrags(data.map(mapFrag)); openFrag(fid, "share-card"); }
+      } catch (e) {}
+      try { const u = new URL(window.location.href); u.searchParams.delete("f"); window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash); } catch (e) {}
+    })();
+  }, [uid]);
   function openBrand(ref) { goto({ t: "brand", ref }); }
   function openPerfumer(n) { goto({ t: "perfumer", name: n }); }
   function openProfile(username) { goto({ t: "profile", username }); }
