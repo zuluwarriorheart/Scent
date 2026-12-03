@@ -2906,15 +2906,15 @@ async function renderFragranceCard(frag, fmt, bg) {
   const N = frag.notes || {};
   const allN = [...(N.top || []), ...(N.mid || []), ...(N.base || []), ...(N.all || [])];
   const tiers = allN.length ? [["NOTES", allN]] : [];
-  const MAXT = 6;
+  const MAXT = 6, MAXN = 18;
   const prepped = tiers.map(([label, arr]) => {
     const seen = [], tiles = [], extra = [];
-    arr.forEach(x => { const u = notePhotoFor(x.n); if (u && !seen.includes(u) && tiles.length < MAXT) { seen.push(u); tiles.push({ n:x.n, u }); } else if (!u || !seen.includes(u)) extra.push(x.n); });
+    arr.forEach(x => { const key = String(x.n).toLowerCase().trim(); if (seen.includes(key)) return; seen.push(key); if (tiles.length < MAXN) tiles.push({ n:x.n, u:notePhotoFor(x.n) }); else extra.push(x.n); });
     return { label, tiles, extra };
   });
   try { await document.fonts.load("600 64px 'Fraunces Variable'"); await document.fonts.load("500 28px 'DM Sans Variable'"); } catch {}
   const [bottle, QR] = await Promise.all([frag.image ? loadShareImgCors(frag.image) : Promise.resolve(null), import("qrcode").then(m => m.default || m)]);
-  for (const t of prepped) { const ims = await Promise.all(t.tiles.map(m => loadShareImgCors(m.u))); t.tiles = t.tiles.map((m, i) => ims[i] ? { ...m, im:ims[i] } : null).filter(Boolean); }
+  for (const t of prepped) { const ims = await Promise.all(t.tiles.map(m => m.u ? loadShareImgCors(m.u) : Promise.resolve(null))); t.tiles = t.tiles.map((m, i) => ({ ...m, im:ims[i] || null })); }
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
   g.fillStyle = bg[2]; g.fillRect(0, 0, W, H);
@@ -2935,9 +2935,10 @@ async function renderFragranceCard(frag, fmt, bg) {
   const aTop = top + (sub ? 176 : 130);
   const footBottom = H - (story ? 260 : square ? 50 : 56), notesBottom = footBottom - plate - 16, gap = square ? 22 : 16, labelH = square ? 54 : 54, tgap = 16;
   const rowsAll = prepped.filter(t => t.tiles.length || t.extra.length);
-  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? labelH + 36 : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
+  const gridRows = rowsAll.length ? Math.max(1, Math.ceil(rowsAll[0].tiles.length / MAXT)) : 0;
+  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? 36 + gridRows*(labelH + gap) - gap : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
   const hMax = story ? 560 : square ? 330 : 440, hMin = accords.length ? (story ? 460 : square ? 280 : 380) : 150, cellTarget = story ? 150 : 140;
-  const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - rowsAll.length * cellTarget));
+  const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - gridRows * (gridRows > 1 ? 100 : cellTarget)));
   let ax = pad, aw = W - pad*2;
   if (bottle) {
     const bw = Math.min(hA, W * 0.36), sc = Math.min(bw / bottle.width, hA / bottle.height);
@@ -2976,43 +2977,52 @@ async function renderFragranceCard(frag, fmt, bg) {
   g.textAlign = "left"; g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; const w1 = g.measureText("memoir").width;
   g.fillText("memoir", pad, fy);
   g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", pad + w1 + 8, fy);
-  // Notes by tier
+  // Notes: every note, six across; a note without a photo gets a plain name tile
   const nTop = aTop + hA + (hA ? 36 : 0), x0 = pad;
-  const rows = rowsAll, nr = rows.length;
-  if (nr) {
+  const rows = rowsAll;
+  if (rows.length) {
+    const t = rows[0];
     const cellW = (W - pad - x0 - gap*(MAXT-1)) / MAXT;
-    const cell = Math.max(56, Math.min(cellW, story ? 190 : 170, (notesBottom - nTop - fixedAll) / nr));
+    const cell = Math.max(56, Math.min(cellW, story ? 190 : 170, (notesBottom - nTop - fixedAll) / gridRows));
     let y = nTop;
-    rows.forEach((t, i) => {
-      g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
-      g.fillText(t.label, pad, y + 14); g.globalAlpha = 1; if (t.tiles.length) y += 36;
-      if (t.tiles.length) {
-        t.tiles.forEach((it, k) => {
-          const x = x0 + k*(cell+gap);
-          const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
-          const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
-          o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + (dark ? 0 : Math.round(cell*0.035)) + "px)";
-          const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
-          g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x, y); g.restore();
-          g.fillStyle = ink; g.textAlign = "center";
-          const maxLw = cell + gap - 2; let fs = cell < 110 ? 20 : 24, lines = [];
-          for (;;) {
-            g.font = "500 " + fs + "px 'Fraunces Variable', Georgia, serif"; lines = []; let cur = "";
-            String(it.n).split(/ |(?<=-)/).forEach(w => { const tryL = cur ? (cur.endsWith("-") ? cur + w : cur + " " + w) : w; if (g.measureText(tryL).width <= maxLw || !cur) cur = tryL; else { lines.push(cur); cur = w; } });
-            lines.push(cur);
-            if (fs <= 13 || (lines.length <= 2 && lines.every(l => g.measureText(l).width <= maxLw))) break; fs -= 1;
-          }
-          lines.slice(0, 2).forEach((ln, li) => g.fillText(ln, x + cell/2, y + cell + fs + 4 + li*(fs + 3)));
-        });
-        y += cell + labelH;
+    g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
+    g.fillText(t.label, pad, y + 14); g.globalAlpha = 1; if (t.tiles.length) y += 36;
+    const wrapName = (name, maxLw, fs0) => {
+      let fs = fs0, lines = [];
+      for (;;) {
+        g.font = "500 " + fs + "px 'Fraunces Variable', Georgia, serif"; lines = []; let cur = "";
+        String(name).split(/ |(?<=-)/).forEach(w => { const tryL = cur ? (cur.endsWith("-") ? cur + w : cur + " " + w) : w; if (g.measureText(tryL).width <= maxLw || !cur) cur = tryL; else { lines.push(cur); cur = w; } });
+        lines.push(cur);
+        if (fs <= 13 || (lines.length <= 2 && lines.every(l => g.measureText(l).width <= maxLw))) break; fs -= 1;
       }
-      if (t.extra.length && !square) {
-        g.fillStyle = ink; g.globalAlpha = 0.7; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
-        let ex = (t.tiles.length ? "also " : "") + t.extra.join(", "); while (g.measureText(ex).width > W - pad - x0 && ex.length > 6) ex = ex.slice(0, -2);
-        g.fillText(ex, x0, y + 22); g.globalAlpha = 1; y += 30;
+      return { fs, lines };
+    };
+    t.tiles.forEach((it, idx) => {
+      const k = idx % MAXT, row = Math.floor(idx / MAXT), x = x0 + k*(cell+gap), ty = y + row*(cell + labelH + gap - 0);
+      if (it.im) {
+        const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
+        const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
+        o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + (dark ? 0 : Math.round(cell*0.035)) + "px)";
+        const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
+        g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x, ty); g.restore();
+        g.fillStyle = ink; g.textAlign = "center";
+        const { fs, lines } = wrapName(it.n, cell + gap - 2, cell < 110 ? 20 : 24);
+        lines.slice(0, 2).forEach((ln, li) => g.fillText(ln, x + cell/2, ty + cell + fs + 4 + li*(fs + 3)));
+      } else {
+        g.save(); g.fillStyle = dark ? "#F6F0F7" : "#FFFFFF"; g.globalAlpha = dark ? 0.10 : 0.55; g.beginPath(); g.roundRect(x, ty, cell, cell, cell*0.2); g.fill(); g.restore();
+        g.save(); g.strokeStyle = ink; g.globalAlpha = 0.25; g.lineWidth = 2; g.beginPath(); g.roundRect(x + 1, ty + 1, cell - 2, cell - 2, cell*0.2); g.stroke(); g.restore();
+        g.fillStyle = ink; g.textAlign = "center";
+        const { fs, lines } = wrapName(it.n, cell - 20, cell < 110 ? 20 : 24);
+        const lh = fs + 4, y0 = ty + cell/2 - ((Math.min(lines.length, 3) - 1) * lh) / 2 + fs*0.35;
+        lines.slice(0, 3).forEach((ln, li) => g.fillText(ln, x + cell/2, y0 + li*lh));
       }
-      y += tgap;
     });
+    y += gridRows*(cell + labelH + gap) - gap + labelH*0;
+    if (t.extra.length && !square) {
+      g.fillStyle = ink; g.globalAlpha = 0.7; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
+      let ex = "also " + t.extra.join(", "); while (g.measureText(ex).width > W - pad - x0 && ex.length > 6) ex = ex.slice(0, -2);
+      g.fillText(ex, x0, y + 22); g.globalAlpha = 1;
+    }
   }
   return await new Promise(r => c.toBlob(r, "image/png"));
 }
