@@ -2877,34 +2877,51 @@ async function renderNotesCard(frag, fmt, bg) {
 function loadShareImgCors(src) { return new Promise(res => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
 const CARD_ACCENTS = ["#C9206B", "#8C6BB1", "#6FA38A", "#D9A441", "#5F8FB4"];
 function fragShareUrl(frag) { return "https://www.memoironskin.com/?f=" + encodeURIComponent(frag.id); }
-// Full fragrance card: bottle (when we have a permitted image), main accords, notes and a QR code back to the fragrance.
+// Full fragrance card: bottle (when we have a permitted image), main accords, notes by tier (top / middle / base) and a QR code back to the fragrance.
 async function renderFragranceCard(frag, fmt, bg) {
   const W = fmt.w, H = fmt.h, pad = 80, ink = bg[3], dark = bg[0] === "night" || bg[0] === "black", story = fmt.id === "story", square = fmt.id === "square";
-  const seen = [], list = [];
-  allNoteList(frag.notes).forEach(x => { const u = notePhotoFor(x.n); if (u && !seen.includes(u)) { seen.push(u); list.push({ n:x.n, u }); } });
-  list.splice(6);
+  const N = frag.notes || {};
+  let tiers = [["TOP", N.top], ["MIDDLE", N.mid], ["BASE", N.base]].filter(t => (t[1] || []).length);
+  if (!tiers.length && (N.all || []).length) tiers = [["NOTES", N.all]];
+  const MAXT = 5;
+  const prepped = tiers.map(([label, arr]) => {
+    const seen = [], tiles = [], extra = [];
+    arr.forEach(x => { const u = notePhotoFor(x.n); if (u && !seen.includes(u) && tiles.length < MAXT) { seen.push(u); tiles.push({ n:x.n, u }); } else if (!u || !seen.includes(u)) extra.push(x.n); });
+    return { label, tiles, extra };
+  });
   try { await document.fonts.load("600 64px 'Fraunces Variable'"); await document.fonts.load("500 28px 'DM Sans Variable'"); } catch {}
-  const [noteImgs, bottle, QR] = await Promise.all([
-    Promise.all(list.map(m => loadShareImgCors(m.u))),
-    frag.image ? loadShareImgCors(frag.image) : Promise.resolve(null),
-    import("qrcode").then(m => m.default || m),
-  ]);
+  const [bottle, QR] = await Promise.all([frag.image ? loadShareImgCors(frag.image) : Promise.resolve(null), import("qrcode").then(m => m.default || m)]);
+  for (const t of prepped) { const ims = await Promise.all(t.tiles.map(m => loadShareImgCors(m.u))); t.tiles = t.tiles.map((m, i) => ims[i] ? { ...m, im:ims[i] } : null).filter(Boolean); }
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d");
   g.fillStyle = bg[2]; g.fillRect(0, 0, W, H);
   g.fillStyle = ink; g.textAlign = "left";
-  const top = story ? 200 : square ? 90 : 110;
-  g.globalAlpha = 0.6; g.font = "500 26px 'DM Sans Variable', sans-serif";
+  // QR top right
+  const qrPx = story ? 150 : 112, plate = qrPx + 28, top = story ? 200 : square ? 90 : 110, qx = W - pad - plate, qy = top - 40;
+  const qr = QR.create(fragShareUrl(frag), { errorCorrectionLevel:"M" }), mods = qr.modules, nm = mods.size, ms = qrPx / nm;
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(qx, qy, plate, plate, 18); g.fill();
+  g.fillStyle = "#1A1420";
+  for (let r = 0; r < nm; r++) for (let k = 0; k < nm; k++) if (mods.get(r, k)) g.fillRect(qx + 14 + k*ms, qy + 14 + r*ms, Math.ceil(ms), Math.ceil(ms));
+  g.fillStyle = ink; g.globalAlpha = 0.65; g.font = "500 20px 'DM Sans Variable', sans-serif"; g.textAlign = "center";
+  g.fillText("Scan to open", qx + plate/2, qy + plate + 28); g.globalAlpha = 1;
+  // header
+  const maxTitle = qx - pad - 30;
+  g.textAlign = "left"; g.globalAlpha = 0.6; g.font = "500 26px 'DM Sans Variable', sans-serif";
   g.fillText(String(frag.house || "").toUpperCase().split("").join(String.fromCharCode(8202)), pad, top); g.globalAlpha = 1;
   g.font = "600 66px 'Fraunces Variable', Georgia, serif";
-  let title = frag.name; while (g.measureText(title).width > W - pad*2 && title.length > 4) title = title.slice(0, -2);
+  let title = frag.name; while (g.measureText(title).width > maxTitle && title.length > 4) title = title.slice(0, -2);
   if (title !== frag.name) title += "…";
   g.fillText(title, pad, top + 78);
   const sub = [frag.perfumer ? "by " + frag.perfumer : "", frag.year || "", frag.concentration || ""].filter(Boolean).join("  ·  ");
-  if (sub) { g.globalAlpha = 0.65; g.font = "400 28px 'DM Sans Variable', sans-serif"; g.fillText(sub, pad, top + 126); g.globalAlpha = 1; }
+  if (sub) { g.globalAlpha = 0.65; g.font = "400 28px 'DM Sans Variable', sans-serif"; let ss = sub; while (g.measureText(ss).width > maxTitle && ss.length > 4) ss = ss.slice(0, -2); g.fillText(ss, pad, top + 126); g.globalAlpha = 1; }
   // Section A: bottle + accords
-  const aTop = top + (sub ? 176 : 130), hA = story ? 480 : square ? 300 : 420;
-  const accords = [...(frag.accords || [])].sort((a, b) => b.v - a.v).slice(0, 5);
+  const accords = [...(frag.accords || [])].sort((a, b) => b.v - a.v).slice(0, square ? 3 : 5);
+  const aTop = Math.max(top + (sub ? 176 : 130), qy + plate + 50);
+  const footBottom = H - (story ? 260 : 80), notesBottom = footBottom - 56, gap = square ? 22 : 16, labelH = square ? 46 : 54, tgap = 16;
+  const rowsAll = prepped.filter(t => t.tiles.length || t.extra.length);
+  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? labelH : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
+  const hMax = story ? 480 : square ? 260 : 300, hMin = accords.length ? (square ? 200 : 270) : 150, cellTarget = story ? 170 : 130;
+  const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - rowsAll.length * cellTarget));
   let ax = pad, aw = W - pad*2;
   if (bottle) {
     const bw = Math.min(hA, W * 0.36), sc = Math.min(bw / bottle.width, hA / bottle.height);
@@ -2913,58 +2930,66 @@ async function renderFragranceCard(frag, fmt, bg) {
     const o = oc.getContext("2d"); o.drawImage(bottle, 0, 0, oc.width, oc.height);
     o.globalCompositeOperation = "destination-in"; const ins = dark ? 0 : Math.min(dw, dh) * 0.03; o.filter = "blur(" + Math.round(ins) + "px)";
     o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, dw - ins*2, dh - ins*2, Math.min(dw, dh) * 0.12); o.fill();
-    g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, pad, aTop + (hA - dh)/2); g.restore();
+    const bx = accords.length ? pad : (W - dw) / 2;
+    g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, bx, aTop + (hA - dh)/2); g.restore();
     ax = pad + bw + 56; aw = W - pad - ax;
   }
   if (accords.length) {
-    g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink;
+    g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink; g.textAlign = "left";
     g.fillText("MAIN ACCORDS", ax, aTop + 18); g.globalAlpha = 1;
-    const rowH = Math.min(story ? 92 : 78, (hA - 40) / accords.length);
+    const rowH = Math.min(story ? 92 : 66, (hA - 40) / accords.length), afs = Math.round(Math.min(28, rowH * 0.5));
     accords.forEach((a, i) => {
-      const y = aTop + 40 + i * rowH;
-      g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; g.textAlign = "left"; g.fillText(String(a.n).toLowerCase(), ax, y + 28);
+      const y = aTop + 36 + i * rowH;
+      g.fillStyle = ink; g.font = "500 " + afs + "px 'Fraunces Variable', Georgia, serif"; g.textAlign = "left"; g.fillText(String(a.n).toLowerCase(), ax, y + afs);
       const bw2 = Math.max(aw * 0.18, aw * Math.min(1, a.v / 100));
-      g.fillStyle = CARD_ACCENTS[i % CARD_ACCENTS.length]; g.beginPath(); g.roundRect(ax, y + 38, bw2, 14, 7); g.fill();
+      g.fillStyle = CARD_ACCENTS[i % CARD_ACCENTS.length]; g.beginPath(); g.roundRect(ax, y + afs + 8, bw2, 12, 6); g.fill();
     });
   }
-  // Footer geometry (QR bottom right)
-  const qrPx = story ? 150 : square ? 96 : 120, plate = qrPx + 28, footBottom = H - (story ? 260 : 80), qy = footBottom - plate;
-  // Section B: notes
-  const nTop = aTop + hA + (square ? 40 : 56);
-  if (noteImgs.some(Boolean)) {
-    g.fillStyle = ink; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.textAlign = "left"; g.fillText("NOTES", pad, nTop); g.globalAlpha = 1;
-    const items = list.map((m, i) => ({ n:m.n, im:noteImgs[i] })).filter(x => x.im);
-    const n = items.length, cols = story ? Math.min(3, n) : Math.min(6, n), rows = Math.ceil(n / cols), gap = 16, labelH = 44;
-    const availH = qy - 30 - (nTop + 28);
-    const cell = Math.max(60, Math.min(260, (W - pad*2 - gap*(cols-1)) / cols, (availH - rows*labelH - gap*(rows-1)) / rows));
-    items.forEach((it, i) => {
-      const r = Math.floor(i / cols), k = i % cols, inRow = r === rows - 1 ? n - r*cols : cols;
-      const rowW = inRow*cell + gap*(inRow-1), y = nTop + 28 + r*(cell+labelH+gap);
-      const x2 = (W - rowW)/2 + k*(cell+gap);
-      const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
-      const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
-      o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + (dark ? 0 : Math.round(cell*0.035)) + "px)";
-      const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
-      g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x2, y); g.restore();
-      g.fillStyle = ink; g.font = "500 " + (cell < 130 ? 20 : 26) + "px 'Fraunces Variable', Georgia, serif"; g.textAlign = "center";
-      let lab = it.n; while (g.measureText(lab).width > cell + gap - 4 && lab.length > 4) lab = lab.slice(0, -2);
-      g.fillText(lab === it.n ? lab : lab + "…", x2 + cell/2, y + cell + 32);
-    });
-  }
-  // QR plate (always dark on white so it scans on any background)
-  const qr = QR.create(fragShareUrl(frag), { errorCorrectionLevel:"M" }), mods = qr.modules, nm = mods.size, ms = qrPx / nm, qx = W - pad - plate;
-  g.fillStyle = "#FFFFFF"; g.beginPath(); g.roundRect(qx, qy, plate, plate, 18); g.fill();
-  g.strokeStyle = "rgba(26,20,32,0.12)"; g.lineWidth = 2; g.stroke();
-  g.fillStyle = "#1A1420";
-  for (let r = 0; r < nm; r++) for (let k = 0; k < nm; k++) if (mods.get(r, k)) g.fillRect(qx + 14 + k*ms, qy + 14 + r*ms, Math.ceil(ms), Math.ceil(ms));
-  g.textAlign = "right"; g.fillStyle = ink; g.font = "500 26px 'Fraunces Variable', Georgia, serif";
-  g.fillText("Scan to open this fragrance", qx - 24, qy + plate/2 - 4);
-  g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", qx - 24, qy + plate/2 + 30); g.globalAlpha = 1;
-  // wordmark
-  const fy = footBottom - 8; g.textAlign = "left"; g.fillStyle = ink;
+  // Footer wordmark
+  const fy = footBottom - 8;
+  g.textAlign = "left"; g.fillStyle = ink;
   g.font = "500 28px 'Fraunces Variable', Georgia, serif"; const w1 = g.measureText("memoir").width;
   g.fillText("memoir", pad, fy);
   g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", pad + w1 + 8, fy);
+  g.textAlign = "right"; g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", W - pad, fy); g.globalAlpha = 1;
+  // Notes by tier
+  const nTop = aTop + hA + (hA ? 36 : 0), labelW = square ? 130 : 150, x0 = pad + labelW;
+  const rows = rowsAll, nr = rows.length;
+  if (nr) {
+    const cellW = (W - pad - x0 - gap*(MAXT-1)) / MAXT;
+    const cell = Math.max(56, Math.min(cellW, story ? 190 : 170, (notesBottom - nTop - fixedAll) / nr));
+    let y = nTop;
+    rows.forEach((t, i) => {
+      g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
+      g.fillText(t.label, pad, y + (t.tiles.length ? cell/2 + 8 : 22)); g.globalAlpha = 1;
+      if (t.tiles.length) {
+        t.tiles.forEach((it, k) => {
+          const x = x0 + k*(cell+gap);
+          const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
+          const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
+          o.globalCompositeOperation = "destination-in"; o.filter = "blur(" + (dark ? 0 : Math.round(cell*0.035)) + "px)";
+          const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
+          g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x, y); g.restore();
+          g.fillStyle = ink; g.textAlign = "center";
+          const maxLw = cell + gap - 2; let fs = cell < 110 ? 20 : 24, lines = [];
+          for (;;) {
+            g.font = "500 " + fs + "px 'Fraunces Variable', Georgia, serif"; lines = []; let cur = "";
+            String(it.n).split(" ").forEach(w => { const tryL = cur ? cur + " " + w : w; if (g.measureText(tryL).width <= maxLw || !cur) cur = tryL; else { lines.push(cur); cur = w; } });
+            lines.push(cur);
+            if (fs <= 15 || lines.every(l => g.measureText(l).width <= maxLw)) break; fs -= 1;
+          }
+          lines.slice(0, 2).forEach((ln, li) => g.fillText(ln, x + cell/2, y + cell + fs + 4 + li*(fs + 3)));
+        });
+        y += cell + labelH;
+      }
+      if (t.extra.length && !square) {
+        g.fillStyle = ink; g.globalAlpha = 0.7; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
+        let ex = (t.tiles.length ? "also " : "") + t.extra.join(", "); while (g.measureText(ex).width > W - pad - x0 && ex.length > 6) ex = ex.slice(0, -2);
+        g.fillText(ex, x0, y + 22); g.globalAlpha = 1; y += 30;
+      }
+      y += tgap;
+    });
+  }
   return await new Promise(r => c.toBlob(r, "image/png"));
 }
 function ShareNotesButton({ frag }) {
