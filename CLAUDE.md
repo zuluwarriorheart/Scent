@@ -25,6 +25,7 @@ A sample-first fragrance journal and discovery app. Live at https://www.memoiron
 - Members only: library tables are readable by signed-in users only. Row-level security everywhere.
 - **Max Rows is 100.** Any list that can exceed 100 rows must be paged (`.range()` or the `rpcAll(name)` helper).
 - `user_fragrances.statuses` is a text[]. Bottle, travel and sample groups hold one status each; the "tried" group can hold both smelled and tried_skin. `up_to_swap` is an extra tag that sits beside a bottle, travel or sample status. Other members see it through the `member_swaps(p_username)` function (swap items only), not by reading `user_fragrances`.
+- Post photos: private bucket `post-images` (members read, each member writes only to their own `<uid>/` folder, 5 MB, jpeg/png/webp); `posts.image_path`; shown through signed links. `create_post(..., p_image)`, `list_posts` and `get_post` return `image_path`; `list_member_replies(p_username)` feeds the profile Replies tab.
 - Notes not broken into top/heart/base are stored once with `notes.position = 'all'`, not guessed into tiers.
 - The database stores `brand_origin = 'Designer'`; the app displays it as **Heritage**.
 - Schema changes go through migrations (apply with the Supabase connector, one approval each).

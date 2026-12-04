@@ -4015,11 +4015,35 @@ function usePostFrags(rows) {
   return frags;
 }
 const AVATAR_COMMUNITY = { borderRadius:"50%", background:"var(--tangerine)", color:"var(--on-tang)", border:"none", fontFamily:sans, fontWeight:600, flexShrink:0 };
+// Photos on posts live in the private post-images bucket (members only). Each is shown through a short-lived signed link.
+const _postImgCache = new Map();
+function PostImage({ path }) {
+  const [url, setUrl] = useState(_postImgCache.get(path) || "");
+  useEffect(() => {
+    if (!path || _postImgCache.get(path)) return;
+    let off = false;
+    supabase.storage.from("post-images").createSignedUrl(path, 3600).then(({ data }) => {
+      if (data && data.signedUrl) { _postImgCache.set(path, data.signedUrl); if (!off) setUrl(data.signedUrl); }
+    });
+    return () => { off = true; };
+  }, [path]);
+  if (!path || !url) return null;
+  return <img src={url} alt="Photo shared with this post" loading="lazy" style={{ display:"block", width:"100%", maxHeight:460, objectFit:"cover", borderRadius:12, marginTop:12 }}/>;
+}
+// Shrinks a chosen photo to at most 1600px on the long side and saves it as a JPEG, so uploads stay small.
+async function shrinkImage(file, max = 1600) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("image")), "image/jpeg", 0.85));
+}
 function PostCard({ p, frag, onOpenProfile, onOpenFrag, onChanged, inThread }) {
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState("");
   const [thread, setThread] = useState(false);
-  async function del() { const { error } = await supabase.rpc("delete_post", { p_id: p.id }); if (error) { setNote(postError(error)); setConfirm(false); return; } onChanged(); }
+  async function del() { const { error } = await supabase.rpc("delete_post", { p_id: p.id }); if (error) { setNote(postError(error)); setConfirm(false); return; } if (p.image_path && p.mine) { try { await supabase.storage.from("post-images").remove([p.image_path]); } catch (e) {} } onChanged(); }
   async function report() { const { error } = await supabase.rpc("report_post", { p_id: p.id }); setNote(error ? postError(error) : "Reported. Thank you."); }
   const rc = Number(p.reply_count) || 0;
   return (
@@ -4033,6 +4057,7 @@ function PostCard({ p, frag, onOpenProfile, onOpenFrag, onChanged, inThread }) {
         </div>
       </div>
       <p style={{ fontFamily:sans, fontSize:15, lineHeight:1.65, margin:0, color:"var(--tang-ink)", whiteSpace:"pre-wrap", overflowWrap:"anywhere" }}>{p.body}</p>
+      {p.image_path && <PostImage path={p.image_path}/>}
       {p.fragrance_id && frag && (
         <button onClick={() => onOpenFrag(frag.id)} style={{ display:"flex", alignItems:"center", gap:10, marginTop:10, padding:"10px 12px", background:"var(--tang-chip)", border:"1px solid var(--tang-line)", borderRadius:12, cursor:"pointer", textAlign:"left", maxWidth:"100%" }}>
           <span><span style={{ display:"block", fontFamily:serif, fontSize:15, color:"var(--tang-ink)" }}>{frag.name}</span><span style={{ display:"block", fontFamily:sans, fontSize:12, color:"var(--tang-ink)", opacity:0.85 }}>{frag.house}</span></span>
@@ -4197,6 +4222,9 @@ function RequestSheet({ requestId, onClose, onOpenFrag, onSearch }) {
 }
 function PostComposer({ onClose, onPosted, onSearch }) {
   const [kind, setKind] = useState("share");
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState("");
+  useEffect(() => { if (!file) { setPreview(""); return; } const u = URL.createObjectURL(file); setPreview(u); return () => URL.revokeObjectURL(u); }, [file]);
   const [audience, setAudience] = useState("everyone");
   const [body, setBody] = useState("");
   const [pick, setPick] = useState(null);
@@ -4214,9 +4242,22 @@ function PostComposer({ onClose, onPosted, onSearch }) {
   async function submit() {
     if (!ok) { setMsg(kind === "share" && !pick ? "Pick a fragrance to share." : "Write something first."); return; }
     setBusy(true); setMsg("");
-    const { error } = await supabase.rpc("create_post", { p_kind: kind, p_body: body.trim(), p_fragrance: pick ? pick.id : null, p_audience: audience });
+    let path = null;
+    if (file) {
+      try {
+        const { data: sess } = await supabase.auth.getSession();
+        const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+        if (!uid) throw new Error("no session");
+        const blob = await shrinkImage(file);
+        const name = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+        path = uid + "/" + name + ".jpg";
+        const up = await supabase.storage.from("post-images").upload(path, blob, { contentType:"image/jpeg" });
+        if (up.error) throw up.error;
+      } catch (e) { console.error(e); setBusy(false); setMsg("The photo didn't upload. Try another one, or post without it."); return; }
+    }
+    const { error } = await supabase.rpc("create_post", { p_kind: kind, p_body: body.trim(), p_fragrance: pick ? pick.id : null, p_audience: audience, p_image: path });
     setBusy(false);
-    if (error) { console.error(error); setMsg(postError(error)); return; }
+    if (error) { console.error(error); if (path) { try { await supabase.storage.from("post-images").remove([path]); } catch (e) {} } setMsg(postError(error)); return; }
     onPosted();
   }
   const pill = on => ({ flex:1, minHeight:44, borderRadius:12, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, fontFamily:sans, fontSize:14, cursor:"pointer" });
@@ -4248,6 +4289,19 @@ function PostComposer({ onClose, onPosted, onSearch }) {
             ? <p style={{ fontFamily:sans, fontSize:13, color:T.ink, margin:"0 0 8px" }}>Attached: <strong style={{ fontWeight:600 }}>{pick.name}</strong> by {pick.house} <button onClick={() => setPick(null)} style={{ ...POST_BTN, display:"inline", padding:0, minHeight:0, marginLeft:6, textDecoration:"underline" }}>Remove</button></p>
             : onSearch && <input value={q} onChange={e => setQ(e.target.value)} placeholder={kind === "share" ? "Find the fragrance to share" : "Attach a fragrance (optional)"} aria-label="Find a fragrance" style={FIELD}/>}
           {!pick && hits.map(f => <button key={f.id} onClick={() => { setPick(f); setHits([]); setQ(""); }} style={{ display:"block", width:"100%", textAlign:"left", padding:"10px 4px", background:"none", border:"none", borderBottom:`1px solid ${T.lift}`, fontFamily:sans, fontSize:14, color:T.ink, cursor:"pointer" }}>{f.name} <span style={{ color:T.mid }}>· {f.house}</span></button>)}
+          {preview && (
+            <div style={{ position:"relative", marginTop:12 }}>
+              <img src={preview} alt="Your photo" style={{ display:"block", width:"100%", maxHeight:260, objectFit:"cover", borderRadius:12 }}/>
+              <button onClick={() => setFile(null)} aria-label="Remove photo" style={{ position:"absolute", top:8, right:8, width:32, height:32, borderRadius:"50%", border:"none", background:"rgba(10,10,10,0.7)", color:"#fff", cursor:"pointer", fontSize:14 }}>✕</button>
+            </div>
+          )}
+          {!preview && (
+            <label style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, minHeight:44, marginTop:12, borderRadius:12, border:`1px dashed ${T.rule}`, color:T.mid, fontFamily:sans, fontSize:14, cursor:"pointer" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M21 16l-5-5-8 8"/></svg>
+              Add a photo
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/*" onChange={e => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 25 * 1024 * 1024) { setMsg("That photo is too large. Try one under 25 MB."); return; } setMsg(""); setFile(f); }} style={{ display:"none" }}/>
+            </label>
+          )}
           {msg && <p style={{ fontFamily:sans, fontSize:13, color:T.bad, margin:"10px 0 0" }}>{msg}</p>}
           <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"14px 0 0", lineHeight:1.5 }}>Your collection, wears and journal stay private. Only what you write here is shared.</p>
           </>}
@@ -8167,22 +8221,60 @@ function PeopleSearch({ initialQ, onQ, onClose, onBack, onOpenProfile, following
   );
 }
 
-function ProfilePosts({ username, onOpenProfile, onOpenFrag }) {
+function ProfilePosts({ username, isSelf, onSearch, onOpenProfile, onOpenFrag }) {
   const [rows, setRows] = useState(null);
+  const [composing, setComposing] = useState(false);
   const frags = usePostFrags(rows);
   const load = async () => {
     const { data, error } = await supabase.rpc("list_posts", { p_feed: "latest", p_username: username, p_limit: 30 });
     setRows(error ? [] : (data || []));
   };
   useEffect(() => { setRows(null); load(); }, [username]);
-  if (rows === null) return <p style={{ fontFamily:sans, fontSize:13, color:T.faint, padding:"16px 0", margin:0 }}>Loading…</p>;
-  if (rows.length === 0) return (
-    <div style={{ textAlign:"center", padding:"40px 0" }}>
-      <p style={{ fontFamily:serif, fontSize:18, color:T.faint, margin:"0 0 8px" }}>Nothing shared yet</p>
-      <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0 }}>Posts will appear here.</p>
+  return (
+    <div>
+      <h3 style={{ fontFamily:serif, fontSize:24, fontWeight:400, color:T.black, margin:"0 0 14px", letterSpacing:-0.3 }}>Posts</h3>
+      {isSelf && <button onClick={() => setComposing(true)} style={{ ...communityCta(true), marginBottom:16 }}>Create post</button>}
+      {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, padding:"16px 0", margin:0 }}>Loading…</p>}
+      {rows && rows.length === 0 && (
+        <div style={{ textAlign:"center", padding:"32px 0" }}>
+          <p style={{ fontFamily:serif, fontSize:18, color:T.faint, margin:"0 0 8px" }}>Nothing shared yet</p>
+          <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0 }}>Posts will appear here.</p>
+        </div>
+      )}
+      {rows && rows.map(p => <PostCard key={p.id} p={p} frag={p.fragrance_id ? frags[p.fragrance_id] : null} onOpenProfile={onOpenProfile} onOpenFrag={onOpenFrag} onChanged={load}/>)}
+      {composing && <PostComposer onClose={() => setComposing(false)} onSearch={onSearch} onPosted={() => { setComposing(false); setRows(null); load(); }}/>}
     </div>
   );
-  return <div>{rows.map(p => <PostCard key={p.id} p={p} frag={p.fragrance_id ? frags[p.fragrance_id] : null} onOpenProfile={onOpenProfile} onOpenFrag={onOpenFrag} onChanged={load}/>)}</div>;
+}
+
+function ProfileReplies({ username, onOpenProfile, onOpenFrag }) {
+  const [rows, setRows] = useState(null);
+  const [openPost, setOpenPost] = useState(null);
+  const load = async () => {
+    const { data, error } = await supabase.rpc("list_member_replies", { p_username: username, p_limit: 30 });
+    setRows(error ? [] : (data || []));
+  };
+  useEffect(() => { setRows(null); load(); }, [username]);
+  return (
+    <div>
+      <h3 style={{ fontFamily:serif, fontSize:24, fontWeight:400, color:T.black, margin:"0 0 14px", letterSpacing:-0.3 }}>Replies</h3>
+      {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, padding:"16px 0", margin:0 }}>Loading…</p>}
+      {rows && rows.length === 0 && (
+        <div style={{ textAlign:"center", padding:"32px 0" }}>
+          <p style={{ fontFamily:serif, fontSize:18, color:T.faint, margin:"0 0 8px" }}>No replies yet</p>
+          <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0 }}>Replies to posts will appear here.</p>
+        </div>
+      )}
+      {rows && rows.map(r => (
+        <button key={r.id} onClick={() => setOpenPost(r.post_id)} style={{ display:"block", width:"100%", textAlign:"left", cursor:"pointer", background:"var(--tang-soft)", border:"1px solid var(--tang-line)", color:"var(--tang-ink)", borderRadius:16, padding:"14px 16px", marginBottom:12 }}>
+          <p style={{ fontFamily:sans, fontSize:12, color:"var(--tang-ink)", opacity:0.8, margin:"0 0 8px" }}>Replying to @{r.post_username} · {reqAgo(r.created_at)}</p>
+          <p style={{ fontFamily:sans, fontSize:13, lineHeight:1.5, color:"var(--tang-ink)", opacity:0.85, margin:"0 0 10px", paddingLeft:10, borderLeft:"2px solid var(--tang-line)", overflowWrap:"anywhere" }}>{r.post_snippet}</p>
+          <p style={{ fontFamily:sans, fontSize:15, lineHeight:1.6, margin:0, color:"var(--tang-ink)", whiteSpace:"pre-wrap", overflowWrap:"anywhere" }}>{r.body}</p>
+        </button>
+      ))}
+      {openPost && <PostThread postId={openPost} onClose={() => setOpenPost(null)} onChanged={load} onOpenProfile={onOpenProfile} onOpenFrag={onOpenFrag}/>}
+    </div>
+  );
 }
 
 // ─── PROFILE MODAL ────────────────────────────────────────────────────────────
@@ -8205,7 +8297,7 @@ function ProfileListRow({ name, items, last, initials, username, onOpenFrag, use
   );
 }
 
-function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, statusSets, fragrances, journalEntries, reactions, wears, onOpenFrag, isFollowing, onToggleFollow, following, onOpenProfile, onSignOut, myStats, onFindPeople, onProfileSaved }) {
+function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, statusSets, fragrances, journalEntries, reactions, wears, onOpenFrag, isFollowing, onToggleFollow, following, onOpenProfile, onSignOut, myStats, onFindPeople, onProfileSaved, onSearch }) {
   const isSelf = !!currentUser && String(currentUser.username || "").toLowerCase() === String(username || "").toLowerCase();
   const isSillage = username === "memoir";
   const mock = MOCK_MEMBERS.find(m => m.username === username);
@@ -8291,7 +8383,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
   const stats = [[member.followers || 0, "followers"], [member.following || 0, "following"]];
   if (isSelf) stats.push([Object.keys(userStatuses || {}).length, "fragrances"]);
   else if (mock && !real) stats.push([Object.keys(member.statuses || {}).length, "fragrances"]);
-  const tabs = isSillage ? ["posts", "reviews"] : isSelf ? ["stats", "lists", "reviews", "posts"] : real ? (swaps && swaps.length ? ["lists", "posts"] : ["posts"]) : ["reviews", "layering", "collection", "in common"];
+  const tabs = isSillage ? ["posts", "reviews"] : isSelf ? ["stats", "lists", "reviews", "posts", "replies"] : real ? (swaps && swaps.length ? ["lists", "posts", "replies"] : ["posts", "replies"]) : ["reviews", "layering", "collection", "in common"];
 
   const initials = isSillage ? "m." : (member.username || member.name || "?").slice(0, 2).toUpperCase();
 
@@ -8328,9 +8420,9 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                 <span style={{ fontFamily:sans, fontWeight:700, fontSize:"clamp(26px, 7vw, 36px)", color:T.black, letterSpacing:-0.8, lineHeight:1.1, overflowWrap:"anywhere" }}>{member.name || "@" + member.username}</span>
                 {isSillage && <span style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"2px 7px", borderRadius:10, border:`1px solid ${T.rule}` }}>Official</span>}
               </div>
-              {(member.name || (!isSillage && member.country)) && (
+              {(member.name || (!isSillage && member.country && !(member.isFounder || member.isTopContributor))) && (
                 <div style={{ fontFamily:sans, fontSize:16, color:T.mid }}>
-                  {member.name ? "@" + member.username : ""}{member.name && !isSillage && member.country ? " · " : ""}{!isSillage && member.country ? countryFlag(member.country) : ""}
+                  {member.name ? "@" + member.username : ""}{member.name && !isSillage && member.country && !(member.isFounder || member.isTopContributor) ? " · " : ""}{!isSillage && member.country && !(member.isFounder || member.isTopContributor) ? countryFlag(member.country) : ""}
                 </div>
               )}
               {!isSillage && (member.isFounder || member.isTopContributor) && (
@@ -8470,7 +8562,11 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
           })()}
 
           {!editing && tab === "posts" && !isSillage && !mock && (
-            <ProfilePosts username={member.username} onOpenProfile={onOpenProfile} onOpenFrag={onOpenFrag}/>
+            <ProfilePosts username={member.username} isSelf={isSelf} onSearch={onSearch} onOpenProfile={onOpenProfile} onOpenFrag={onOpenFrag}/>
+          )}
+
+          {!editing && tab === "replies" && !isSillage && !mock && (
+            <ProfileReplies username={member.username} onOpenProfile={onOpenProfile} onOpenFrag={onOpenFrag}/>
           )}
 
           {!editing && tab === "posts" && isSillage && (
@@ -9300,6 +9396,7 @@ export default function SillageApp() {
           key={profileUsername}
           username={profileUsername}
           onFindPeople={openPeople}
+          onSearch={searchFrags}
           onProfileSaved={fields => setCurrentUser(p => ({ ...p, ...fields }))}
           onClose={closeAll}
           onBack={goBack}
