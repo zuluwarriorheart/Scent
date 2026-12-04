@@ -1084,6 +1084,7 @@ function FooterLinks({ dark = false }) {
   const colHov = T.black;
   const sep = T.rule;
   const links = [
+    { label:"About", action:() => { window.location.href = "/about"; } },
     { label:"Contact", action:() => window.open("mailto:team@memoironskin.com") },
     { label:"Terms of Service", action:() => setLegal("terms") },
     { label:"Privacy Policy", action:() => setLegal("privacy") },
@@ -6860,6 +6861,43 @@ function LandingScreen({ onSignIn, onHaveCode }) {
   );
 }
 
+// ─── ABOUT: the founder note (public page, memoironskin.com/about) ──────────
+// Photo: drop a file at public/about/sisi.jpg (or .webp). Until it exists the photo block stays hidden.
+function AboutPage() {
+  useEffect(() => {
+    const prev = document.title;
+    document.title = "Why I built Memoir on Skin";
+    return () => { document.title = prev; };
+  }, []);
+  const para = { fontFamily:serif, fontSize:"clamp(18px, 2.6vw, 21px)", lineHeight:1.65, color:T.black, margin:"0 0 22px" };
+  return (
+    <div style={{ minHeight:"100svh", fontFamily:sans, color:T.ink }}>
+      <header style={{ maxWidth:680, margin:"0 auto", padding:"16px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
+        <a href="/" style={{ textDecoration:"none" }}><Logo size={18}/></a>
+        <a href="/?join=1" style={{ ...ghostBtn, minHeight:40, padding:"0 18px", fontSize:14, display:"inline-flex", alignItems:"center", textDecoration:"none" }}>Sign in</a>
+      </header>
+      <main style={{ maxWidth:680, margin:"0 auto", padding:"36px 20px 24px" }}>
+        <p style={{ fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:T.accent, margin:"0 0 14px" }}>A note from the founder</p>
+        <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(34px, 6.5vw, 52px)", lineHeight:1.1, letterSpacing:-1, color:T.black, margin:"0 0 32px" }}>Why I built Memoir on Skin</h1>
+        <img src="/about/sisi.jpg" alt="Sisi, founder of Memoir on Skin" onError={e => { e.currentTarget.style.display = "none"; }}
+          style={{ display:"block", width:"100%", maxWidth:420, borderRadius:20, margin:"0 0 32px", border:`1px solid ${T.rule}` }}/>
+        <p style={para}>Scent is where my mind goes quiet. It is escapism, comfort and the way I express myself, and it is where I get to meet myself in all my forms.</p>
+        <p style={para}>It takes me back to younger versions of me and to the memories of home. It is how I call on the spirit of my ancestors. It is my mother's comfort, and it keeps my sister's memory close.</p>
+        <p style={para}>For 14 years I worked in casting for fashion and beauty brands, helping them bring their stories to life. So often in casting you learn to trust yourself when others may not see what's there. You learn to trust what resonates.</p>
+        <p style={para}>Scent works the same way. No review or rating can tell you what a fragrance will mean on your skin. It starts with curiosity. You discover something and you sample it.</p>
+        <p style={para}>Try it, live with it for a day, and revisit it. Then write down in your scent journal what it brings up for you or reminds you of.</p>
+        <p style={{ ...para, fontStyle:"italic", margin:"0 0 6px" }}>Scent is memory. Keep yours.</p>
+        <p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:"0 0 40px" }}>Sisi</p>
+        <div style={{ borderTop:`1px solid ${T.rule}`, paddingTop:28, textAlign:"center" }}>
+          <p style={{ fontSize:15, color:T.mid, lineHeight:1.65, margin:"0 0 20px" }}>Memoir on Skin is a scent journal and sample-first guide to niche & indie fragrance, built around trusting your own nose.</p>
+          <a href="/beta" style={{ ...ctaBtn(true), maxWidth:320, display:"inline-flex", alignItems:"center", justifyContent:"center", textDecoration:"none", boxSizing:"border-box" }}>Join the beta list</a>
+        </div>
+      </main>
+      <div style={{ maxWidth:680, margin:"0 auto", padding:"0 20px 40px" }}><FooterLinks/></div>
+    </div>
+  );
+}
+
 // ─── LOADING SCREEN ───────────────────────────────────────────────────────────
 function LoadingScreen() {
   return (
@@ -9137,6 +9175,8 @@ export default function SillageApp() {
   if (typeof window !== "undefined" && (window.location.hash === "#beta" || /^\/beta\/?$/.test(window.location.pathname))) return <LandingScreen onSignIn={() => { window.location.href = "/?join=1"; }} onHaveCode={() => { window.location.href = "/?join=1"; }}/>;
   // Public page for brands to submit their house and fragrances (memoironskin.com/brands). No account needed.
   if (typeof window !== "undefined" && (window.location.hash === "#brands" || /^\/brands\/?$/.test(window.location.pathname))) return <BrandSubmitPage/>;
+  // Founder note (memoironskin.com/about). No account needed.
+  if (typeof window !== "undefined" && (window.location.hash === "#about" || /^\/about\/?$/.test(window.location.pathname))) return <AboutPage/>;
   // Public Black Friday sales page (memoironskin.com/black-friday). No account needed.
   if (typeof window !== "undefined" && (window.location.hash === "#black-friday" || /^\/black-friday\/?$/.test(window.location.pathname))) return <BlackFridayPage/>;
   if (recovering) return <ResetPasswordScreen onDone={() => { try { window.history.replaceState(null, "", window.location.pathname); } catch (e) {} setRecovering(false); }}/>;
