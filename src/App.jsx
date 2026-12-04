@@ -8322,26 +8322,25 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
         ) : (
         <div className="mos-pad" style={{ position:"sticky", top:0, background:T.white, zIndex:2, borderBottom:`1px solid ${T.rule}`, padding:"20px 24px 0" }}>
           <BackBtn onBack={onBack||onClose}/>
-          <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"center", marginBottom:18 }}>
-            <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", gap:12, minWidth:0, flex:1 }}>
-              <div style={{ width:84, height:84, flexShrink:0, borderRadius:"50%", background:isSelf?"#0E0B13":T.black, border:isSelf?`1px solid ${T.rule}`:"none", display:"flex", alignItems:"center", justifyContent:"center", fontSize:isSillage?22:28, fontWeight:600, color:T.white, fontFamily:isSillage?serif:sans, position:"relative" }}>
-                {isSelf ? <img src="/icon-192.png" alt="Memoir on Skin" style={{ width:"100%", height:"100%", borderRadius:"50%", objectFit:"contain", padding:10, boxSizing:"border-box", display:"block" }}/> : initials}
-                {!isSillage && member.country && (
-                  <span style={{ position:"absolute", bottom:-2, right:-2, fontSize:16, lineHeight:1 }}>{countryFlag(member.country)}</span>
-                )}
+          <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"space-between", gap:14, margin:"6px 0 14px" }}>
+            <div style={{ minWidth:0, flex:1 }}>
+              <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:4 }}>
+                <span style={{ fontFamily:sans, fontWeight:700, fontSize:"clamp(26px, 7vw, 36px)", color:T.black, letterSpacing:-0.8, lineHeight:1.1, overflowWrap:"anywhere" }}>{member.name || "@" + member.username}</span>
+                {isSillage && <span style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"2px 7px", borderRadius:10, border:`1px solid ${T.rule}` }}>Official</span>}
               </div>
-              <div>
-                <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:6, marginBottom:4, flexWrap:"wrap" }}>
-                  <span style={{ fontFamily:serif, fontSize:"clamp(20px, 5.2vw, 36px)", color:T.black, letterSpacing:-0.6, lineHeight:1.1, overflowWrap:"anywhere" }}>{member.name || "@" + member.username}</span>
-                  {isSillage && <span style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"2px 7px", borderRadius:10, border:`1px solid ${T.rule}` }}>Official</span>}
+              {(member.name || (!isSillage && member.country)) && (
+                <div style={{ fontFamily:sans, fontSize:16, color:T.mid }}>
+                  {member.name ? "@" + member.username : ""}{member.name && !isSillage && member.country ? " · " : ""}{!isSillage && member.country ? countryFlag(member.country) : ""}
                 </div>
-                {member.name && <span style={{ fontFamily:sans, fontSize:12, color:T.mid }}>@{member.username}</span>}
-                {!isSillage && (member.isFounder || member.isTopContributor) && (
-                  <div style={{ marginTop:6 }}>
-                    <UserBadges user={member} size="small"/>
-                  </div>
-                )}
-              </div>
+              )}
+              {!isSillage && (member.isFounder || member.isTopContributor) && (
+                <div style={{ marginTop:8 }}>
+                  <UserBadges user={member} size="small"/>
+                </div>
+              )}
+            </div>
+            <div style={{ width:92, height:92, flexShrink:0, borderRadius:"50%", background:isSelf?"#0E0B13":T.black, border:isSelf?`1px solid ${T.rule}`:"none", display:"flex", alignItems:"center", justifyContent:"center", fontSize:isSillage?24:32, fontWeight:600, color:T.white, fontFamily:isSillage?serif:sans }}>
+              {isSelf ? <img src="/icon-192.png" alt="Memoir on Skin" style={{ width:"100%", height:"100%", borderRadius:"50%", objectFit:"contain", padding:11, boxSizing:"border-box", display:"block" }}/> : initials}
             </div>
             <div style={{ position:"absolute", top:20, right:24, display:"flex", gap:8 }}>
                           <button onClick={onClose} style={{ width:40, height:40, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:15, color:T.mid, flexShrink:0 }}>✕</button>
@@ -8349,31 +8348,27 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
           </div>
 
           {member.bio && (
-            <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.65, margin:"0 0 16px", textAlign:"center" }}>{member.bio}</p>
+            <p style={{ fontFamily:sans, fontSize:16, color:T.ink, lineHeight:1.5, margin:"0 0 14px" }}>{member.bio}</p>
           )}
 
           {!isSelf && (
-            <div style={{ display:"flex", gap:24, marginBottom:16 }}>
-              {stats.map(([num, label]) => (
-                <div key={label}>
-                  <span style={{ fontFamily:serif, fontSize:18, color:T.black }}>{num}</span>
-                  <span style={{ fontFamily:sans, fontSize:11, color:T.mid, marginLeft:4 }}>{label}</span>
-                </div>
+            <div style={{ fontFamily:sans, fontSize:15, color:T.mid, marginBottom:16 }}>
+              {stats.map(([num, label], i) => (
+                <span key={label}>{i > 0 && <span style={{ margin:"0 8px" }}>·</span>}<span style={{ color:T.black, fontWeight:600 }}>{num}</span> {label}</span>
               ))}
             </div>
           )}
 
-
           {!isSelf && (
-            <div style={{ display:"flex", gap:8, marginBottom:18 }}>
+            <div style={{ display:"flex", gap:10, marginBottom:18 }}>
               <button
                 onClick={async () => { if (isSillage || !onToggleFollow) return; const n = await onToggleFollow(username); if (typeof n === "number" && !isNaN(n)) setReal(r => r ? { ...r, followers: n } : r); }}
-                style={{ flex:1, padding:"11px 0", borderRadius:12, background:isFollowing?T.white:T.black, border:`1px solid ${isFollowing?T.rule:T.black}`, color:isFollowing?T.mid:T.white, fontSize:13, fontFamily:sans, fontWeight:500, cursor:isSillage?"default":"pointer", transition:"all 0.2s", opacity: isSillage ? 0.7 : 1 }}
+                style={{ flex:1, minHeight:46, padding:"0 0", borderRadius:14, background:isFollowing?T.lift:"var(--accent)", border:`1px solid ${isFollowing?T.rule:"var(--accent)"}`, color:isFollowing?T.ink:"#fff", fontSize:16, fontFamily:sans, fontWeight:600, cursor:isSillage?"default":"pointer", transition:"all 0.2s", opacity: isSillage ? 0.7 : 1 }}
               >
                 {isSillage ? "Following" : isFollowing ? "Following" : "Follow"}
               </button>
               {!isSelf && commonFrags.length > 0 && (
-                <div style={{ display:"flex", alignItems:"center", gap:8, padding:"11px 14px", borderRadius:12, border:`1px solid ${T.rule}`, background:T.lift }}>
+                <div style={{ display:"flex", alignItems:"center", gap:8, padding:"0 16px", minHeight:46, borderRadius:14, border:`1px solid ${T.rule}`, background:T.lift }}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={T.mid} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                     <circle cx="9" cy="9" r="4"/><circle cx="15" cy="9" r="4"/>
                     <path d="M12 5.5 A4 4 0 0 1 12 12.5 A4 4 0 0 1 12 5.5Z" fill={T.faint} stroke="none"/>
@@ -8406,16 +8401,16 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
           )}
 
           {isSelf && (
-            <div style={{ display:"flex", gap:10, flexWrap:"wrap", justifyContent:"center", marginBottom:18 }}>
-              <button onClick={() => { setTab("followers"); setEditing(false); }} style={{ padding:"0 20px", minHeight:42, borderRadius:21, border:"none", background:T.lift, color:T.ink, fontSize:14, fontFamily:sans, cursor:"pointer" }}>View followers</button>
-              <button onClick={() => setEditing(e => !e)} aria-expanded={editing} style={{ padding:"0 26px", minHeight:42, borderRadius:21, border:`1.5px solid ${editing ? T.accent : T.rule}`, background:"none", color:editing ? T.accent : T.ink, fontSize:14, fontFamily:sans, cursor:"pointer" }}>{editing ? "Close editor" : "Edit"}</button>
+            <div style={{ display:"flex", gap:10, marginBottom:18 }}>
+              <button onClick={() => setEditing(e => !e)} aria-expanded={editing} style={{ flex:1, minHeight:46, borderRadius:14, border:`1px solid ${editing ? T.rule : "var(--accent)"}`, background:editing ? T.lift : "var(--accent)", color:editing ? T.ink : "#fff", fontSize:16, fontWeight:600, fontFamily:sans, cursor:"pointer" }}>{editing ? "Close editor" : "Edit profile"}</button>
+              <button onClick={() => { setTab("followers"); setEditing(false); }} style={{ flex:1, minHeight:46, borderRadius:14, border:`1px solid ${T.rule}`, background:T.lift, color:T.ink, fontSize:16, fontWeight:600, fontFamily:sans, cursor:"pointer" }}>View followers</button>
             </div>
           )}
 
-          <div style={{ display:"flex", gap:0, overflowX:"auto", justifyContent:"center" }}>
+          <div style={{ display:"flex", gap:6, overflowX:"auto", padding:"0 0 14px" }}>
             {tabs.map(t => (
               (t === "in common" && (isSelf || commonFrags.length === 0)) ? null : (
-                <button key={t} onClick={() => { setTab(t); setEditing(false); }} style={{ marginRight:22, padding:"4px 0 12px", fontSize:"clamp(15px, 1.2vw, 17px)", fontWeight:tab===t?600:400, color:tab===t?T.accent:T.mid, background:"none", border:"none", borderBottom:tab===t?`2px solid ${T.accent}`:"2px solid transparent", marginBottom:-1, cursor:"pointer", whiteSpace:"nowrap", fontFamily:sans }}>
+                <button key={t} onClick={() => { setTab(t); setEditing(false); }} style={{ padding:"10px 18px", borderRadius:24, fontSize:16, fontWeight:tab===t?600:400, color:tab===t?T.black:T.mid, background:tab===t?T.lift:"none", border:tab===t?`1px solid ${T.rule}`:"1px solid transparent", cursor:"pointer", whiteSpace:"nowrap", fontFamily:sans, flexShrink:0 }}>
                   {t.charAt(0).toUpperCase() + t.slice(1)}{t==="layering"&&publicLayers.length>0?` (${publicLayers.length})`:""}
                 </button>
               )
