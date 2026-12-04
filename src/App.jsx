@@ -230,16 +230,8 @@ function Logo({ size = 20, stacked = false, align = "left", fluid = false }) {
 }
 
 // ─── THEME CONTROLS ───────────────────────────────────────────────────────────
-function ThemeToggle({ size = 32 }) {
-  const { resolved, setPref } = useTheme();
-  const dark = resolved === "dark";
-  return (
-    <button onClick={() => setPref(dark ? "light" : "dark")} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"} title={dark ? "Light mode" : "Dark mode"}
-      style={{ width:size, height:size, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", flexShrink:0, padding:0 }}>
-      <Icon name={dark ? "sun" : "moon"} size={15} color={T.mid}/>
-    </button>
-  );
-}
+// Dark always (owner, Nov 27): the old light/dark button is gone, so this renders nothing.
+function ThemeToggle() { return null; }
 // ─── SVG ICONS ────────────────────────────────────────────────────────────────
 function Icon({ name, size=18, color=T.mid }) {
   const s = { width:size, height:size, display:"inline-flex", alignItems:"center", justifyContent:"center", flexShrink:0 };
@@ -6689,7 +6681,7 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
             <div style={{ marginBottom:32 }}>
               <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, color:T.accent, textTransform:"uppercase", letterSpacing:"0.18em", margin:"0 0 12px" }}>Early access</p>
               <h2 style={{ fontFamily:serif, fontSize:28, color:T.black, margin:"0 0 14px", letterSpacing:-0.6, lineHeight:1.2, fontWeight:400 }}>
-                Where scent becomes memory.
+                Sample first. Remember always.
               </h2>
               <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.7, margin:0 }}>
                 We are not here to influence you. Trust your own nose. We're letting in members one cohort at a time.
@@ -6797,8 +6789,8 @@ function LandingScreen({ onSignIn, onHaveCode }) {
       <main>
         <section style={{ maxWidth:640, margin:"0 auto", padding:"36px 20px 56px", textAlign:"center" }}>
           <p style={{ display:"inline-block", fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 22px" }}>Beta opening soon</p>
-          <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(40px, 9vw, 68px)", lineHeight:1.05, letterSpacing:-1.4, color:T.black, margin:"0 0 18px" }}>Where scent becomes memory.</h1>
-          <p style={{ fontSize:"clamp(16px, 2.4vw, 19px)", lineHeight:1.65, color:T.mid, margin:"0 auto 30px", maxWidth:480 }}>Sample first. Wear what you love. Keep the record. We are opening the beta to small groups, and we would love you to be one of them.</p>
+          <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(40px, 9vw, 68px)", lineHeight:1.05, letterSpacing:-1.4, color:T.black, margin:"0 0 18px" }}>Sample first. Remember always.</h1>
+          <p style={{ fontSize:"clamp(16px, 2.4vw, 19px)", lineHeight:1.65, color:T.mid, margin:"0 auto 30px", maxWidth:480 }}>Try fragrances on your skin before you buy, and keep a record of what you wear. We are opening the beta to small groups, and we would love you to be one of them.</p>
 
           <div ref={formRef} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:22, padding:"22px 20px", textAlign:"left", boxShadow:"0 14px 40px rgba(0,0,0,0.08)" }}>
             {!done ? (<>
@@ -8294,7 +8286,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
           <BackBtn onBack={onBack||onClose}/>
           <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"center", marginBottom:18 }}>
             <div style={{ display:"flex", flexDirection:"column", alignItems:"center", textAlign:"center", gap:12, minWidth:0, flex:1 }}>
-              <div style={{ width:84, height:84, flexShrink:0, borderRadius:"50%", background:isSelf?"#0E0B13":T.black, border:isSelf?`1px solid ${T.rule}`:"none", display:"flex", alignItems:"center", justifyContent:"center", fontSize:isSillage?22:28, fontWeight:600, color:T.white, fontFamily:isSillage?serif:sans, flexShrink:0, position:"relative" }}>
+              <div style={{ width:84, height:84, flexShrink:0, borderRadius:"50%", background:isSelf?"#0E0B13":T.black, border:isSelf?`1px solid ${T.rule}`:"none", display:"flex", alignItems:"center", justifyContent:"center", fontSize:isSillage?22:28, fontWeight:600, color:T.white, fontFamily:isSillage?serif:sans, position:"relative" }}>
                 {isSelf ? <img src="/icon-192.png" alt="Memoir on Skin" style={{ width:"100%", height:"100%", borderRadius:"50%", objectFit:"contain", padding:10, boxSizing:"border-box", display:"block" }}/> : initials}
                 {!isSillage && member.country && (
                   <span style={{ position:"absolute", bottom:-2, right:-2, fontSize:16, lineHeight:1 }}>{countryFlag(member.country)}</span>
