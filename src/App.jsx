@@ -3882,7 +3882,7 @@ function RequestForm({ onCancel, onDone }) {
     const clean = {}; REQ_KEYS.forEach(k => { if ((answers[k] || []).length) clean[k] = answers[k]; });
     const { error } = await supabase.from("requests").insert({ title: title.trim(), answers: clean, constraints_text: cons.trim() || null });
     setBusy(false);
-    if (error) { console.error(error); setMsg("That didn't go through. Try again in a moment."); return; }
+    if (error) { console.error(error); setMsg(modError(error) || "That didn't go through. Try again in a moment."); return; }
     onDone();
   }
   return (
@@ -3943,7 +3943,7 @@ function RequestCard({ r, open, onToggle, onChanged, onOpenFrag, onSearch }) {
     setBusy(true); setNote("");
     const { error } = await supabase.from("request_replies").insert({ request_id: r.id, body: text.trim(), fragrance_id: pick ? pick.id : null });
     setBusy(false);
-    if (error) { console.error(error); setNote("That didn't go through. Try again in a moment."); return; }
+    if (error) { console.error(error); setNote(modError(error) || "That didn't go through. Try again in a moment."); return; }
     setText(""); setQ(""); setPick(null); setHits([]); setReplies(null); await loadReplies(); onChanged();
   }
   async function del(table, id) { const { error } = await supabase.from(table).delete().eq("id", id); if (!error) { if (table === "requests") onChanged(); else { setReplies(null); loadReplies(); onChanged(); } } }
@@ -3996,8 +3996,18 @@ function RequestCard({ r, open, onToggle, onChanged, onOpenFrag, onSearch }) {
 
 // ─── COMMUNITY FEED (shares and thoughts; latest or from people you follow) ───
 const POST_BTN = { fontFamily:sans, fontSize:12, color:T.mid, background:"none", border:"none", cursor:"pointer", padding:"6px 0", minHeight:32 };
+// Auto-moderation: the database refuses some text (MOD_BLOCKED), or pauses a member (MOD_MUTED, MOD_PAUSED).
+const MOD_BLOCKED_MSG = "That can't be posted here. Memoir on Skin is a kind space, so please reword it.";
+function modError(error) {
+  const m = String((error && error.message) || "");
+  if (/MOD_BLOCKED/.test(m)) return MOD_BLOCKED_MSG;
+  if (/MOD_MUTED/.test(m)) return "Posting is paused on your account for now. If you think this is a mistake, email team@memoironskin.com.";
+  if (/MOD_PAUSED/.test(m)) return "A few of your posts were stopped in a row, so posting is paused for a day. Please take a break.";
+  return "";
+}
 function postError(error) {
   const m = String((error && error.message) || "");
+  if (modError(error)) return modError(error);
   return /Slow down|Write between|Pick a fragrance|Finish setting|Sign in/.test(m) ? m : "That didn't go through. Try again in a moment.";
 }
 function usePostFrags(rows) {
@@ -4113,9 +4123,9 @@ function PostThread({ postId, onClose, onChanged, onOpenProfile, onOpenFrag }) {
   async function send() {
     if (!text.trim()) { setMsg("Write a few words first."); return; }
     setBusy(true); setMsg("");
-    const { error } = await supabase.rpc("create_reply", { p_post: postId, p_body: text.trim() });
+    const { data: newId, error } = await supabase.rpc("create_reply", { p_post: postId, p_body: text.trim() });
     setBusy(false);
-    if (error) { console.error(error); setMsg(postError(error)); return; }
+    if (error || !newId) { if (error) console.error(error); setMsg(error ? postError(error) : MOD_BLOCKED_MSG); return; }
     setText(""); await load(); onChanged && onChanged();
   }
   const goProfile = u => { onClose(); onOpenProfile(u); };
@@ -4255,9 +4265,9 @@ function PostComposer({ onClose, onPosted, onSearch }) {
         if (up.error) throw up.error;
       } catch (e) { console.error(e); setBusy(false); setMsg("The photo didn't upload. Try another one, or post without it."); return; }
     }
-    const { error } = await supabase.rpc("create_post", { p_kind: kind, p_body: body.trim(), p_fragrance: pick ? pick.id : null, p_audience: audience, p_image: path });
+    const { data: newId, error } = await supabase.rpc("create_post", { p_kind: kind, p_body: body.trim(), p_fragrance: pick ? pick.id : null, p_audience: audience, p_image: path });
     setBusy(false);
-    if (error) { console.error(error); if (path) { try { await supabase.storage.from("post-images").remove([path]); } catch (e) {} } setMsg(postError(error)); return; }
+    if (error || !newId) { if (error) console.error(error); if (path) { try { await supabase.storage.from("post-images").remove([path]); } catch (e) {} } setMsg(error ? postError(error) : MOD_BLOCKED_MSG); return; }
     onPosted();
   }
   const pill = on => ({ flex:1, minHeight:44, borderRadius:12, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, fontFamily:sans, fontSize:14, cursor:"pointer" });
@@ -7465,15 +7475,16 @@ function BrandSubmitPage() {
 
 // ─── OWNER: Admin home (first screen after sign-in for admins) ───
 function AdminHome({ onEnterSite }) {
-  const [wl, setWl] = useState(null), [subs, setSubs] = useState(null), [sugs, setSugs] = useState(null);
+  const [wl, setWl] = useState(null), [subs, setSubs] = useState(null), [sugs, setSugs] = useState(null), [mods, setMods] = useState(null);
   useEffect(() => {
     let on = true;
     supabase.rpc("admin_list_waitlist").then(r => { if (on) setWl(r.error ? [] : (r.data || [])); }, () => on && setWl([]));
     supabase.rpc("admin_list_brand_submissions").then(r => { if (on) setSubs(r.error ? [] : (r.data || [])); }, () => on && setSubs([]));
     supabase.rpc("admin_list_suggestions").then(r => { if (on) setSugs(r.error ? [] : (r.data || [])); }, () => on && setSugs([]));
+    supabase.rpc("admin_list_mod_flags", { p_status: "new" }).then(r => { if (on) setMods(r.error ? [] : (r.data || [])); }, () => on && setMods([]));
     return () => { on = false; };
   }, []);
-  const loading = wl === null || subs === null || sugs === null;
+  const loading = wl === null || subs === null || sugs === null || mods === null;
   const newSugs = (sugs || []).filter(g => g.status === "new");
   const byKind = k => newSugs.filter(g => g.kind === k).length;
   const waiting = (wl || []).filter(w => w.status === "waiting").length;
@@ -7484,6 +7495,7 @@ function AdminHome({ onEnterSite }) {
     ["Fragrances suggested", byKind("fragrance"), "/?admin=brands"],
     ["Stores suggested", byKind("store"), "/?admin=brands"],
     ["Brand submissions", newSubs, "/?admin=brands"],
+    ["Flagged by auto-moderation", (mods || []).length, "/?admin=moderation"],
   ];
   const total = cards.reduce((a, c) => a + c[1], 0);
   const kindLabel = { fragrance:"Fragrance", store:"Store", event:"Event or business" };
@@ -7516,7 +7528,59 @@ function AdminHome({ onEnterSite }) {
       <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
         <a href="/?admin=invites" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>Invites and launch</a>
         <a href="/?admin=brands" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>All suggestions and submissions</a>
+        <a href="/?admin=moderation" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>Moderation</a>
       </div>
+    </div>
+  );
+}
+
+// ─── OWNER: auto-moderation review (?admin=moderation, signed in as admin) ───
+// "Blocked" = the text was refused and never posted. "Flagged" = it was posted and waits for a human look. Rules live in the moderation_rules table.
+function ModerationAdmin() {
+  const [status, setStatus] = useState("new");
+  const [rows, setRows] = useState(null);
+  const [msg, setMsg] = useState("");
+  async function load(st = status) {
+    const r = await supabase.rpc("admin_list_mod_flags", { p_status: st });
+    if (r.error) { setMsg("Not available for this account."); setRows([]); return; }
+    setRows(r.data || []);
+  }
+  useEffect(() => { setRows(null); load(status); }, [status]);
+  async function act(id, action) { const r = await supabase.rpc("admin_resolve_mod_flag", { p_id: id, p_action: action }); if (r.error) { setMsg(r.error.message); return; } setMsg(""); load(); }
+  const kindLabel = { post:"Post", reply:"Reply", request:"Request", request_reply:"Request reply", bio:"Bio", username:"Username" };
+  const chip = on => ({ fontFamily:sans, fontSize:13, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" });
+  const btn = { fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:38, borderRadius:12, border:`1px solid ${T.rule}`, background:T.lift, color:T.ink, cursor:"pointer" };
+  return (
+    <div style={{ maxWidth:760, margin:"0 auto", padding:"28px 20px 72px", fontFamily:sans }}>
+      <a href="/" style={{ textDecoration:"none" }}><Wordmark size={24}/></a>
+      <p style={{ margin:"18px 0 0" }}><a href="/" style={{ fontFamily:sans, fontSize:14, color:T.mid }}>← Back to Admin</a></p>
+      <h1 style={{ fontFamily:serif, fontSize:32, fontWeight:400, color:T.black, margin:"14px 0 6px" }}>Moderation</h1>
+      <p style={{ fontSize:13, color:T.mid, margin:"0 0 16px", lineHeight:1.6 }}>Blocked text never reached the community. Flagged text was posted and needs a human look. Three blocked attempts in a day pause that member for a day.</p>
+      <div style={{ display:"flex", gap:8, marginBottom:16, flexWrap:"wrap" }}>
+        {[["new", "To review"], ["dismissed", "Dismissed"], ["removed", "Removed"]].map(([k, l]) => <button key={k} onClick={() => setStatus(k)} aria-pressed={status === k} style={chip(status === k)}>{l}</button>)}
+      </div>
+      {msg && <p style={{ fontSize:13, color:T.bad }}>{msg}</p>}
+      {rows === null && <p style={{ color:T.mid }}>Loading…</p>}
+      {rows && rows.length === 0 && !msg && <p style={{ color:T.mid }}>Nothing here.</p>}
+      {(rows || []).map(f => (
+        <div key={f.id} style={{ background:T.white, border:`1px solid ${f.action === "block" ? T.rule : "var(--accent)"}`, borderRadius:14, padding:16, marginBottom:10 }}>
+          <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap", marginBottom:8 }}>
+            <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em", textTransform:"uppercase", padding:"3px 9px", borderRadius:10, background:f.action === "block" ? T.lift : "var(--accent)", color:f.action === "block" ? T.mid : "#fff" }}>{f.action === "block" ? "Blocked" : "Flagged"}</span>
+            <span style={{ fontSize:13, color:T.ink }}>{kindLabel[f.kind] || f.kind}{f.username ? " · @" + f.username : ""} · {new Date(f.created_at).toLocaleString()}</span>
+            {Number(f.strikes) > 1 && <span style={{ fontSize:12, color:T.mid }}>{Number(f.strikes)} in 30 days</span>}
+            {f.muted && <span style={{ fontSize:12, color:T.bad }}>Muted</span>}
+          </div>
+          <p style={{ fontSize:13, color:T.accent, margin:"0 0 8px" }}>{(f.labels || []).join(" · ")}</p>
+          <p style={{ fontSize:15, color:T.ink, lineHeight:1.55, margin:"0 0 12px", paddingLeft:10, borderLeft:`2px solid ${T.rule}`, whiteSpace:"pre-wrap", overflowWrap:"anywhere" }}>{f.body}</p>
+          {f.status === "new" && (
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+              <button onClick={() => act(f.id, "dismiss")} style={btn}>{f.action === "block" ? "Dismiss" : "Looks fine"}</button>
+              {f.action === "flag" && f.kind !== "username" && <button onClick={() => act(f.id, "remove")} style={btn}>Remove</button>}
+              <button onClick={() => act(f.id, "remove_mute")} style={{ ...btn, borderColor:T.bad, color:T.bad }}>{f.action === "block" ? "Mute 7 days" : "Remove and mute 7 days"}</button>
+            </div>
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -8009,7 +8073,7 @@ function OnboardingScreen({ onComplete }) {
       .update({ username: username.trim(), country: country || null, needs_setup: false })
       .eq("id", user.id);
     setLoading(false);
-    if (updateError) { setError(updateError.message); return; }
+    if (updateError) { setError(/MOD_BLOCKED/.test(String(updateError.message || "")) ? "That username isn't available. Please choose another." : updateError.message); return; }
     try { if (bringList) localStorage.setItem("mos_open_import", "1"); } catch (e) {}
     onComplete({ username: username.trim(), country: country || null, needs_setup: false });
   }
@@ -8126,7 +8190,7 @@ function ProfileEditor({ user, onCancel, onSaved }) {
     const fields = { bio: bio.trim(), country: country || "", discoverable: disc, shareMatch };
     const { error } = await supabase.from("profiles").update({ bio: fields.bio || null, country: country || null, discoverable: disc, share_match: shareMatch }).eq("id", user.id);
     setBusy(false);
-    if (error) { setErr("That didn't go through. Try again in a moment."); return; }
+    if (error) { setErr(/MOD_BLOCKED/.test(String(error.message || "")) ? "That bio can't be saved. Please reword it." : "That didn't go through. Try again in a moment."); return; }
     onSaved(fields);
   }
   return (
@@ -9281,6 +9345,7 @@ export default function SillageApp() {
   if (appScreen === "app" && isOwnerRoot && adminHome && !/[?&]admin=/.test(window.location.search)) return <AdminHome onEnterSite={() => { setActiveTab("Discover"); setAdminHome(false); }}/>;
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=invites\b/.test(window.location.search)) return <InviteAdmin/>;
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=brands\b/.test(window.location.search)) return <BrandSubmissionsAdmin/>;
+  if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=moderation\b/.test(window.location.search)) return <ModerationAdmin/>;
 
   return (
     <div style={{ minHeight:"100svh", background:"transparent", fontFamily:sans, position:"relative" }}>
