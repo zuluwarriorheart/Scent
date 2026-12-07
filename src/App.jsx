@@ -49,6 +49,7 @@ const THEME_CSS = `
   --tangerine:#E85D12; --on-tang:#FFFFFF; --tang-soft:#FDE6D6; --tang-line:#F6CBAE; --tang-ink:#4A2208; --tang-chip:rgba(255,255,255,0.6); --coral:#E24A3D; --pink:#D42A74; --orchid:#9A3F8E; --violet:#6A3FC4; --teal:#17788F;
   --tint-tangerine:rgba(232,93,18,0.12); --tint-coral:rgba(226,74,61,0.12); --tint-pink:rgba(212,42,116,0.11);
   --tint-orchid:rgba(154,63,142,0.12); --tint-violet:rgba(106,63,196,0.11); --tint-teal:rgba(23,120,143,0.12);
+  --on-hue:#FFFFFF;
   --good:#2E7D32; --bad:#C0392B;
   --cta:linear-gradient(100deg,#C94010 0%,#C9206B 52%,#6A3FC4 100%);
   --trail:linear-gradient(90deg,#F2661C 0%,#F0476A 28%,#E6397F 50%,#8E52D6 78%,#1E9CC4 100%);
@@ -66,6 +67,7 @@ html[data-theme="dark"] {
   --tangerine:#FF8040; --on-tang:#2A1306; --tang-soft:#3B2417; --tang-line:#5A3822; --tang-ink:#FFE8D8; --tang-chip:rgba(255,255,255,0.08); --coral:#FF6B5E; --pink:#FF5C9D; --orchid:#D07FC4; --violet:#A68BFF; --teal:#4CC3E3;
   --tint-tangerine:rgba(255,128,64,0.17); --tint-coral:rgba(255,107,94,0.17); --tint-pink:rgba(255,92,157,0.17);
   --tint-orchid:rgba(208,127,196,0.17); --tint-violet:rgba(166,139,255,0.17); --tint-teal:rgba(76,195,227,0.16);
+  --on-hue:#1A1220;
   --good:#5BC27C; --bad:#FF7A6B;
   --glow:radial-gradient(70% 42% at 6% 0%,rgba(242,102,28,0.20),transparent 70%),radial-gradient(55% 40% at 100% 4%,rgba(230,57,127,0.14),transparent 70%),radial-gradient(70% 45% at 100% 100%,rgba(106,63,196,0.22),transparent 70%);
   --blob-o:0.36;
@@ -4555,19 +4557,20 @@ function NotesFinder({ fragrances, onOpenFrag, userStatuses, onSearch, onBackSec
 
 // Discover category circles: same look as "Meet the perfumers", each one opens its section in place
 function useCircleItems(nose) {
-  const [pm, setPm] = useState(perfumerPhotoMap);
-  useEffect(() => { if (!pm) { let off = false; loadPerfumerPhotos().then(m => { if (!off) setPm(m); }); return () => { off = true; }; } }, [pm]);
-  const pKeys = Object.keys(pm || {}).sort();
-  const pKey = pKeys.length ? pKeys[Math.floor(Date.now() / 86400000) % pKeys.length] : null;
-  const noteSrc = notePhotoFor("rose");
-  const face = (bg, node) => <span style={{ width:"100%", aspectRatio:"1 / 1", borderRadius:"50%", background:bg, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>{node}</span>;
+  // Brand-built colour templates (no photos): solid palette colour, a lighter quarter-circle, one line icon
+  const face = (hue, icon) => (
+    <span style={{ position:"relative", width:"100%", aspectRatio:"1 / 1", borderRadius:"50%", background:`var(--${hue})`, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
+      <span aria-hidden="true" style={{ position:"absolute", width:"72%", height:"72%", borderRadius:"50%", right:"-14%", bottom:"-14%", background:"rgba(255,255,255,0.26)" }}/>
+      <span style={{ position:"relative", display:"flex" }}><Icon name={icon} size={46} color="var(--on-hue)"/></span>
+    </span>
+  );
   const items = [
-    { key:"notes", label:"Notes", visual: noteSrc ? face("#fff", <img src={noteSrc} alt="" style={{ width:"86%", height:"86%", objectFit:"contain" }}/>) : face("var(--tint-pink)", <Icon name="droplet" size={44} color={T.accent}/>) },
-    { key:"brands", label:"Brands", visual: face("var(--tint-teal)", <Icon name="bottle" size={46} color={T.teal}/>) },
-    { key:"perfumers", label:"Perfumers", visual: pKey ? <span style={{ display:"block", width:"100%", aspectRatio:"1 / 1" }}><PerfumerPortrait name={titleCaseName(pKey)} photo={pm[pKey]} size="100%"/></span> : face("var(--tint-violet)", <Icon name="nose" size={46} color={T.accent}/>) },
-    { key:"diversity", label:"Diversity", visual: face("var(--tint-coral)", <Icon name="globe" size={46} color={T.accent}/>) },
-    ...(nose ? [{ key:"nose", label:"Nose", visual: face("var(--tint-orchid)", <Icon name="nose" size={46} color={T.accent}/>) }] : []),
-    { key:"community", label:"Community", visual: face("var(--tint-tangerine)", <Icon name="people" size={46} color={T.accent}/>) },
+    { key:"notes", label:"Notes", visual: face("coral", "droplet") },
+    { key:"brands", label:"Brands", visual: face("teal", "bottle") },
+    { key:"perfumers", label:"Perfumers", visual: face("violet", "nose") },
+    { key:"diversity", label:"Diversity", visual: face("tangerine", "globe") },
+    ...(nose ? [{ key:"nose", label:"Nose", visual: face("orchid", "nose") }] : []),
+    { key:"community", label:"Community", visual: face("pink", "people") },
   ];
   return items;
 }
