@@ -1870,7 +1870,7 @@ function SimilarScents({ frag, onOpenFrag }) {
       try {
         const { data: sim, error } = await supabase.from("fragrance_similar")
           .select("similar_id, score, shared_count, shared_notes")
-          .eq("fragrance_id", frag.id).order("score", { ascending: false }).limit(8);
+          .eq("fragrance_id", frag.id).gte("shared_count", 4).order("score", { ascending: false }).limit(8);
         if (off) return;
         if (error || !sim || !sim.length) { setRows([]); return; }
         const ids = sim.map(s => s.similar_id);
