@@ -5734,7 +5734,92 @@ function TasteProfile({ entries, userStatuses, reactions, fragrances, wears, onO
   );
 }
 
-function JournalTab({ entries, userStatuses, reactions, fragrances, wears, onOpenFrag, onSearch, onAddJournalEntry }) {
+// Small card for a logged layering combo: both flowers on a soft tinted card (used in the wear calendar).
+function LayerMini({ frags, fragrances, w = 46, h = 46 }) {
+  const look = nm => (fragrances || []).find(f => String(f.name).toLowerCase() === String(nm).toLowerCase());
+  const fs = (frags || []).slice(0, 2).map(nm => look(nm));
+  const tint = f => { const c = accordColor(((f && f.accords && f.accords[0]) || {}).n); return /^#[0-9a-f]{6}$/i.test(c) ? c : "#E2639B"; };
+  const ca = tint(fs[0]), cb = tint(fs[1] || fs[0]), bl = Math.floor(Math.min(h - 8, (w - 10) / 2));
+  return (
+    <span aria-hidden="true" style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:1, width:w, height:h, borderRadius:10, border:`1px solid ${T.rule}`, background:`radial-gradient(120% 90% at 0% 0%, ${ca}55 0%, transparent 60%), radial-gradient(120% 90% at 100% 100%, ${cb}55 0%, transparent 60%), ${T.white}`, boxSizing:"border-box", overflow:"hidden" }}>
+      {(fs.length ? fs : [null]).map((f, i) => f && f.accords && f.accords.length ? <MiniBloom key={i} accords={f.accords} size={bl}/> : <span key={i} style={{ width:bl*0.55, height:bl*0.55, borderRadius:"50%", background:"var(--accent)", opacity:0.7 }}/>)}
+    </span>
+  );
+}
+// Month calendar of what you wore: the bottle for a wear, the layering card for a layering combo.
+function WearCalendar({ wears, layerWears, fragrances, onOpenFrag, onDeleteWear, onDeleteLayerWear }) {
+  const now = new Date();
+  const [ym, setYm] = useState({ y:now.getFullYear(), m:now.getMonth() });
+  const [sel, setSel] = useState(todayISO());
+  const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const byDay = {};
+  (wears || []).forEach(w => { if (w.date) (byDay[w.date] = byDay[w.date] || { w:[], l:[] }).w.push(w); });
+  (layerWears || []).forEach(l => { if (l.date) (byDay[l.date] = byDay[l.date] || { w:[], l:[] }).l.push(l); });
+  const fragOf = id => (fragrances || []).find(f => f.id === id);
+  const first = new Date(ym.y, ym.m, 1).getDay(), dim = new Date(ym.y, ym.m + 1, 0).getDate();
+  const cells = []; for (let i = 0; i < first; i++) cells.push(null); for (let d = 1; d <= dim; d++) cells.push(d);
+  const go = n => setYm(p => { const t = new Date(p.y, p.m + n, 1); return { y:t.getFullYear(), m:t.getMonth() }; });
+  const bottle = (f, size) => f && f.image ? <img src={f.image} alt="" loading="lazy" draggable={false} style={{ width:size, height:size, objectFit:"contain", background:"#fff", borderRadius:8, display:"block" }}/> : <span style={{ width:size, height:size, display:"inline-flex", alignItems:"center", justifyContent:"center" }}><BottleDrawing size={size * 1.15}/></span>;
+  const day = byDay[sel] || { w:[], l:[] };
+  const total = Object.keys(byDay).filter(k => k.startsWith(iso(ym.y, ym.m, 1).slice(0, 7))).length;
+  const nav = { fontFamily:sans, fontSize:18, width:40, height:40, borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer" };
+  return (
+    <div style={{ background:T.lift, border:`1px solid ${T.rule}`, borderRadius:18, padding:"16px 12px", marginBottom:22 }}>
+      <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 4px", marginBottom:12 }}>
+        <button onClick={() => go(-1)} aria-label="Previous month" style={nav}>‹</button>
+        <div style={{ textAlign:"center" }}>
+          <p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:0 }}>{MN[ym.m]} {ym.y}</p>
+          <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0" }}>{total ? `${total} day${total !== 1 ? "s" : ""} logged` : "What you wore, day by day"}</p>
+        </div>
+        <button onClick={() => go(1)} aria-label="Next month" style={nav}>›</button>
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(7, minmax(0, 1fr))", gap:4 }}>
+        {["S","M","T","W","T","F","S"].map((d, i) => <span key={i} style={{ fontFamily:sans, fontSize:11, color:T.faint, textAlign:"center", padding:"2px 0 4px" }}>{d}</span>)}
+        {cells.map((d, i) => {
+          if (d === null) return <span key={i}/>;
+          const k = iso(ym.y, ym.m, d), e = byDay[k], on = sel === k, today = k === todayISO();
+          const items = e ? [...e.l.map(x => ({ t:"l", x })), ...e.w.map(x => ({ t:"w", x }))] : [];
+          return (
+            <button key={i} onClick={() => setSel(k)} aria-label={`${MN[ym.m]} ${d}${items.length ? `, ${items.length} logged` : ""}`} aria-pressed={on}
+              style={{ minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
+              <span style={{ fontFamily:sans, fontSize:11, color:today ? "var(--accent)" : T.faint, fontWeight:today ? 700 : 400, alignSelf:"flex-start", paddingLeft:4 }}>{d}</span>
+              <span style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3 }}>
+                {items.slice(0, 2).map((it, j) => it.t === "l" ? <LayerMini key={j} frags={it.x.frags} fragrances={fragrances} w={38} h={items.length > 1 ? 30 : 40}/> : <span key={j}>{bottle(fragOf(it.x.fragId), items.length > 1 ? 28 : 44)}</span>)}
+              </span>
+              {items.length > 2 && <span style={{ fontFamily:sans, fontSize:10, color:T.mid }}>+{items.length - 2}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <div style={{ marginTop:14, padding:"0 4px" }}>
+        <p style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 8px" }}>{new Date(sel + "T12:00:00").toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" })}</p>
+        {!day.w.length && !day.l.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing logged. Log a wear on a fragrance page, or tap "I wore this" on a layering combo.</p>}
+        {day.l.map(l => (
+          <div key={l.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"8px 0", borderBottom:`1px solid ${T.rule}` }}>
+            <LayerMini frags={l.frags} fragrances={fragrances} w={64} h={52}/>
+            <div style={{ flex:1, minWidth:0 }}>
+              <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0 }}>{l.name || (l.frags || []).join(" + ")}</p>
+              <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0" }}>Layering combo</p>
+            </div>
+            <button onClick={() => onDeleteLayerWear && onDeleteLayerWear(l.id)} aria-label="Remove this layering wear" style={{ background:"none", border:"none", color:T.faint, fontSize:14, cursor:"pointer", padding:6 }}>✕</button>
+          </div>
+        ))}
+        {day.w.map(w => { const f = fragOf(w.fragId); return (
+          <div key={w.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"8px 0", borderBottom:`1px solid ${T.rule}` }}>
+            <span style={{ width:52, display:"flex", justifyContent:"center" }}>{bottle(f, 44)}</span>
+            <button onClick={() => f && onOpenFrag && onOpenFrag(f.id)} style={{ all:"unset", cursor:f ? "pointer" : "default", flex:1, minWidth:0 }}>
+              <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0 }}>{f ? f.name : "A fragrance"}</p>
+              <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0" }}>{f ? f.house : ""}{w.rating ? ` · ${"★".repeat(w.rating)}` : ""}</p>
+            </button>
+            <button onClick={() => onDeleteWear && onDeleteWear(w.id)} aria-label="Remove this wear" style={{ background:"none", border:"none", color:T.faint, fontSize:14, cursor:"pointer", padding:6 }}>✕</button>
+          </div>); })}
+      </div>
+    </div>
+  );
+}
+
+function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layerWears, onDeleteWear, onDeleteLayerWear, onOpenFrag, onSearch, onAddJournalEntry }) {
   const [wFrag, setWFrag] = useState(null);
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const all = [...(entries||[])];
@@ -5761,6 +5846,8 @@ function JournalTab({ entries, userStatuses, reactions, fragrances, wears, onOpe
         <div style={{marginBottom:20}}>
           <JournalComposer frag={wFrag} entries={entries} onAddJournalEntry={onAddJournalEntry} picker={<><Lbl>Which fragrance is this entry about?</Lbl><FragPicker key="jw" value="" onPick={(t,f)=>setWFrag(f||null)} onSearch={onSearch} placeholder="Search for a fragrance"/></>}/>
         </div>
+
+      <WearCalendar wears={wears} layerWears={layerWears} fragrances={FR} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear}/>
 
       <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:12,padding:"13px 16px",marginBottom:22}}>
         <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.1em",color:T.faint,margin:"0 0 4px"}}>This month</p>
@@ -5938,7 +6025,8 @@ async function drawLayeringImage(combos, title, subtitle) {
 }
 
 // Full view of one layering pair: both blooms, both note pyramids side by side, notes they share highlighted.
-function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onOpenFrag }) {
+function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onOpenFrag, onLogWear, worn }) {
+  const [wd, setWd] = useState(todayISO());
   const { p, day } = pair;
   const noteList = (f, k) => ((f.notes && f.notes[k]) || []).map(x => String(x && x.n ? x.n : x).trim()).filter(Boolean);
   const all = f => new Set(["top","mid","base","all"].flatMap(k => noteList(f, k).map(n => n.toLowerCase())));
@@ -5984,6 +6072,10 @@ function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onO
         {p.tip && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 16px" }}>{p.tip}</p>}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap:14, marginBottom:14 }}>{col(p.a)}{col(p.b)}</div>
         {shared.size > 0 && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 14px" }}><span style={{ display:"inline-block", width:10, height:10, borderRadius:5, background:"var(--accent)", marginRight:8 }}/>Pink notes appear in both: {[...shared].slice(0, 6).join(", ")}.</p>}
+        {onLogWear && <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center", marginBottom:12 }}>
+          <input type="date" value={wd} max={todayISO()} onChange={e => setWd(e.target.value)} aria-label="Date worn" style={{ ...FIELD, width:"auto", minWidth:170 }}/>
+          <button disabled={worn} onClick={() => onLogWear(wd || todayISO())} style={{ ...ctaBtn(!worn), flex:"1 1 160px", width:"auto" }}>{worn ? "Logged on your calendar ✓" : "I wore this"}</button>
+        </div>}
         {(onImage || !hideSave) && <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
           {onImage && <button disabled={busy} onClick={onImage} style={{ ...ctaBtn(!busy), flex:"1 1 160px" }}>{busy ? "Making your image…" : "Make an image"}</button>}
           {!hideSave && <button disabled={saved} onClick={onSave} style={{ ...ghostBtn, flex:"1 1 160px" }}>{saved ? "Saved" : "Save to my combos"}</button>}
@@ -5994,13 +6086,15 @@ function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onO
   );
 }
 
-function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag }) {
+function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLogLayerWear }) {
   const [offset, setOffset] = useState(0);
   const [shuffle, setShuffle] = useState(0);
   const [saved, setSaved] = useState({});
   const [img, setImg] = useState(null); // {url, blob, name}
   const [busy, setBusy] = useState(false);
   const [pair, setPair] = useState(null); // {p, day}
+  const [worn, setWorn] = useState({});
+  function wearCombo(p, date) { if (!onLogLayerWear) return; onLogLayerWear({ name:`${p.a.name} + ${p.b.name}`, frags:[p.a.name, p.b.name], layerWith:"fragrance" }, date || todayISO()); setWorn(w => ({ ...w, [p.a.id + p.b.id]:true })); }
   function saveCombo(p) { onSaveLayer({ name:`${p.a.name} + ${p.b.name}`, frags:[p.a.name, p.b.name], ratio:"", note:`${p.why} ${p.tip}`, layerWith:"fragrance", isPublic:false, date:new Date().toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }), rating:4 }); setSaved(sv => ({ ...sv, [p.a.id + p.b.id]:true })); }
   const mine = useMemo(() => (fragrances || []).filter(f => { const st = (statusSets && statusSets[f.id]) || []; return st.includes("bottle_owned") || st.includes("sample_have") || st.includes("travel_have"); }), [fragrances, statusSets]);
   const start = weekStart(offset), label = weekLabel(start);
@@ -6066,6 +6160,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag }) {
                   <div style={{ display:"flex", gap:8, alignItems:"center", marginTop:"auto", flexWrap:"wrap" }}>
                     <button disabled={busy} onClick={e => { e.stopPropagation(); makeImage([p], "Layering combo", p.vibe, "memoir-layering-combo.png"); }} style={small}>Image</button>
                     <button disabled={!!saved[k]} onClick={e => { e.stopPropagation(); saveCombo(p); }} style={small}>{saved[k] ? "Saved" : "Save to my combos"}</button>
+                    {onLogLayerWear && <button disabled={!!worn[k]} onClick={e => { e.stopPropagation(); wearCombo(p); }} style={small}>{worn[k] ? "Logged ✓" : "I wore this"}</button>}
                     <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:12.5, fontWeight:600, color:"var(--accent)" }}>See both →</span>
                   </div>
                 </div>
@@ -6077,7 +6172,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag }) {
           )}
         </>
       )}
-      {pair && <PairDetail pair={pair} saved={!!saved[pair.p.a.id + pair.p.b.id]} busy={busy} onClose={() => setPair(null)} onSave={() => saveCombo(pair.p)} onImage={() => makeImage([pair.p], "Layering combo", pair.p.vibe, "memoir-layering-combo.png")} onOpenFrag={onOpenFrag ? id => { setPair(null); onOpenFrag(id); } : null}/>}
+      {pair && <PairDetail pair={pair} saved={!!saved[pair.p.a.id + pair.p.b.id]} busy={busy} onClose={() => setPair(null)} onSave={() => saveCombo(pair.p)} onImage={() => makeImage([pair.p], "Layering combo", pair.p.vibe, "memoir-layering-combo.png")} onLogWear={onLogLayerWear ? d => wearCombo(pair.p, d) : null} worn={!!worn[pair.p.a.id + pair.p.b.id]} onOpenFrag={onOpenFrag ? id => { setPair(null); onOpenFrag(id); } : null}/>}
       {img && (
         <div role="dialog" aria-modal="true" onClick={() => setImg(null)} style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
           <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:18, padding:16, maxWidth:440, width:"100%", maxHeight:"92vh", overflowY:"auto" }}>
@@ -6093,8 +6188,9 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag }) {
   );
 }
 
-function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, onOpenFrag }) {
+function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, onOpenFrag, onLogLayerWear }) {
   const [pairView,setPairView]=useState(null);
+  const [wornSaved,setWornSaved]=useState({});
   const [open,setOpen]=useState(true); // the form is always showing; toggling `open` just resets the pickers
   const [name,setName]=useState("");const [f1,setF1]=useState("");const [f2,setF2]=useState("");
   const [note,setNote]=useState("");const [brand2,setBrand2]=useState("");const [prod2,setProd2]=useState("");
@@ -6132,7 +6228,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>Layering</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Track what works together, and why.</p>
       </div>
-      <LayeringPlanner fragrances={fragrances} statusSets={statusSets} onSaveLayer={onSaveLayer} onOpenFrag={onOpenFrag}/>
+      <LayeringPlanner fragrances={fragrances} statusSets={statusSets} onSaveLayer={onSaveLayer} onOpenFrag={onOpenFrag} onLogLayerWear={onLogLayerWear}/>
       {(
         <div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:14,padding:18,marginBottom:16}}>
           <Lbl>Name</Lbl>
@@ -6203,12 +6299,15 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
               ))}
             </div>
             {l.note && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.55, margin:"14px 0 0", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{l.note}</p>}
-            <span style={{ marginTop:12, alignSelf:"flex-end", fontFamily:sans, fontSize:12.5, fontWeight:600, color:"var(--accent)" }}>See both →</span>
+            <div style={{ marginTop:12, display:"flex", alignItems:"center", gap:8 }}>
+              {onLogLayerWear && <button disabled={!!wornSaved[l.id]} onClick={e => { e.stopPropagation(); onLogLayerWear({ name:l.name, frags:l.frags, layerWith:l.layerWith || "fragrance" }, todayISO()); setWornSaved(w => ({ ...w, [l.id]:true })); }} style={{ fontFamily:sans, fontSize:12, minHeight:36, padding:"0 14px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer" }}>{wornSaved[l.id] ? "Logged ✓" : "I wore this"}</button>}
+              <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:12.5, fontWeight:600, color:"var(--accent)" }}>See both →</span>
+            </div>
           </div>
         );
       })}
       </div>
-      {pairView && <PairDetail pair={pairView} saved={true} hideSave busy={false} onClose={() => setPairView(null)} onOpenFrag={onOpenFrag ? id => { setPairView(null); onOpenFrag(id); } : null}/>}
+      {pairView && <PairDetail pair={pairView} saved={true} hideSave busy={false} onLogWear={onLogLayerWear ? d => { const l = pairView.p; onLogLayerWear({ name:l.vibe, frags:[l.a.name, l.b.name].filter((x, i, a) => i === 0 || l.b !== l.a), layerWith:"fragrance" }, d); setPairView(null); } : null} worn={false} onClose={() => setPairView(null)} onOpenFrag={onOpenFrag ? id => { setPairView(null); onOpenFrag(id); } : null}/>}
     </div>
   );
 }
@@ -8927,6 +9026,7 @@ export default function SillageApp() {
   const [reactions, setReactions] = useState({});
   const [journalEntries, setJournalEntries] = useState([]);
   const [wears, setWears] = useState([]);
+  const [layerWears, setLayerWears] = useState([]);
   const [layers, setLayers] = useState([]);
   const [saveIssue, setSaveIssue] = useState("");
   // following: Set of usernames the current user follows. the official account is always included.
@@ -9187,22 +9287,24 @@ export default function SillageApp() {
     return { added, already };
   }
   useEffect(() => {
-    setUserStatuses({}); setStatusSets({}); setFinishes({}); setReactions({}); setPrivateNotes({}); setJournalEntries([]); setLayers([]); setWears([]);
+    setUserStatuses({}); setStatusSets({}); setFinishes({}); setReactions({}); setPrivateNotes({}); setJournalEntries([]); setLayers([]); setWears([]); setLayerWears([]);
     if (!uid) return;
     let off = false;
     (async () => {
       try {
-        const [uf, je, ly, wr] = await Promise.all([
+        const [uf, je, ly, wr, lw] = await Promise.all([
           pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml").eq("user_id", uid).order("fragrance_id").range(a, b)),
           pageAll((a, b) => supabase.from("journal_entries").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("layerings").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, rating, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
+          pageAll((a, b) => supabase.from("layering_wears").select("id, layering_id, name, frags, layer_with, worn_on").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
         ]);
         if (off) return;
         if (uf.error || je.error || ly.error) { console.error("Could not load your saved data:", uf.error || je.error || ly.error); return; }
         const st = {}, sets = {}, rx = {}, nt = {}, fin = {}, szs = {};
         (uf.data || []).forEach(r => { if (r.size_ml) szs[r.fragrance_id] = r.size_ml; if (r.finished_on || r.rebuy) fin[r.fragrance_id] = { on: r.finished_on || null, rebuy: r.rebuy || null }; const set = (r.statuses && r.statuses.length) ? r.statuses : (r.status ? [r.status] : []); if (set.length) { sets[r.fragrance_id] = set; st[r.fragrance_id] = primaryStatus(set) || r.status; } if (r.reaction) rx[r.fragrance_id] = r.reaction; if (r.note) nt[r.fragrance_id] = r.note; });
         setUserStatuses(st); setStatusSets(sets); setFinishes(fin); setSizes(szs); setReactions(rx); setPrivateNotes(nt);
+        if (!lw.error) setLayerWears((lw.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], layerWith: r.layer_with, date: r.worn_on })));
         if (!wr.error) setWears((wr.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, date: r.worn_on, occasion: r.occasion, weather: r.weather, occasions: (r.occasions && r.occasions.length) ? r.occasions : (r.occasion ? [r.occasion] : []), weathers: (r.weathers && r.weathers.length) ? r.weathers : (r.weather ? [r.weather] : []), rating: r.rating, moods: r.moods || [] })));
         setJournalEntries((je.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, fragName: r.frag_name, house: r.house, family: r.family, prompt: r.prompt, text: r.body, where: r.where_text, date: r.entry_date, shared: r.shared, publishedAsReview: r.published_as_review, reviewRating: r.review_rating, answers: r.answers || {} })));
         setLayers((ly.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], ratio: r.ratio, layerWith: r.layer_with, note: r.note, rating: r.rating, isPublic: r.is_public, date: new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) })));
@@ -9244,6 +9346,21 @@ export default function SillageApp() {
     if (String(id).startsWith("tmp-")) return;
     const { error } = await supabase.from("wears").delete().eq("id", id).eq("user_id", uid);
     if (error) { setWears(prev); flagSave(error); }
+  }
+  async function logLayerWear(c, date) {
+    if (!uid) return;
+    const d = date || todayISO(), tempId = "tmp-" + Date.now() + Math.random();
+    setLayerWears(p => [{ id: tempId, name: c.name, frags: c.frags, layerWith: c.layerWith || "fragrance", date: d }, ...p]);
+    const { data, error } = await supabase.from("layering_wears").insert({ user_id: uid, name: c.name, frags: c.frags, layer_with: c.layerWith || "fragrance", worn_on: d }).select("id").single();
+    if (error) { setLayerWears(p => p.filter(x => x.id !== tempId)); flagSave(error); return; }
+    setLayerWears(p => p.map(x => x.id === tempId ? { ...x, id: data.id } : x));
+  }
+  async function deleteLayerWear(id) {
+    const prev = layerWears;
+    setLayerWears(p => p.filter(x => x.id !== id));
+    if (String(id).startsWith("tmp-")) return;
+    const { error } = await supabase.from("layering_wears").delete().eq("id", id).eq("user_id", uid);
+    if (error) { setLayerWears(prev); flagSave(error); }
   }
   async function saveLayer(l) {
     const tempId = Date.now();
@@ -9484,8 +9601,8 @@ export default function SillageApp() {
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
         {activeTab==="Collection" && <CollectionTab onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onImport={() => setImportOpen(true)} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
-        {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag}/></div>}
-        {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
+        {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
+        {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div className="mos-prose"><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
         <FooterLinks/>
       </main>
