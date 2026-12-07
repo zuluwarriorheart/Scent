@@ -1889,8 +1889,8 @@ function SimilarScents({ frag, onOpenFrag }) {
   const cap = s => String(s).replace(/\b\w/g, c => c.toUpperCase());
   return (
     <div style={{ marginBottom: 36 }}>
-      <Lbl mb={6}>Similar scents</Lbl>
-      <p style={{ fontFamily: sans, fontSize: 12, color: T.mid, lineHeight: 1.6, margin: "0 0 12px" }}>Matched on shared notes, with rarer notes counting for more.</p>
+      <Lbl mb={6}>Shares notes with</Lbl>
+      <p style={{ fontFamily: sans, fontSize: 12, color: T.mid, lineHeight: 1.6, margin: "0 0 12px" }}>Other fragrances with a lot of the same notes, with rarer notes counting for more.</p>
       <div className="mos-shelf" style={{ display: "flex", alignItems: "flex-start", gap: 14, overflowX: "auto", paddingTop: 4, paddingBottom: 10, scrollSnapType: "x proximity", WebkitOverflowScrolling: "touch" }}>
         {rows.map(r => (
           <div key={r.f.id} style={{ flex: "0 0 auto", width: TILE_W }}>
@@ -6462,6 +6462,10 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Track what works together, and why.</p>
       </div>
       <LayeringPlanner fragrances={fragrances} statusSets={statusSets} onSaveLayer={onSaveLayer} onOpenFrag={onOpenFrag} onLogLayerWear={onLogLayerWear}/>
+      <div style={{margin:"26px 0 12px"}}>
+        <h3 style={{fontFamily:serif,fontSize:"clamp(26px, 2.3vw, 38px)",fontWeight:400,letterSpacing:-0.6,color:T.black,margin:0,lineHeight:1.1}}>Log a combination</h3>
+        <p style={{fontFamily:sans,fontSize:"clamp(14px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0",lineHeight:1.5}}>Found a pairing you love? Save it here to find it again, and keep it private or share it with members.</p>
+      </div>
       {(
         <div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:14,padding:18,marginBottom:16}}>
           <Lbl>Name</Lbl>
