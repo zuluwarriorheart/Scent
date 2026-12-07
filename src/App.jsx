@@ -5981,7 +5981,7 @@ function weekLabel(d) { const e = new Date(d); e.setDate(e.getDate() + 6); const
 
 async function drawLayeringImage(combos, title, subtitle) {
   try { await Promise.all([document.fonts.load(`40px ${serif}`), document.fonts.load(`italic 40px ${serif}`), document.fonts.load(`22px ${sans}`), document.fonts.load(`600 22px ${sans}`)]); } catch (e) {}
-  const single = combos.length === 1, W = 1080, H = single ? 1760 : 300 + combos.length * 176 + 150;
+  const single = combos.length === 1, W = 1080, H = single ? 1840 : 300 + combos.length * 176 + 150;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const INK = "#0E0B13", CARD = "#181320", LINE = "#2B2435", PINK = "#EC679C", PAPER = "#F5F0F6", MUTED = "#A79EB3";
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#15101D"); g.addColorStop(1, INK); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -5997,14 +5997,17 @@ async function drawLayeringImage(combos, title, subtitle) {
     const cb = combos[0];
     x.font = `600 24px ${sans}`; x.fillStyle = PINK; x.fillText(`${cb.kind.toUpperCase()}  ·  ${cb.vibe.toUpperCase()}`, 70, 380);
     x.font = `400 72px ${serif}`; x.fillStyle = PAPER; let yy = 480;
-    for (const l of wrap(cb.a.name, 940, 2)) { x.fillText(l, 70, yy); yy += 84; }
+    const nameBlock = f => {
+      for (const l of wrap(f.name, 940, 2)) { x.font = `400 72px ${serif}`; x.fillStyle = PAPER; x.fillText(l, 70, yy); yy += 84; }
+      x.font = `500 26px ${sans}`; x.fillStyle = MUTED; x.fillText(fit(String(f.house || "").toUpperCase(), 940), 70, yy - 40); yy += 24;
+    };
+    nameBlock(cb.a);
     x.font = `italic 400 52px ${serif}`; x.fillStyle = PINK; x.fillText("+", 70, yy + 6); yy += 96;
-    x.font = `400 72px ${serif}`; x.fillStyle = PAPER;
-    for (const l of wrap(cb.b.name, 940, 2)) { x.fillText(l, 70, yy); yy += 84; }
-    x.font = `400 26px ${sans}`; x.fillStyle = MUTED; x.fillText(`${cb.a.house}  +  ${cb.b.house}`.slice(0, 70), 70, yy + 20); yy += 90;
+    nameBlock(cb.b);
+    yy += 20;
     const bl = (f, bx) => { const l = (f.accords || []).slice(0, 6); if (l.length) drawAccordBloom(x, l, bx, yy, 440, 330, PAPER, INK); };
     bl(cb.a, 70); bl(cb.b, 570); yy += 400;
-    rr(70, yy, 940, 330, 28); x.fillStyle = CARD; x.fill(); x.strokeStyle = LINE; x.lineWidth = 2; x.stroke();
+    rr(70, yy, 940, 390, 28); x.fillStyle = CARD; x.fill(); x.strokeStyle = LINE; x.lineWidth = 2; x.stroke();
     x.font = `600 22px ${sans}`; x.fillStyle = PINK; x.fillText("WHY IT WORKS", 110, yy + 62);
     x.font = `400 30px ${sans}`; x.fillStyle = PAPER; wrap(cb.why, 860, 3).forEach((l, i) => x.fillText(l, 110, yy + 112 + i * 44));
     x.font = `600 22px ${sans}`; x.fillStyle = PINK; x.fillText("HOW TO WEAR", 110, yy + 262);
@@ -6101,6 +6104,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
   const key = start.toISOString().slice(0, 10);
   const plan = useMemo(() => mine.length >= 2 ? planLayering(mine, key + ":" + shuffle) : [], [mine, key, shuffle]);
   useEffect(() => () => { if (img && img.url) URL.revokeObjectURL(img.url); }, [img]);
+  useEffect(() => { if (!img) return; const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = prev; }; }, [img]);
   async function makeImage(combos, title, sub, name) {
     setBusy(true);
     try { const blob = await drawLayeringImage(combos, title, sub); if (blob) setImg({ blob, url: URL.createObjectURL(blob), name }); } catch (e) {}
@@ -6173,16 +6177,17 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
         </>
       )}
       {pair && <PairDetail pair={pair} saved={!!saved[pair.p.a.id + pair.p.b.id]} busy={busy} onClose={() => setPair(null)} onSave={() => saveCombo(pair.p)} onImage={() => makeImage([pair.p], "Layering combo", pair.p.vibe, "memoir-layering-combo.png")} onLogWear={onLogLayerWear ? d => wearCombo(pair.p, d) : null} worn={!!worn[pair.p.a.id + pair.p.b.id]} onOpenFrag={onOpenFrag ? id => { setPair(null); onOpenFrag(id); } : null}/>}
-      {img && (
-        <div role="dialog" aria-modal="true" onClick={() => setImg(null)} style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
-          <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:18, padding:16, maxWidth:440, width:"100%", maxHeight:"92vh", overflowY:"auto" }}>
+      {img && createPortal(
+        <div role="dialog" aria-modal="true" onClick={() => setImg(null)} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, height:"100dvh", zIndex:3100, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"16px 16px 100px", overflowY:"auto", overscrollBehavior:"contain", boxSizing:"border-box" }}>
+          <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:18, padding:16, maxWidth:440, width:"100%", margin:"auto" }}>
             <img src={img.url} alt="Your layering image" style={{ width:"100%", borderRadius:12, display:"block", marginBottom:12 }}/>
             <div style={{ display:"flex", gap:10 }}>
               <button onClick={share} style={{ ...ctaBtn(true), flex:1 }}>{typeof navigator !== "undefined" && navigator.canShare ? "Share or save" : "Save image"}</button>
               <button onClick={() => setImg(null)} style={ghostBtn}>Close</button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );
