@@ -4565,10 +4565,12 @@ function NotesFinder({ fragrances, onOpenFrag, userStatuses, onSearch, onBackSec
 }
 
 // Discover category circles: same look as "Meet the perfumers", each one opens its section in place
+// Discover circle colours: lime, orange, lavender, gold, pink (same family as the shelf tiles)
+const CIRCLE_HUES = { coral:"#B4DE62", teal:"#DE622D", violet:"#B193EA", tangerine:"#DBB453", orchid:"#D07FC4", pink:"#E25498" };
 function useCircleItems(nose) {
   // Brand-built colour templates (no photos): solid palette colour, a lighter quarter-circle, one line icon
   const face = (hue, icon) => (
-    <span style={{ position:"relative", width:"100%", aspectRatio:"1 / 1", borderRadius:"50%", background:`var(--${hue})`, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
+    <span style={{ position:"relative", width:"100%", aspectRatio:"1 / 1", borderRadius:"50%", background:CIRCLE_HUES[hue] || `var(--${hue})`, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
       <span aria-hidden="true" style={{ position:"absolute", width:"72%", height:"72%", borderRadius:"50%", right:"-14%", bottom:"-14%", background:"rgba(255,255,255,0.26)" }}/>
       <span style={{ position:"relative", display:"flex" }}><Icon name={icon} size={46} color="var(--on-hue)"/></span>
     </span>
@@ -5936,7 +5938,7 @@ async function drawLayeringImage(combos, title, subtitle) {
 }
 
 // Full view of one layering pair: both blooms, both note pyramids side by side, notes they share highlighted.
-function PairDetail({ pair, saved, busy, onClose, onSave, onImage, onOpenFrag }) {
+function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onOpenFrag }) {
   const { p, day } = pair;
   const noteList = (f, k) => ((f.notes && f.notes[k]) || []).map(x => String(x && x.n ? x.n : x).trim()).filter(Boolean);
   const all = f => new Set(["top","mid","base","all"].flatMap(k => noteList(f, k).map(n => n.toLowerCase())));
@@ -5959,7 +5961,7 @@ function PairDetail({ pair, saved, busy, onClose, onSave, onImage, onOpenFrag })
             {ns.map(n => { const sh = shared.has(n.toLowerCase()); return <span key={n} style={{ fontFamily:sans, fontSize:12.5, color:sh ? "#fff" : T.ink, background:sh ? "var(--accent)" : T.white, border:`1px solid ${sh ? "transparent" : T.rule}`, borderRadius:14, padding:"4px 11px" }}>{n}</span>; })}
           </div>
         </div>); })}
-      {!["top","mid","base","all"].some(k => noteList(f, k).length) && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, textAlign:"center", margin:0 }}>Notes aren't broken out for this one yet.</p>}
+      {!f.custom && !["top","mid","base","all"].some(k => noteList(f, k).length) && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, textAlign:"center", margin:0 }}>Notes aren't broken out for this one yet.</p>}
     </div>
   );
   return (
@@ -5972,13 +5974,13 @@ function PairDetail({ pair, saved, busy, onClose, onSave, onImage, onOpenFrag })
         </div>
         <h2 style={{ fontFamily:serif, fontSize:"clamp(26px, 5vw, 38px)", fontWeight:400, color:T.black, margin:"6px 0 14px", lineHeight:1.2 }}>{p.a.name} <span style={{ color:"var(--accent)", fontStyle:"italic" }}>+</span> {p.b.name}</h2>
         <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 4px" }}>{p.why}</p>
-        <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 16px" }}>{p.tip}</p>
+        {p.tip && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 16px" }}>{p.tip}</p>}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap:14, marginBottom:14 }}>{col(p.a)}{col(p.b)}</div>
         {shared.size > 0 && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 14px" }}><span style={{ display:"inline-block", width:10, height:10, borderRadius:5, background:"var(--accent)", marginRight:8 }}/>Pink notes appear in both: {[...shared].slice(0, 6).join(", ")}.</p>}
-        <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
-          <button disabled={busy} onClick={onImage} style={{ ...ctaBtn(!busy), flex:"1 1 160px" }}>{busy ? "Making your image…" : "Make an image"}</button>
-          <button disabled={saved} onClick={onSave} style={{ ...ghostBtn, flex:"1 1 160px" }}>{saved ? "Saved" : "Save to my combos"}</button>
-        </div>
+        {(onImage || !hideSave) && <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+          {onImage && <button disabled={busy} onClick={onImage} style={{ ...ctaBtn(!busy), flex:"1 1 160px" }}>{busy ? "Making your image…" : "Make an image"}</button>}
+          {!hideSave && <button disabled={saved} onClick={onSave} style={{ ...ghostBtn, flex:"1 1 160px" }}>{saved ? "Saved" : "Save to my combos"}</button>}
+        </div>}
       </div>
     </div>
   );
@@ -6084,6 +6086,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag }) {
 }
 
 function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, onOpenFrag }) {
+  const [pairView,setPairView]=useState(null);
   const [open,setOpen]=useState(true); // the form is always showing; toggling `open` just resets the pickers
   const [name,setName]=useState("");const [f1,setF1]=useState("");const [f2,setF2]=useState("");
   const [note,setNote]=useState("");const [brand2,setBrand2]=useState("");const [prod2,setProd2]=useState("");
@@ -6161,48 +6164,43 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
       )}
 
       {layers.length===0&&<p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.6,margin:"4px 0 16px"}}>No combinations logged yet. Fill in the form above to log your first one.</p>}
-      {layers.map(l=>(
-        <div key={l.id} style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,padding:16,marginBottom:10}}>
-          <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",marginBottom:10}}>
-            <div><p style={{fontFamily:serif,fontSize:16,color:T.ink,margin:0}}>{l.name}</p><p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"3px 0 0"}}>{l.date}</p></div>
-            <div style={{display:"flex",alignItems:"center",gap:6}}>
-              
-              <span style={{fontFamily:sans,fontSize:9,padding:"2px 8px 2px 6px",borderRadius:10,background:l.isPublic?T.lift:T.press,color:T.mid,border:`1px solid ${T.rule}`,display:"flex",alignItems:"center",gap:4}}>
-                {l.isPublic
-                  ? <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.mid} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0"/></svg>
-                  : <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke={T.mid} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
-                }
-                {l.isPublic?"Public":"Private"}
-              </span>
-              <div style={{display:"flex",gap:1}}>{[1,2,3,4,5].map(i=><span key={i} style={{fontSize:11,color:i<=l.rating?T.black:T.faint}}>★</span>)}</div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap:14 }}>
+      {layers.map(l => {
+        const kindLbl = l.layerWith === "lotion" ? "Lotion" : l.layerWith === "oil" ? "Body oil" : "";
+        const frs = (l.frags || []).map((nm, i) => {
+          const hit = (fragrances || []).find(f => String(f.name).toLowerCase() === String(nm).toLowerCase());
+          return hit || { id:"x" + l.id + i, name:nm, house:i > 0 && kindLbl ? kindLbl : "", accords:[], notes:{}, custom:true };
+        });
+        const pairObj = { a:frs[0], b:frs[1] || frs[0], kind:"Your combo", vibe:l.name, why:l.note || "", tip:l.ratio ? "Ratio: " + l.ratio : "" };
+        const tint = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#E2639B";
+        const ca = tint(accordColor(((frs[0].accords || [])[0] || {}).n)), cb2 = tint(accordColor((((frs[1] || frs[0]).accords || [])[0] || {}).n));
+        return (
+          <div key={l.id} role="button" tabIndex={0} aria-label={`Open ${l.name}`} onClick={() => setPairView({ p:pairObj })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPairView({ p:pairObj }); } }}
+            style={{ cursor:"pointer", overflow:"hidden", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
+            <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
+              <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{l.date}</span>
+              <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:11, padding:"3px 10px", borderRadius:12, background:l.isPublic ? "var(--accent)" : T.lift, color:l.isPublic ? "#fff" : T.mid, border:`1px solid ${l.isPublic ? "transparent" : T.rule}` }}>{l.isPublic ? "Public" : "Private"}</span>
             </div>
-          </div>
-          <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-            {l.frags.map((fragName,i)=>{
-              const frag=FRAGRANCES.find(f=>f.name===fragName);
-              return (
-                <div key={fragName} style={{display:"flex",alignItems:"center",gap:8}}>
-                  <div style={{display:"flex",alignItems:"center",gap:6}}>
-                    {frag ? (
-                      <div style={{width:36,height:44,borderRadius:8,background:T.lift,border:`1px solid ${T.rule}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-                        <span style={{fontFamily:serif,fontSize:10,color:T.ink,opacity:0.6}}>{frag.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
-                      </div>
-                    ) : (
-                      <div style={{width:36,height:44,borderRadius:8,background:T.lift,border:`1px solid ${T.rule}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-                        <Icon name={l.layerWith==="lotion"?"lotion":l.layerWith==="oil"?"droplet":"spray"} size={16} color={T.mid}/>
-                      </div>
-                    )}
-                    <span style={{fontFamily:sans,fontSize:11,fontWeight:500,padding:"4px 10px",borderRadius:20,background:i===0?T.black:T.lift,color:i===0?T.white:T.ink,border:`1px solid ${i===0?T.black:T.rule}`}}>{fragName}</span>
+            <h3 style={{ fontFamily:serif, fontSize:24, fontWeight:400, color:T.black, margin:"0 0 12px", textAlign:"center", lineHeight:1.2 }}>{l.name}</h3>
+            <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"center", gap:6 }}>
+              {frs.slice(0, 2).map((f, j) => (
+                <Fragment key={f.id}>
+                  {j === 1 && <span aria-hidden="true" style={{ alignSelf:"center", marginTop:-34, width:30, height:30, borderRadius:15, background:"var(--accent)", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:20, flexShrink:0 }}>+</span>}
+                  <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center" }}>
+                    {f.custom ? <div style={{ width:136, height:136, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name={l.layerWith === "lotion" ? "lotion" : l.layerWith === "oil" ? "droplet" : "spray"} size={34} color={T.mid}/></div> : <MiniBloom accords={f.accords} size={136}/>}
+                    <p style={{ fontFamily:serif, fontSize:18, color:T.ink, margin:"8px 0 0", textAlign:"center", lineHeight:1.25 }}>{f.name}</p>
+                    {f.house && <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"3px 0 0", textAlign:"center", textTransform:"uppercase", letterSpacing:"0.06em" }}>{f.house}</p>}
                   </div>
-                  {i<l.frags.length-1&&<span style={{color:T.faint,fontSize:12}}>+</span>}
-                </div>
-              );
-            })}
-            {l.ratio&&<span style={{fontFamily:sans,fontSize:10,color:T.mid,marginLeft:"auto"}}>{l.ratio}</span>}
+                </Fragment>
+              ))}
+            </div>
+            {l.note && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.55, margin:"14px 0 0", display:"-webkit-box", WebkitLineClamp:3, WebkitBoxOrient:"vertical", overflow:"hidden" }}>{l.note}</p>}
+            <span style={{ marginTop:12, alignSelf:"flex-end", fontFamily:sans, fontSize:12.5, fontWeight:600, color:"var(--accent)" }}>See both →</span>
           </div>
-          <p style={{fontFamily:sans,fontSize:12,color:T.mid,lineHeight:1.65,margin:0}}>{l.note}</p>
-        </div>
-      ))}
+        );
+      })}
+      </div>
+      {pairView && <PairDetail pair={pairView} saved={true} hideSave busy={false} onClose={() => setPairView(null)} onOpenFrag={onOpenFrag ? id => { setPairView(null); onOpenFrag(id); } : null}/>}
     </div>
   );
 }
