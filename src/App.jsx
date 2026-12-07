@@ -137,7 +137,7 @@ button, a, summary, [role="tab"] { touch-action:manipulation; }
 .mos-cover { transition:transform .18s ease, box-shadow .18s ease; }
 .mos-cover:hover { transform:translateY(-3px); }
 .mos-cover:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:12px; }
-.mos-shelf::-webkit-scrollbar { display:none; }
+.mos-shelf::-webkit-scrollbar, .mos-hscroll::-webkit-scrollbar { display:none; }
 @media (min-width:760px) { .mos-shelf { padding-left:0 !important; padding-right:0 !important; width:min(calc(100vw - 2 * var(--gutter)), calc(var(--page-w) - 2 * var(--gutter))); margin-left:auto; margin-right:auto; scroll-padding-left:0; } }
 .mos-band { background:var(--lift); }
 .mos-fab { position:fixed; right:16px; bottom:28px; z-index:44; }
@@ -6135,14 +6135,14 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
             <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:0 }}>We couldn't find a pairing that shares notes or contrasts well yet. Add another fragrance or sample and try again.</p>
           ) : (
             <>
-              <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap:14, marginBottom:12 }}>
+              <div className="mos-hscroll" style={{ display:"flex", alignItems:"stretch", gap:14, overflowX:"auto", scrollSnapType:"x proximity", WebkitOverflowScrolling:"touch", scrollbarWidth:"none", padding:"2px 2px 16px", margin:"0 -2px 4px" }}>
               {plan.map((p, i) => {
                 const k = p.a.id + p.b.id, tint = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#E2639B";
                 const ca = tint(accordColor(((p.a.accords || [])[0] || {}).n)), cb2 = tint(accordColor(((p.b.accords || [])[0] || {}).n));
                 const nm = f => (f.accords || []).slice(0, 2).map(x => x.n).join(" · ");
                 return (
                 <div key={k} role="button" tabIndex={0} aria-label={`Open ${p.a.name} + ${p.b.name}`} onClick={() => setPair({ p, day:LAYER_DAYS[i] })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPair({ p, day:LAYER_DAYS[i] }); } }}
-                  style={{ position:"relative", overflow:"hidden", cursor:"pointer", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
+                  style={{ position:"relative", overflow:"hidden", cursor:"pointer", flex:"0 0 min(86%, 340px)", scrollSnapAlign:"start", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:12 }}>
                     <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{(LAYER_DAYS[i] || "").toUpperCase()}</span>
                     <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
