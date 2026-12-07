@@ -266,6 +266,9 @@ function Icon({ name, size=18, color=T.mid }) {
     contrast: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 010 19z" fill={color} stroke="none"/></svg>,
     compass: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>,
     layers: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="12" r="6.2"/><circle cx="15" cy="12" r="6.2"/></svg>,
+    calendar: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>,
+    upload: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>,
+    shop: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-4.5h4V20"/></svg>,
     book: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4h6a3.5 3.5 0 013.5 3.5V21a2.5 2.5 0 00-2.5-2.5h-7z"/><path d="M21.5 4h-6A3.5 3.5 0 0012 7.5V21a2.5 2.5 0 012.5-2.5h7z"/></svg>,
     sliders: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.3" fill={T.white}/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.3" fill={T.white}/></svg>,
     sort: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg>,
@@ -4567,14 +4570,17 @@ function NotesFinder({ fragrances, onOpenFrag, userStatuses, onSearch, onBackSec
 // Discover category circles: same look as "Meet the perfumers", each one opens its section in place
 // Discover circle colours: lime, orange, lavender, gold, pink (same family as the shelf tiles)
 const CIRCLE_HUES = { coral:"#B4DE62", teal:"#DE622D", violet:"#B193EA", tangerine:"#DBB453", orchid:"#D07FC4", pink:"#E25498" };
-function useCircleItems(nose) {
-  // Brand-built colour templates (no photos): solid palette colour, a lighter quarter-circle, one line icon
-  const face = (hue, icon) => (
+function circleFace(hue, icon) {
+  return (
     <span style={{ position:"relative", width:"100%", aspectRatio:"1 / 1", borderRadius:"50%", background:CIRCLE_HUES[hue] || `var(--${hue})`, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
       <span aria-hidden="true" style={{ position:"absolute", width:"72%", height:"72%", borderRadius:"50%", right:"-14%", bottom:"-14%", background:"rgba(255,255,255,0.26)" }}/>
       <span style={{ position:"relative", display:"flex" }}><Icon name={icon} size={46} color="var(--on-hue)"/></span>
     </span>
   );
+}
+function useCircleItems(nose) {
+  // Brand-built colour templates (no photos): solid palette colour, a lighter quarter-circle, one line icon
+  const face = circleFace;
   const items = [
     { key:"notes", label:"Notes", visual: face("coral", "droplet") },
     { key:"brands", label:"Brands", visual: face("teal", "bottle") },
@@ -5627,6 +5633,7 @@ function MyKits({ rows, setRows, onOpenBrand }) {
 }
 function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
+  const [showBrands,setShowBrands]=useState(false);
   const [search,setSearch]=useState("");
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
   const setView=v=>{setViewState(v);try{localStorage.setItem("mos_collection_view",v);}catch(e){}};
@@ -5657,17 +5664,8 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>My collection</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Bottles, samples, and everything in between.</p>
       </div>
-      {(onEvents||onImport)&&<div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(240px, 1fr))",gap:10,margin:"0 0 16px"}}>
-        {onEvents&&<button onClick={onEvents} style={{textAlign:"left",background:T.lift,border:`1px solid ${T.rule}`,borderRadius:14,padding:"14px 16px",cursor:"pointer"}}>
-          <span style={{display:"block",fontFamily:serif,fontSize:20,color:T.black}}>Events</span>
-          <span style={{display:"block",fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.5,marginTop:2}}>Your notebook for fairs and expos. Note brands, rate what you smell.</span>
-        </button>}
-        {onImport&&<button onClick={onImport} style={{textAlign:"left",background:T.lift,border:`1px solid ${T.rule}`,borderRadius:14,padding:"14px 16px",cursor:"pointer"}}>
-          <span style={{display:"flex",alignItems:"center",gap:8,fontFamily:serif,fontSize:20,color:T.black}}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Upload your list</span>
-          <span style={{display:"block",fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.5,marginTop:2}}>Import a spreadsheet, a list, or a collection from another site.</span>
-        </button>}
-      </div>}
-      <BrandsToTry onOpenBrand={onOpenBrand}/>
+      <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")}]} mode={showBrands?"brands":""} setMode={k=>{if(k==="events")onEvents&&onEvents();else if(k==="import")onImport&&onImport();else setShowBrands(v=>!v);}}/>
+      {showBrands&&<BrandsToTry onOpenBrand={onOpenBrand}/>}
       <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
         {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:600,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
       </div>
@@ -6629,6 +6627,7 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
   const bfOn=Date.now()<BF_TAB_UNTIL;
   const [tab,setTab]=useState(bfOn?"blackfriday":"ingredients");
   const todayTerm=GLOSSARY[Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)%GLOSSARY.length];
+  const LEARN_HUE={blackfriday:"pink",ingredients:"coral",stores:"teal",expos:"violet",articles:"tangerine"}, LEARN_ICON={blackfriday:"wishstar",ingredients:"droplet",stores:"shop",expos:"calendar",articles:"book"};
   const LEARN_TABS=[...(bfOn?[["blackfriday","Black Friday"]]:[]),["ingredients","Ingredient guide"],["stores","Fragrance stores"],["expos","Fragrance expos"],["articles","Articles"]];
   if (openNote) return <IngredientGuide name={openNote} onBack={()=>setOpenNote(null)} fragrances={fragrances} onOpenFrag={onOpenFrag}/>;
   return (
@@ -6644,11 +6643,7 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
         <h3 style={{fontFamily:serif,fontSize:32,color:T.black,margin:"0 0 10px",fontWeight:"normal"}}>{todayTerm.term}</h3>
         <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.7,margin:0,maxWidth:620}}>{todayTerm.def}</p>
       </div>
-      <div role="tablist" style={{display:"flex",gap:4,overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:24,WebkitOverflowScrolling:"touch"}}>
-        {LEARN_TABS.map(([k,l])=>(
-          <button key={k} role="tab" aria-selected={tab===k} onClick={()=>setTab(k)} style={{fontFamily:sans,fontSize:13,fontWeight:tab===k?600:500,letterSpacing:"0.04em",color:tab===k?T.accent:T.mid,background:"none",border:"none",borderBottom:`2px solid ${tab===k?T.accent:"transparent"}`,padding:"0 16px",minHeight:46,whiteSpace:"nowrap",cursor:"pointer",flexShrink:0,marginBottom:-1}}>{l}</button>
-        ))}
-      </div>
+      <DiscoverCircles items={LEARN_TABS.map(([k,l])=>({key:k,label:l,visual:circleFace(LEARN_HUE[k]||"pink",LEARN_ICON[k]||"book")}))} mode={tab} setMode={k=>{if(k!=="browse")setTab(k);}}/>
       {tab==="blackfriday"&&<BlackFridayGuide embedded/>}
       {tab==="stores"&&<StoreFinder onOpenBrand={onOpenBrand}/>}
       {tab==="ingredients"&&<>
