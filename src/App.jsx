@@ -5638,6 +5638,48 @@ function MyKits({ rows, setRows, onOpenBrand }) {
     </div>
   );
 }
+// "All" in My collection: one swipeable row per kind (bottles, travel size, samples, discovery kits, then what you have only smelled or tried).
+function CollectionRow({ title, count, children }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <section style={{ margin:"6px 0 22px" }}>
+      <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"8px 14px", marginBottom:12 }}>
+        <h3 style={{ fontFamily:serif, fontSize:"clamp(24px, 2.1vw, 34px)", fontWeight:400, letterSpacing:-0.5, color:T.black, margin:0, lineHeight:1.1 }}>{title}</h3>
+        <span style={{ fontFamily:sans, fontSize:13, color:T.faint }}>{count}</span>
+        <SeeAllPill open={open} onClick={() => setOpen(o => !o)}/>
+      </div>
+      {open
+        ? <div style={{ display:"flex", flexWrap:"wrap", alignItems:"flex-start", gap:14, paddingBottom:8 }}>{children}</div>
+        : <div className="mos-shelf" style={{ display:"flex", alignItems:"flex-start", gap:14, overflowX:"auto", paddingTop:2, paddingBottom:14, scrollSnapType:"x proximity", WebkitOverflowScrolling:"touch" }}>{children}</div>}
+    </section>
+  );
+}
+function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, onOpenFrag, onOpenBrand }) {
+  const q = (search || "").toLowerCase();
+  const inGroup = (f, k) => mineSet(f).some(x => (PRE[k] || []).includes(x));
+  const bottles = items.filter(f => inGroup(f, "bottle")), travel = items.filter(f => inGroup(f, "travel")), samples = items.filter(f => inGroup(f, "sample"));
+  const rest = items.filter(f => !inGroup(f, "bottle") && !inGroup(f, "travel") && !inGroup(f, "sample"));
+  const kitList = (kits || []).filter(r => r.houses && (!q || String(r.houses.name || "").toLowerCase().includes(q) || String(r.houses.kit_name || "").toLowerCase().includes(q)));
+  const tiles = list => list.map(f => <CoverTile noRibbon key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]}/>);
+  const kitTile = r => { const h = r.houses; return (
+    <button key={r.house_id} onClick={() => onOpenBrand && onOpenBrand({ slug:h.slug, name:h.name })} aria-label={`${h.kit_name || "Discovery set"} by ${h.name}`} style={{ flex:"0 0 auto", width:"var(--cover-w)", padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", scrollSnapAlign:"start", fontFamily:sans }}>
+      <span style={{ display:"flex", alignItems:"center", justifyContent:"center", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:h.kit_image_url ? "#fff" : T.lift, border:`1px solid ${T.rule}`, boxSizing:"border-box", padding:h.kit_image_url ? "6%" : 0 }}>
+        {h.kit_image_url ? <img src={h.kit_image_url} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain" }}/> : <Icon name="sample" size={40} color={T.faint}/>}
+      </span>
+      <span style={{ display:"block", marginTop:10, fontFamily:serif, fontSize:16, lineHeight:1.2, color:T.black }}>{h.kit_name || "Discovery set"}</span>
+      <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid }}>{h.name}</span>
+    </button>); };
+  const rows = [
+    bottles.length ? <CollectionRow key="b" title="Bottles" count={bottles.length}>{tiles(bottles)}</CollectionRow> : null,
+    travel.length ? <CollectionRow key="t" title="Travel size" count={travel.length}>{tiles(travel)}</CollectionRow> : null,
+    samples.length ? <CollectionRow key="s" title="Samples" count={samples.length}>{tiles(samples)}</CollectionRow> : null,
+    kitList.length ? <CollectionRow key="k" title="Discovery kits" count={kitList.length}>{kitList.map(kitTile)}</CollectionRow> : null,
+    rest.length ? <CollectionRow key="r" title="Smelled & tried" count={rest.length}>{tiles(rest)}</CollectionRow> : null,
+  ].filter(Boolean);
+  if (!rows.length) return <div style={{ textAlign:"center", padding:"48px 0", color:T.faint }}><p style={{ fontSize:28, marginBottom:8 }}>○</p><p style={{ fontSize:13, marginBottom:16 }}>Nothing found</p></div>;
+  return <div>{rows}</div>;
+}
+
 function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
@@ -5686,12 +5728,12 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
       <FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
-      <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
+      {ctab!=="all"&&<div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {["grid","shelf","list"].map(k=>(
           <button key={k} onClick={()=>setView(k)} aria-pressed={view===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${view===k?T.black:T.rule}`,background:view===k?T.black:T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
             <ViewIcon kind={k} color={view===k?T.white:T.mid}/>
           </button>))}
-      </div>
+      </div>}
       </div>
       {showF&&<div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"16px 16px 10px",marginBottom:14}}>
         {ctab==="all"&&<><p style={{...FLABEL,margin:"0 0 8px"}}>Your reaction</p>
@@ -5701,7 +5743,9 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         {(rxF||subF)&&<button onClick={()=>{setRxF("");setSubF("");}} style={{fontFamily:sans,fontSize:13,color:T.accent,background:"none",border:"none",cursor:"pointer",padding:"0 0 8px"}}>Clear filters</button>}
       </div>}
       {search&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"0 0 12px"}}>{filtered.length} result{filtered.length!==1?"s":""} for "{search}"</p>}
-      {filtered.length===0
+      {ctab==="all"
+        ? <CollectionCarousels items={filtered} mineSet={mineSet} PRE={PRE} kits={kitRows} search={search} userStatuses={userStatuses} onOpenFrag={onOpenFrag} onOpenBrand={onOpenBrand}/>
+        : filtered.length===0
         ? <div style={{textAlign:"center",padding:"48px 0",color:T.faint}}><p style={{fontSize:28,marginBottom:8}}>○</p><p style={{fontSize:13,marginBottom:16}}>Nothing found</p></div>
         : view==="list"
           ? <div className="mos-grid">{filtered.map(f=><FragCard key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]} reaction={reactions[f.id]} onReaction={v=>onReaction(f.id,v)} onOpenFrag={onOpenFrag}/>)}</div>
