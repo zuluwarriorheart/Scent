@@ -2116,6 +2116,24 @@ function BrandsToTry({ onOpenBrand }) {
     try { const r = await supabase.from("brand_wishlist").select("id, house_id, name, created_at, houses(slug)").order("created_at", { ascending:false }).limit(500); setRows(r.error ? [] : (r.data || [])); } catch (e) { setRows([]); }
   };
   useEffect(() => { load(); }, []);
+  const [info, setInfo] = useState({});
+  useEffect(() => {
+    const ids = (rows || []).map(r => r.house_id).filter(Boolean);
+    if (!ids.length) return;
+    let off = false;
+    (async () => {
+      const next = {};
+      try { const all = await loadBrands(); const set = new Set(ids); (all || []).forEach(h => { if (set.has(h.id)) next[h.id] = { house:h, thumbs:[] }; }); } catch (e) {}
+      await Promise.all(ids.slice(0, 40).map(async id => {
+        try {
+          const r = await fetchFragRows(sel => supabase.from("fragrances").select(sel).eq("house_id", id).not("image_url", "is", null).order("year", { ascending:false, nullsFirst:false }).order("slug", { ascending:true }).limit(3));
+          if (!r.error && r.data) { next[id] = next[id] || { house:null, thumbs:[] }; next[id].thumbs = r.data.map(mapFrag); }
+        } catch (e) {}
+      }));
+      if (!off) setInfo(next);
+    })();
+    return () => { off = true; };
+  }, [rows]);
   useEffect(() => {
     const t = q.trim();
     if (t.length < 2) { setRes([]); return; }
@@ -2164,14 +2182,21 @@ function BrandsToTry({ onOpenBrand }) {
           </div>}
         </div>
         {err && <p role="alert" style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"8px 0 0" }}>{err}</p>}
-        <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginTop:14 }}>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(140px, 1fr))", gap:12, marginTop:14 }}>
           {rows === null && <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>Loading</span>}
-          {rows !== null && list.length === 0 && <span style={{ fontFamily:sans, fontSize:13, color:T.faint, lineHeight:1.6 }}>Nothing here yet. Add a house you are curious about and come back when you find a sample.</span>}
-          {list.map(r => { const slug = r.houses && r.houses.slug; return (
-            <span key={r.id} style={{ display:"inline-flex", alignItems:"center", minHeight:38, borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, overflow:"hidden" }}>
-              <button onClick={() => openIt(r)} aria-label={"Open " + r.name + " brand page"} style={{ background:"none", border:"none", padding:"0 6px 0 14px", minHeight:38, fontFamily:sans, fontSize:14, color:T.ink, cursor:"pointer" }}>{r.name}<span aria-hidden="true" style={{ color:T.faint, marginLeft:6 }}>›</span></button>
-              <button onClick={() => remove(r.id)} aria-label={"Remove " + r.name} style={{ background:"none", border:"none", padding:"0 12px 0 6px", minHeight:38, fontSize:14, color:T.faint, cursor:"pointer" }}>✕</button>
-            </span>); })}
+          {rows !== null && list.length === 0 && <span style={{ gridColumn:"1 / -1", fontFamily:sans, fontSize:13, color:T.faint, lineHeight:1.6 }}>Nothing here yet. Add a house you are curious about and come back when you find a sample.</span>}
+          {list.map(r => { const inf = (r.house_id && info[r.house_id]) || {}; const h = inf.house || {}; const th = inf.thumbs || []; const meta = [h.country, h.brand_origin ? brandOriginLabel(h) : ""].filter(Boolean).join(" · "); const n = h.frag_count; return (
+            <div key={r.id} style={{ position:"relative", display:"flex", flexDirection:"column", minHeight:190, borderRadius:16, border:`1px solid ${T.rule}`, background:T.white, overflow:"hidden" }}>
+              <button onClick={() => openIt(r)} aria-label={"Open " + r.name + " brand page"} style={{ display:"flex", flexDirection:"column", flex:1, textAlign:"left", background:"none", border:"none", padding:"14px 14px 12px", cursor:"pointer", fontFamily:sans }}>
+                <span style={{ display:"flex", gap:6, minHeight:52, marginBottom:12 }}>
+                  {th.length ? th.slice(0, 3).map(f => <span key={f.id} style={{ display:"block" }}><Thumb frag={f} w={48}/></span>) : <span aria-hidden="true" style={{ width:48, height:52, borderRadius:10, background:T.lift, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:22, color:T.faint }}>{String(r.name || "?")[0].toUpperCase()}</span>}
+                </span>
+                <span style={{ display:"block", fontFamily:serif, fontSize:19, color:T.black, lineHeight:1.2, paddingRight:18, overflowWrap:"anywhere" }}>{r.name}</span>
+                {meta && <span style={{ display:"block", fontSize:12, color:T.mid, margin:"5px 0 0" }}>{meta}</span>}
+                <span style={{ display:"block", fontSize:11.5, color:T.accent, margin:"auto 0 0", paddingTop:10 }}>{n != null ? n + (Number(n) === 1 ? " fragrance" : " fragrances") + " · " : ""}View brand ›</span>
+              </button>
+              <button onClick={() => remove(r.id)} aria-label={"Remove " + r.name} style={{ position:"absolute", top:4, right:4, width:32, height:32, background:"none", border:"none", fontSize:14, color:T.faint, cursor:"pointer" }}>✕</button>
+            </div>); })}
         </div>
       </div>}
     </div>
