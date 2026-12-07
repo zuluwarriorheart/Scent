@@ -4863,6 +4863,7 @@ function ViewIcon({ kind, color }) {
   const p = { width:18, height:18, viewBox:"0 0 24 24", fill:"none", stroke:color, strokeWidth:1.8, strokeLinecap:"round", strokeLinejoin:"round" };
   if (kind === "grid") return <svg {...p}><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>;
   if (kind === "shelf") return <svg {...p}><path d="M4 20h16"/><rect x="5" y="6" width="3.5" height="11" rx="0.8"/><rect x="10.2" y="4" width="3.5" height="13" rx="0.8"/><rect x="15.4" y="7" width="3.5" height="10" rx="0.8"/></svg>;
+  if (kind === "rows") return <svg {...p}><path d="M4 5h16"/><rect x="4" y="7.5" width="4.5" height="4.5" rx="1"/><rect x="10" y="7.5" width="4.5" height="4.5" rx="1"/><path d="M16 9.75h4"/><path d="M4 15h16"/><rect x="4" y="17.5" width="4.5" height="3" rx="1"/><rect x="10" y="17.5" width="4.5" height="3" rx="1"/></svg>;
   return <svg {...p}><path d="M4 6h16M4 12h16M4 18h16"/></svg>;
 }
 function GridTile({ frag, onClick, userStatus, reaction }) {
@@ -5687,6 +5688,9 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
   const [search,setSearch]=useState("");
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
   const setView=v=>{setViewState(v);try{localStorage.setItem("mos_collection_view",v);}catch(e){}};
+  // On "All" there is a fourth view, "rows" (one carousel per kind), and it is the default there.
+  const [allView,setAllViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_all_view");return v==="rows"||v==="grid"||v==="shelf"||v==="list"?v:"rows";}catch(e){return "rows";}});
+  const setAllView=v=>{setAllViewState(v);try{localStorage.setItem("mos_collection_all_view",v);}catch(e){}};
   const [ctab,setCtab]=useState("all");
   const [rxF,setRxF]=useState("");
   const [subF,setSubF]=useState("");
@@ -5728,12 +5732,12 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
       <FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
-      {ctab!=="all"&&<div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
-        {["grid","shelf","list"].map(k=>(
-          <button key={k} onClick={()=>setView(k)} aria-pressed={view===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${view===k?T.black:T.rule}`,background:view===k?T.black:T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
-            <ViewIcon kind={k} color={view===k?T.white:T.mid}/>
-          </button>))}
-      </div>}
+      <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
+        {(ctab==="all"?["rows","grid","shelf","list"]:["grid","shelf","list"]).map(k=>{const cur=ctab==="all"?allView:view;return(
+          <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k?T.black:T.rule}`,background:cur===k?T.black:T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
+            <ViewIcon kind={k} color={cur===k?T.white:T.mid}/>
+          </button>);})}
+      </div>
       </div>
       {showF&&<div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"16px 16px 10px",marginBottom:14}}>
         {ctab==="all"&&<><p style={{...FLABEL,margin:"0 0 8px"}}>Your reaction</p>
@@ -5743,13 +5747,13 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         {(rxF||subF)&&<button onClick={()=>{setRxF("");setSubF("");}} style={{fontFamily:sans,fontSize:13,color:T.accent,background:"none",border:"none",cursor:"pointer",padding:"0 0 8px"}}>Clear filters</button>}
       </div>}
       {search&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"0 0 12px"}}>{filtered.length} result{filtered.length!==1?"s":""} for "{search}"</p>}
-      {ctab==="all"
+      {ctab==="all"&&allView==="rows"
         ? <CollectionCarousels items={filtered} mineSet={mineSet} PRE={PRE} kits={kitRows} search={search} userStatuses={userStatuses} onOpenFrag={onOpenFrag} onOpenBrand={onOpenBrand}/>
         : filtered.length===0
         ? <div style={{textAlign:"center",padding:"48px 0",color:T.faint}}><p style={{fontSize:28,marginBottom:8}}>○</p><p style={{fontSize:13,marginBottom:16}}>Nothing found</p></div>
-        : view==="list"
+        : (ctab==="all"?allView:view)==="list"
           ? <div className="mos-grid">{filtered.map(f=><FragCard key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]} reaction={reactions[f.id]} onReaction={v=>onReaction(f.id,v)} onOpenFrag={onOpenFrag}/>)}</div>
-          : view==="shelf"
+          : (ctab==="all"?allView:view)==="shelf"
             ? <ShelfView items={filtered} onClick={onOpenFrag} statuses={userStatuses}/>
             : <div className="mos-tiles">{filtered.map(f=><GridTile key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]} reaction={reactions[f.id]}/>)}</div>}
       </>}
