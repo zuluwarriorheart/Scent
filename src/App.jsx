@@ -4966,7 +4966,7 @@ function impMatch(rawName, rawHouse, index) {
   }
   return null;
 }
-function ImportSheet({ fragrances, existing, onApply, onClose }) {
+function ImportSheet({ fragrances, existing, onApply, onClose, inline }) {
   const [step, setStep] = useState("pick");
   const [rows, setRows] = useState([]);
   const [header, setHeader] = useState([]);
@@ -5037,9 +5037,9 @@ function ImportSheet({ fragrances, existing, onApply, onClose }) {
   const colOpts = (none) => [none ? <option key="n" value={-1}>None</option> : null, ...header.map((h, i) => <option key={i} value={i}>{hasHeader ? (h || "Column " + (i + 1)) : "Column " + (i + 1) + (rows[0] && rows[0][i] ? " (" + String(rows[0][i]).slice(0, 18) + ")" : "")}</option>)];
   const label = (st) => (STATUSES.find(s => s.key === st) || {}).label || st;
   const sampleRows = bodyRows.slice(0, 3);
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Import your collection" style={{ position:"fixed", inset:0, zIndex:3000, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"flex-end", justifyContent:"center" }} onClick={onClose}>
-      <div onClick={e => e.stopPropagation()} style={{ background:T.white, width:"100%", maxWidth:560, maxHeight:"92vh", overflowY:"auto", borderRadius:"20px 20px 0 0", padding:"22px 20px 28px", boxSizing:"border-box" }}>
+  const out = (
+    <div role={inline ? "region" : "dialog"} aria-modal={inline ? undefined : "true"} aria-label="Import your collection" style={inline ? { margin:"0 0 18px" } : { position:"fixed", inset:0, zIndex:3000, background:"rgba(0,0,0,0.5)", display:"flex", alignItems:"flex-end", justifyContent:"center" }} onClick={inline ? undefined : onClose}>
+      <div onClick={e => e.stopPropagation()} style={inline ? { background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:18, boxSizing:"border-box" } : { background:T.white, width:"100%", maxWidth:560, maxHeight:"92vh", overflowY:"auto", borderRadius:"20px 20px 0 0", padding:"22px 20px 28px", boxSizing:"border-box" }}>
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
           <h3 style={{ fontFamily:serif, fontSize:22, fontWeight:400, color:T.black, margin:0 }}>Bring your collection in</h3>
           <button onClick={onClose} aria-label="Close" style={{ background:"none", border:"none", fontSize:20, color:T.mid, cursor:"pointer" }}>✕</button>
@@ -5084,7 +5084,9 @@ function ImportSheet({ fragrances, existing, onApply, onClose }) {
           <button onClick={onClose} style={{ ...communityCta(true), width:"100%", marginTop:16 }}>Done</button>
         </>}
       </div>
-    </div>, document.body);
+    </div>
+  );
+  return inline ? out : createPortal(out, document.body);
 }
 
 // ─── EVENTS: a private notebook for fairs, expos and launch parties ───────────────
@@ -5644,7 +5646,7 @@ function MyKits({ rows, setRows, onOpenBrand }) {
 // ─── SKIN TEST: tap where you sprayed, say what, and revisit what you liked at home ───
 const SKIN_SPOTS = {
   front: [["neck_r","Right neck",92,70],["neck_l","Left neck",108,70],["chest","Chest",100,108],["elbow_r","Right inner elbow",55,166],["elbow_l","Left inner elbow",145,166],["forearm_r","Right forearm",55,210],["forearm_l","Left forearm",145,210],["wrist_r","Right wrist",55,248],["wrist_l","Left wrist",145,248]],
-  back: [["nape","Back of neck",100,66],["upper_back","Upper back",100,108],["lower_back","Lower back",100,160]],
+  back: [["ear_r","Behind right ear",80,38],["ear_l","Behind left ear",120,38],["nape","Back of neck",100,66],["upper_back","Upper back",100,108],["lower_back","Lower back",100,160]],
 };
 const SKIN_LABEL = Object.fromEntries([...SKIN_SPOTS.front, ...SKIN_SPOTS.back].map(x => [x[0], x[1]]));
 const SKIN_COLORS = ["#B4DE62", "#DE622D", "#B193EA", "#DBB453", "#E25498", "#4CC3E3", "#D07FC4", "#7FD6A8"];
@@ -5675,7 +5677,7 @@ function BodyOutline({ side, tests, colorOf, active, onSpot }) {
     </svg>
   );
 }
-function SkinTests({ onSearch, onOpenFrag }) {
+function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
   const [rows, setRows] = useState(null);
   const [mode, setMode] = useState("test"); // test | revisit
   const [side, setSide] = useState("front");
@@ -5762,7 +5764,10 @@ function SkinTests({ onSearch, onOpenFrag }) {
         <>
           {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>}
           {rows !== null && !revisit.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing waiting. Mark a test as Loved or Liked while you are out and it shows up here to try again at home.</p>}
-          {revisit.map(t => row(t, <button onClick={() => retest(t, true)} style={{ fontFamily:sans, fontSize:12, minHeight:36, padding:"0 12px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer", flexShrink:0 }}>Tried at home ✓</button>))}
+          {revisit.map(t => { const st = (statusSets && statusSets[t.fragrance_id]) || []; const listed = st.some(x => /^(bottle|travel|sample)_/.test(x)); const pill = { fontFamily:sans, fontSize:12, minHeight:36, padding:"0 12px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer", whiteSpace:"nowrap" }; return row(t, <div style={{ display:"flex", flexDirection:"column", gap:6, flexShrink:0, alignItems:"stretch" }}>
+            <button onClick={() => retest(t, true)} style={pill}>Tried at home ✓</button>
+            {onWishlist && (listed ? <span style={{ fontFamily:sans, fontSize:11.5, color:T.faint, textAlign:"center", minHeight:30, lineHeight:"30px" }}>{st.some(x => /_wishlist$/.test(x)) ? "On your wishlist" : "In your collection"}</span> : <button onClick={() => onWishlist(t.fragrance_id)} style={pill}>Move to wishlist</button>)}
+          </div>); })}
           {retested.length > 0 && <><p style={{ ...FLABEL, margin:"18px 0 4px" }}>Tried again at home</p>{retested.map(t => row(t, <button onClick={() => retest(t, false)} aria-label="Move back to revisit" style={{ background:"none", border:"none", color:T.faint, fontSize:12, cursor:"pointer", padding:6 }}>Undo</button>))}</>}
         </>
       )}
@@ -5811,7 +5816,7 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
   return <div>{rows}</div>;
 }
 
-function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal }) {
+function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal, importOpen, setImportOpen, importNode, onWishlist }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
   const [showF,setShowF]=useState(false);
@@ -5849,9 +5854,11 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>My collection</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Bottles, samples, and everything in between.</p>
       </div>
-      <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")},{key:"skin",label:"Skin test",visual:circleFace("pink","body")}]} mode={showSkin?"skin":showBrands?"brands":""} setMode={k=>{if(k==="events")onEvents&&onEvents();else if(k==="import")onImport&&onImport();else if(k==="skin"){setShowSkin(v=>!v);setShowBrands(false);}else{setShowBrands(v=>!v);setShowSkin(false);}}}/>
+      <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")},{key:"skin",label:"Skin test",visual:circleFace("pink","body")}]} mode={showSkin?"skin":showBrands?"brands":importOpen?"import":""} setMode={k=>{if(k==="events"){onEvents&&onEvents();return;}const on=k==="skin"?showSkin:k==="brands"?showBrands:!!importOpen;setShowSkin(k==="skin"&&!on);setShowBrands(k==="brands"&&!on);setImportOpen&&setImportOpen(k==="import"&&!on);}}/>
       {showBrands&&<BrandsToTry onOpenBrand={onOpenBrand}/>}
-      {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag}/>}
+      {importOpen&&importNode}
+      {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
+      {!(showSkin||showBrands||importOpen)&&<>
       <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
         {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:600,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
       </div>
@@ -5890,6 +5897,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
             : <div className="mos-tiles">{filtered.map(f=><GridTile key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]} reaction={reactions[f.id]}/>)}</div>}
       </>}
       <div style={{marginTop:20}}><button onClick={onSuggest} style={{width:"100%",padding:"13px 0",borderRadius:12,border:`1px solid ${T.rule}`,background:T.white,color:T.mid,fontSize:12,fontFamily:sans,cursor:"pointer"}}>+ Missing a fragrance? Suggest it</button></div>
+      </>}
     </div>
   );
 }
@@ -9731,6 +9739,16 @@ export default function SillageApp() {
     }
   }
 
+  // Skin test favourite -> wishlist (adds a bottle wishlist status; never changes a fragrance already on a shelf)
+  function onSkinWishlist(fragId) {
+    if (!uid || !isUuid(fragId)) return;
+    const before = statusSets[fragId] || [];
+    if (before.some(x => /^(bottle|travel|sample)_/.test(x))) return;
+    const after = toggleStatus(before, "bottle_wishlist");
+    setStatusSets(p => ({ ...p, [fragId]: after })); setUserStatuses(p => ({ ...p, [fragId]: primaryStatus(after) }));
+    saveUserFrag(fragId, { status: primaryStatus(after), statuses: after });
+  }
+
   function handleOnboardingComplete(fields) {
     setCurrentUser(p => ({ ...p, ...fields }));
     setAppScreen("app");
@@ -9811,7 +9829,7 @@ export default function SillageApp() {
 
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
-        {activeTab==="Collection" && <CollectionTab onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onImport={() => setImportOpen(true)} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
+        {activeTab==="Collection" && <CollectionTab onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
@@ -9870,7 +9888,6 @@ export default function SillageApp() {
       {saveIssue && <div role="status" style={{ position:"fixed", left:16, right:16, bottom:"calc(84px + env(safe-area-inset-bottom))", zIndex:80, maxWidth:520, margin:"0 auto", background:T.black, color:T.white, borderRadius:14, padding:"12px 16px", fontFamily:sans, fontSize:13, lineHeight:1.5 }}>{saveIssue}</div>}
       {brandRef && <BrandModal brand={brandRef} onClose={closeAll} onBack={goBack} onOpenFrag={openFrag}/>}
       {eventsOpen && uid && <EventsSheet uid={uid} onClose={() => setEventsOpen(false)} onSearch={searchFrags} onRate={onEventRate} onSmell={onEventSmell}/>}
-      {importOpen && <ImportSheet fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>}
       {showSuggest && <SuggestModal onClose={() => setShowSuggest(false)} currentUser={currentUser}/>}
       {notifOpen && <NotificationsSheet onClose={() => setNotifOpen(false)} onOpen={openNotification} onRead={() => setBellCount(0)}/>}
       {notifTarget && notifTarget.kind === "post" && <PostThread postId={notifTarget.id} onClose={() => setNotifTarget(null)} onOpenProfile={openProfile} onOpenFrag={openFrag}/>}
