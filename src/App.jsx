@@ -1712,14 +1712,21 @@ async function fetchFragRows(build) {
   return r;
 }
 function cleanDiversity(v) {
-  const t = String(v == null ? "" : v).trim();
+  let t = String(v == null ? "" : v).trim();
   if (!t || /^(false|no|n\/a|none|null)$/i.test(t)) return "";
   if (/^true$/i.test(t)) return "Yes";
   // Show the ethnic background only: drop founder names and gender notes (e.g. "founder Anjali Vandemark", "woman-owned").
-  const NAMEY = /founder|founded|co-founded|perfumer|woman|female/i;
+  const NAMEY = /founder|founded|co-founded|perfumer|woman|women|female/i;
+  // "women-made" is a gender note too (isWomanOwned covers it), so drop it before reading the ethnic background.
+  const t0 = t;
+  t = t.replace(/\bwom[ae]n[-\s]*made\b/ig, "").replace(/\s{2,}/g, " ").trim();
+  if (!t) return "";
   const noParen = t.replace(/\s*\(([^)]*)\)/g, (m, inner) => NAMEY.test(inner) ? "" : m);
   const kept = noParen.split(",").map(s => s.trim()).filter(s => s && !NAMEY.test(s));
-  return kept.join(", ") || (isWomanOwned(t) ? "" : t);
+  // Gulf nationalities fold into Middle Eastern-owned (e.g. "Emirati" becomes "Middle Eastern-owned (Emirati)").
+  const GULF = /^(emirati|saudi|saudi arabian|kuwaiti|qatari|omani|bahraini|yemeni)(-owned)?$/i;
+  const folded = kept.map(x => GULF.test(x) ? `Middle Eastern-owned (${x.replace(/-owned$/i, "")})` : x);
+  return folded.join(", ") || (isWomanOwned(t0) ? "" : t0);
 }
 // Woman-owned is its own diversity category (separate from ethnic background).
 function isWomanOwned(v) { return /woman|women|female/i.test(String(v == null ? "" : v)); }
@@ -6635,17 +6642,17 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
       <div className="mos-pagehead">
         <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.18em",color:T.mid,margin:"0 0 4px"}}>Education</p>
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>Learn</h2>
-        <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>From beginner to connoisseur, at your pace.</p>
       </div>
+      <DiscoverCircles items={LEARN_TABS.map(([k,l])=>({key:k,label:l,visual:circleFace(LEARN_HUE[k]||"pink",LEARN_ICON[k]||"book")}))} mode={tab} setMode={k=>{if(k!=="browse")setTab(k);}}/>
       <div style={{border:`1px solid ${T.black}`,borderRadius:16,padding:22,marginBottom:24,position:"relative",overflow:"hidden"}}>
         <div style={{position:"absolute",right:-8,top:-18,fontFamily:serif,fontSize:120,color:T.lift,lineHeight:1,userSelect:"none"}}>{todayTerm.term[0]}</div>
         <Lbl>Term of the Day</Lbl>
         <h3 style={{fontFamily:serif,fontSize:32,color:T.black,margin:"0 0 10px",fontWeight:"normal"}}>{todayTerm.term}</h3>
         <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.7,margin:0,maxWidth:620}}>{todayTerm.def}</p>
       </div>
-      <DiscoverCircles items={LEARN_TABS.map(([k,l])=>({key:k,label:l,visual:circleFace(LEARN_HUE[k]||"pink",LEARN_ICON[k]||"book")}))} mode={tab} setMode={k=>{if(k!=="browse")setTab(k);}}/>
-      {tab==="blackfriday"&&<BlackFridayGuide embedded/>}
-      {tab==="stores"&&<StoreFinder onOpenBrand={onOpenBrand}/>}
+      <div style={tab==="ingredients"?undefined:{maxWidth:1040}}>
+      {tab==="blackfriday"&&<div style={{maxWidth:1040}}><BlackFridayGuide embedded/></div>}
+      {tab==="stores"&&<div style={{maxWidth:1040}}><StoreFinder onOpenBrand={onOpenBrand}/></div>}
       {tab==="ingredients"&&<>
       <NotesBrowser onOpen={setOpenNote}/>
       </>}
@@ -6713,6 +6720,7 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
         </div>
         <p style={{fontFamily:sans,fontSize:11,color:T.faint,margin:0,lineHeight:1.6}}>Ownership data is maintained by the Memoir on Skin community and updated when changes occur. If you notice an error, use the Suggest feature to flag it.</p>
       </div>}
+      </div>
     </div>
   );
 }
@@ -9603,7 +9611,7 @@ export default function SillageApp() {
         {activeTab==="Collection" && <CollectionTab onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onImport={() => setImportOpen(true)} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
-        {activeTab==="Learn"      && <div className="mos-prose"><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
+        {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
         <FooterLinks/>
       </main>
 
