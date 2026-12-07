@@ -6115,22 +6115,22 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
     try { const file = new File([img.blob], img.name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: "Made with Memoir on Skin" }); return; } } catch (e) { return; }
     const a = document.createElement("a"); a.href = img.url; a.download = img.name; a.click();
   }
-  const card = { background:T.lift, border:`1px solid ${T.rule}`, borderRadius:14, padding:18, marginBottom:16 };
+  const card = { margin:"4px 0 26px" };
   const small = { fontFamily:sans, fontSize:12, minHeight:36, padding:"0 14px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer" };
   return (
     <div style={card}>
-      <p style={{ ...FLABEL, margin:"0 0 6px" }}>From your collection</p>
-      <h3 style={{ fontFamily:serif, fontSize:22, fontWeight:400, color:T.black, margin:"0 0 6px" }}>Your layering week</h3>
-      <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 14px" }}>Combinations built only from fragrances you own or have samples of. Worked out on your device, nothing is sent anywhere.</p>
+      <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"8px 14px" }}>
+        <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:0, lineHeight:1.1 }}>{offset === 0 ? "This week" : "Next week"}</h3>
+        {mine.length >= 2 && <>
+          <button onClick={() => { setOffset(offset === 0 ? 1 : 0); setShuffle(0); }} style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"0 14px", minHeight:32, borderRadius:16, border:"none", background:T.accent, color:"#fff", fontFamily:sans, fontSize:13, fontWeight:500, cursor:"pointer", boxShadow:"0 2px 6px rgba(0,0,0,0.25)" }}>{offset === 0 ? "Next week" : "This week"}<svg width="9" height="13" viewBox="0 0 9 13" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform:offset === 0 ? "none" : "rotate(180deg)" }}><path d="M2 2l4.5 4.5L2 11"/></svg></button>
+          <button onClick={() => setShuffle(sh => sh + 1)} style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"0 14px", minHeight:32, borderRadius:16, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, fontFamily:sans, fontSize:13, fontWeight:500, cursor:"pointer" }}>Shuffle</button>
+        </>}
+      </div>
+      <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 17px)", color:T.mid, lineHeight:1.5, margin:"6px 0 16px" }}>{label}{mine.length >= 2 ? " · " : ""}Combinations built only from fragrances you own or have samples of. Worked out on your device, nothing is sent anywhere.</p>
       {mine.length < 2 ? (
         <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:0 }}>Mark at least two fragrances as <b>Bottle: Own</b> or <b>Sample: Own</b> in your Collection and we'll suggest your week.</p>
       ) : (
         <>
-          <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
-            {[[0, "This week"], [1, "Next week"]].map(([o, l]) => <button key={o} aria-pressed={offset === o} onClick={() => { setOffset(o); setShuffle(0); }} style={{ ...small, background:offset === o ? "var(--accent)" : T.white, color:offset === o ? "#fff" : T.ink, border:offset === o ? "1px solid transparent" : small.border }}>{l}</button>)}
-            <button onClick={() => setShuffle(s => s + 1)} style={small}>Shuffle</button>
-            <span style={{ fontFamily:sans, fontSize:12, color:T.faint, alignSelf:"center" }}>{label}</span>
-          </div>
           {plan.length === 0 ? (
             <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:0 }}>We couldn't find a pairing that shares notes or contrasts well yet. Add another fragrance or sample and try again.</p>
           ) : (
