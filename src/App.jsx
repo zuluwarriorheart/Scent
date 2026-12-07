@@ -461,7 +461,7 @@ function AccordBloom({ accords }) {
 function MiniBloom({ accords, size = 84 }) {
   const list = [...(accords || [])].sort((a, b) => b.v - a.v).slice(0, 6);
   const n = list.length;
-  if (n < 1) return <div style={{ width:size, height:size }}/>;
+  if (n < 1) return <div aria-hidden="true" style={{ width:size, height:size, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", textAlign:"center", fontFamily:sans, fontSize:11, lineHeight:1.3, color:T.faint, padding:"0 22%", boxSizing:"border-box", flexShrink:0 }}>Accords not added yet</div>;
   const C = 110, maxLen = 98, max = Math.max(...list.map(a => a.v)) || 1, rx = n <= 2 ? 34 : n <= 4 ? 28 : 22;
   return (
     <svg viewBox={`0 0 ${C*2} ${C*2}`} width={size} height={size} aria-hidden="true" style={{ display:"block", flexShrink:0 }}>
@@ -5957,8 +5957,14 @@ function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onO
       {tiers.map(([k, l]) => { const ns = noteList(f, k); if (!ns.length) return null; return (
         <div key={k} style={{ marginBottom:10 }}>
           <p style={{ ...FLABEL, margin:"0 0 6px" }}>{l} notes</p>
-          <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
-            {ns.map(n => { const sh = shared.has(n.toLowerCase()); return <span key={n} style={{ fontFamily:sans, fontSize:12.5, color:sh ? "#fff" : T.ink, background:sh ? "var(--accent)" : T.white, border:`1px solid ${sh ? "transparent" : T.rule}`, borderRadius:14, padding:"4px 11px" }}>{n}</span>; })}
+          <div style={{ display:"flex", flexWrap:"wrap", gap:8, alignItems:"flex-start" }}>
+            {ns.map(n => { const sh = shared.has(n.toLowerCase()), ph = notePhotoFor(n);
+              if (ph) return (
+                <div key={n} style={{ width:74, textAlign:"center" }}>
+                  <div style={{ width:74, height:74, boxSizing:"border-box", padding:6, borderRadius:14, background:"#FFFFFF", border:sh ? "2px solid var(--accent)" : `1px solid ${T.rule}`, overflow:"hidden" }}><img src={ph} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain", mixBlendMode:"multiply", display:"block" }}/></div>
+                  <span style={{ display:"block", marginTop:4, fontFamily:sans, fontSize:11.5, lineHeight:1.25, color:sh ? "var(--accent)" : T.ink, fontWeight:sh ? 600 : 400 }}>{n}</span>
+                </div>);
+              return <span key={n} style={{ alignSelf:"flex-start", fontFamily:sans, fontSize:12.5, color:sh ? "#fff" : T.ink, background:sh ? "var(--accent)" : T.white, border:`1px solid ${sh ? "transparent" : T.rule}`, borderRadius:14, padding:"4px 11px" }}>{n}</span>; })}
           </div>
         </div>); })}
       {!f.custom && !["top","mid","base","all"].some(k => noteList(f, k).length) && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, textAlign:"center", margin:0 }}>Notes aren't broken out for this one yet.</p>}
