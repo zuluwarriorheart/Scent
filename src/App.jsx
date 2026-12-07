@@ -5641,6 +5641,7 @@ function MyKits({ rows, setRows, onOpenBrand }) {
 function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
+  const [showF,setShowF]=useState(false);
   const [search,setSearch]=useState("");
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
   const setView=v=>{setViewState(v);try{localStorage.setItem("mos_collection_view",v);}catch(e){}};
@@ -5676,12 +5677,6 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
       <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
         {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:600,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
       </div>
-      {ctab==="all"&&<div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:8}}>
-        {[["love","Love"],["like","Like"],["dislike","Dislike"]].map(([k,l])=>chipB(rxF===k,l,rxCount(k),()=>setRxF(rxF===k?"":k),"rx"+k))}
-      </div>}
-      {ctab!=="kit"&&<div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:14}}>
-        {SUBS.map(([k,l])=>chipB(subF===k,l,subCount(k),()=>setSubF(subF===k?"":k),"sub"+k))}
-      </div>}
       {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand}/>}
       {ctab!=="kit"&&<>
       <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
@@ -5690,6 +5685,7 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
+      <FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
       <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {["grid","shelf","list"].map(k=>(
           <button key={k} onClick={()=>setView(k)} aria-pressed={view===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${view===k?T.black:T.rule}`,background:view===k?T.black:T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
@@ -5697,6 +5693,13 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
           </button>))}
       </div>
       </div>
+      {showF&&<div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"16px 16px 10px",marginBottom:14}}>
+        {ctab==="all"&&<><p style={{...FLABEL,margin:"0 0 8px"}}>Your reaction</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:14}}>{[["love","Love"],["like","Like"],["dislike","Dislike"]].map(([k,l])=>chipB(rxF===k,l,rxCount(k),()=>setRxF(rxF===k?"":k),"rx"+k))}</div></>}
+        <p style={{...FLABEL,margin:"0 0 8px"}}>Status</p>
+        <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:12}}>{SUBS.map(([k,l])=>chipB(subF===k,l,subCount(k),()=>setSubF(subF===k?"":k),"sub"+k))}</div>
+        {(rxF||subF)&&<button onClick={()=>{setRxF("");setSubF("");}} style={{fontFamily:sans,fontSize:13,color:T.accent,background:"none",border:"none",cursor:"pointer",padding:"0 0 8px"}}>Clear filters</button>}
+      </div>}
       {search&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"0 0 12px"}}>{filtered.length} result{filtered.length!==1?"s":""} for "{search}"</p>}
       {filtered.length===0
         ? <div style={{textAlign:"center",padding:"48px 0",color:T.faint}}><p style={{fontSize:28,marginBottom:8}}>○</p><p style={{fontSize:13,marginBottom:16}}>Nothing found</p></div>
@@ -6469,12 +6472,22 @@ function IngredientGuide({ name, onBack, fragrances, onOpenFrag, backLabel = "Ba
 }
 
 // ─── FRAGRANCE STORES DIRECTORY ──────────────────────────────────────────────
+// Sliders button that opens a filter panel beside a search box (dot when a filter is on).
+function FilterBtn({ open, active, onClick, label = "Filters" }) {
+  return (
+    <button onClick={onClick} aria-expanded={open} aria-label={label} style={{ position:"relative", flexShrink:0, width:42, height:42, borderRadius:12, border:`1px solid ${open || active ? T.accent : T.rule}`, background:T.white, display:"flex", alignItems:"center", justifyContent:"center", cursor:"pointer", padding:0 }}>
+      <Icon name="sliders" size={20} color={open || active ? T.accent : T.ink}/>
+      {active && <span aria-hidden="true" style={{ position:"absolute", top:6, right:6, width:8, height:8, borderRadius:4, background:T.accent }}/>}
+    </button>
+  );
+}
 function StoreFinder({ onBack, onOpenBrand }) {
   const [rows, setRows] = useState(null);
   const [failed, setFailed] = useState(false);
   const [country, setCountry] = useState("All");
   const [cat, setCat] = useState("all");
   const [q, setQ] = useState("");
+  const [showF, setShowF] = useState(false);
   const [open, setOpen] = useState({});
   useEffect(() => {
     let off = false;
@@ -6509,14 +6522,24 @@ function StoreFinder({ onBack, onOpenBrand }) {
       {onBack && <button onClick={onBack} style={{ fontFamily:sans, fontSize:13, color:T.mid, background:"none", border:"none", padding:0, cursor:"pointer", marginBottom:22 }}>&lsaquo; Back to Learn</button>}
       <h3 style={{ fontFamily:serif, fontSize:"clamp(30px, 3.4vw, 50px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 10px" }}>Find where to try it.</h3>
       <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"0 0 22px", maxWidth:680 }}>Niche stores and sample sets, worldwide. Listings come from store pages and public guides, so check hours and ranges on the store's own site before you go.</p>
-      <input className="mos-in" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by city, country, store or house" style={{ marginBottom:12, maxWidth:560 }}/>
-      <select className="mos-in mos-country-sel" aria-label="Country" value={country} onChange={e => setCountry(e.target.value)} style={{ marginBottom:12, maxWidth:560 }}>{countryList.map(c => <option key={c} value={c}>{c === "All" ? "All countries" : c}</option>)}</select>
-      <div className="mos-country-chips" style={{ display:"flex", flexWrap:"wrap", gap:8, padding:"2px 0 12px" }}>{countryList.map(c => chip(country === c, c === "All" ? "All" : c, () => setCountry(c)))}</div>
-      <div style={{ display:"flex", flexWrap:"wrap", gap:8, padding:"2px 0 14px" }}>
-        {chip(cat === "all", "All kinds", () => setCat("all"), "k-all")}
-        {chip(cat === "multi", "Multi-brand stores", () => setCat("multi"), "k-multi")}
-        {chip(cat === "boutique", "House boutiques", () => setCat("boutique"), "k-boutique")}
+      <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:12, maxWidth:620 }}>
+        <input className="mos-in" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by city, country, store or house" style={{ flex:1, minWidth:0 }}/>
+        <FilterBtn open={showF} active={country !== "All" || cat !== "all"} onClick={() => setShowF(v => !v)}/>
       </div>
+      {showF && (
+        <div style={{ background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 16px 6px", marginBottom:14 }}>
+          <p style={{ ...FLABEL, margin:"0 0 8px" }}>Country</p>
+          <select className="mos-in mos-country-sel" aria-label="Country" value={country} onChange={e => setCountry(e.target.value)} style={{ marginBottom:12, maxWidth:560 }}>{countryList.map(c => <option key={c} value={c}>{c === "All" ? "All countries" : c}</option>)}</select>
+          <div className="mos-country-chips" style={{ display:"flex", flexWrap:"wrap", gap:8, padding:"2px 0 12px" }}>{countryList.map(c => chip(country === c, c === "All" ? "All" : c, () => setCountry(c)))}</div>
+          <p style={{ ...FLABEL, margin:"6px 0 8px" }}>Kind</p>
+          <div style={{ display:"flex", flexWrap:"wrap", gap:8, padding:"2px 0 12px" }}>
+            {chip(cat === "all", "All kinds", () => setCat("all"), "k-all")}
+            {chip(cat === "multi", "Multi-brand stores", () => setCat("multi"), "k-multi")}
+            {chip(cat === "boutique", "House boutiques", () => setCat("boutique"), "k-boutique")}
+          </div>
+          {(country !== "All" || cat !== "all") && <button onClick={() => { setCountry("All"); setCat("all"); }} style={{ fontFamily:sans, fontSize:13, color:T.accent, background:"none", border:"none", cursor:"pointer", padding:"0 0 12px" }}>Clear filters</button>}
+        </div>
+      )}
       {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.mid }}>Loading</p>}
       {rows !== null && failed && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6 }}>The store list is not available yet. Please check back soon.</p>}
       {rows !== null && !failed && (
