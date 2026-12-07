@@ -5935,12 +5935,63 @@ async function drawLayeringImage(combos, title, subtitle) {
   return new Promise(res => c.toBlob(b => res(b), "image/png"));
 }
 
-function LayeringPlanner({ fragrances, statusSets, onSaveLayer }) {
+// Full view of one layering pair: both blooms, both note pyramids side by side, notes they share highlighted.
+function PairDetail({ pair, saved, busy, onClose, onSave, onImage, onOpenFrag }) {
+  const { p, day } = pair;
+  const noteList = (f, k) => ((f.notes && f.notes[k]) || []).map(x => String(x && x.n ? x.n : x).trim()).filter(Boolean);
+  const all = f => new Set(["top","mid","base","all"].flatMap(k => noteList(f, k).map(n => n.toLowerCase())));
+  const A = all(p.a), B = all(p.b), shared = new Set([...A].filter(n => B.has(n)));
+  const tiers = [["top","Top"],["mid","Heart"],["base","Base"],["all","All"]];
+  const col = f => (
+    <div key={f.id} style={{ background:T.lift, border:`1px solid ${T.rule}`, borderRadius:18, padding:"18px 16px" }}>
+      <div style={{ display:"flex", justifyContent:"center" }}><MiniBloom accords={f.accords} size={170}/></div>
+      <h3 style={{ fontFamily:serif, fontSize:24, fontWeight:400, color:T.ink, margin:"10px 0 2px", textAlign:"center" }}>
+        {onOpenFrag ? <button onClick={() => onOpenFrag(f.id)} style={{ all:"unset", cursor:"pointer", textDecoration:"underline", textDecorationColor:T.rule, textUnderlineOffset:4 }}>{f.name}</button> : f.name}
+      </h3>
+      <p style={{ fontFamily:sans, fontSize:11.5, letterSpacing:"0.08em", textTransform:"uppercase", color:T.faint, margin:"0 0 10px", textAlign:"center" }}>{f.house}</p>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:6, justifyContent:"center", marginBottom:14 }}>
+        {(f.accords || []).slice(0, 5).map(a => <span key={a.n} style={{ fontFamily:sans, fontSize:12, textTransform:"capitalize", color:"#1A1220", background:accordColor(a.n), borderRadius:12, padding:"3px 10px" }}>{a.n}</span>)}
+      </div>
+      {tiers.map(([k, l]) => { const ns = noteList(f, k); if (!ns.length) return null; return (
+        <div key={k} style={{ marginBottom:10 }}>
+          <p style={{ ...FLABEL, margin:"0 0 6px" }}>{l} notes</p>
+          <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
+            {ns.map(n => { const sh = shared.has(n.toLowerCase()); return <span key={n} style={{ fontFamily:sans, fontSize:12.5, color:sh ? "#fff" : T.ink, background:sh ? "var(--accent)" : T.white, border:`1px solid ${sh ? "transparent" : T.rule}`, borderRadius:14, padding:"4px 11px" }}>{n}</span>; })}
+          </div>
+        </div>); })}
+      {!["top","mid","base","all"].some(k => noteList(f, k).length) && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, textAlign:"center", margin:0 }}>Notes aren't broken out for this one yet.</p>}
+    </div>
+  );
+  return (
+    <div role="dialog" aria-modal="true" aria-label={`${p.a.name} + ${p.b.name}`} onClick={onClose} style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"16px 12px 100px", overflowY:"auto" }}>
+      <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:24, padding:"22px 18px 20px", maxWidth:880, width:"100%", margin:"auto" }}>
+        <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
+          {day && <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{day.toUpperCase()}</span>}
+          <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
+          <button onClick={onClose} aria-label="Close" style={{ marginLeft:"auto", ...ghostBtn, minHeight:36, padding:"0 14px" }}>Close</button>
+        </div>
+        <h2 style={{ fontFamily:serif, fontSize:"clamp(26px, 5vw, 38px)", fontWeight:400, color:T.black, margin:"6px 0 14px", lineHeight:1.2 }}>{p.a.name} <span style={{ color:"var(--accent)", fontStyle:"italic" }}>+</span> {p.b.name}</h2>
+        <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 4px" }}>{p.why}</p>
+        <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 16px" }}>{p.tip}</p>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap:14, marginBottom:14 }}>{col(p.a)}{col(p.b)}</div>
+        {shared.size > 0 && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 14px" }}><span style={{ display:"inline-block", width:10, height:10, borderRadius:5, background:"var(--accent)", marginRight:8 }}/>Pink notes appear in both: {[...shared].slice(0, 6).join(", ")}.</p>}
+        <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+          <button disabled={busy} onClick={onImage} style={{ ...ctaBtn(!busy), flex:"1 1 160px" }}>{busy ? "Making your image…" : "Make an image"}</button>
+          <button disabled={saved} onClick={onSave} style={{ ...ghostBtn, flex:"1 1 160px" }}>{saved ? "Saved" : "Save to my combos"}</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag }) {
   const [offset, setOffset] = useState(0);
   const [shuffle, setShuffle] = useState(0);
   const [saved, setSaved] = useState({});
   const [img, setImg] = useState(null); // {url, blob, name}
   const [busy, setBusy] = useState(false);
+  const [pair, setPair] = useState(null); // {p, day}
+  function saveCombo(p) { onSaveLayer({ name:`${p.a.name} + ${p.b.name}`, frags:[p.a.name, p.b.name], ratio:"", note:`${p.why} ${p.tip}`, layerWith:"fragrance", isPublic:false, date:new Date().toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }), rating:4 }); setSaved(sv => ({ ...sv, [p.a.id + p.b.id]:true })); }
   const mine = useMemo(() => (fragrances || []).filter(f => { const st = (statusSets && statusSets[f.id]) || []; return st.includes("bottle_owned") || st.includes("sample_have") || st.includes("travel_have"); }), [fragrances, statusSets]);
   const start = weekStart(offset), label = weekLabel(start);
   const key = start.toISOString().slice(0, 10);
@@ -5976,37 +6027,47 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer }) {
             <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:0 }}>We couldn't find a pairing that shares notes or contrasts well yet. Add another fragrance or sample and try again.</p>
           ) : (
             <>
-              {plan.map((p, i) => (
-                <div key={p.a.id + "-" + p.b.id} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:12, padding:"12px 14px", marginBottom:8 }}>
-                  <div style={{ display:"flex", gap:10, alignItems:"baseline" }}>
-                    <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", color:"var(--accent)", fontWeight:600, minWidth:30 }}>{LAYER_DAYS[i].toUpperCase()}</span>
-                    <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0, lineHeight:1.35 }}>{p.a.name} <span style={{ color:"var(--accent)", fontStyle:"italic" }}>+</span> {p.b.name}</p>
+              <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 340px), 1fr))", gap:14, marginBottom:12 }}>
+              {plan.map((p, i) => {
+                const k = p.a.id + p.b.id, tint = c => /^#[0-9a-f]{6}$/i.test(c) ? c : "#E2639B";
+                const ca = tint(accordColor(((p.a.accords || [])[0] || {}).n)), cb2 = tint(accordColor(((p.b.accords || [])[0] || {}).n));
+                const nm = f => (f.accords || []).slice(0, 2).map(x => x.n).join(" · ");
+                return (
+                <div key={k} role="button" tabIndex={0} aria-label={`Open ${p.a.name} + ${p.b.name}`} onClick={() => setPair({ p, day:LAYER_DAYS[i] })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPair({ p, day:LAYER_DAYS[i] }); } }}
+                  style={{ position:"relative", overflow:"hidden", cursor:"pointer", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
+                  <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:12 }}>
+                    <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{(LAYER_DAYS[i] || "").toUpperCase()}</span>
+                    <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
                   </div>
-                  <p style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid, margin:"6px 0 4px 40px" }}>{p.vibe} · {p.kind}</p>
-                  <div style={{ display:"flex", alignItems:"center", gap:12, margin:"4px 0 6px 40px" }}>
-                    {[p.a, p.b].map((f, k) => (
+                  <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"center", gap:6 }}>
+                    {[p.a, p.b].map((f, j) => (
                       <Fragment key={f.id}>
-                        {k === 1 && <span style={{ fontFamily:serif, fontStyle:"italic", fontSize:20, color:"var(--accent)" }}>+</span>}
-                        <div style={{ display:"flex", flexDirection:"column", alignItems:"center", width:92 }}>
-                          <MiniBloom accords={f.accords}/>
-                          <span style={{ fontFamily:sans, fontSize:10.5, color:T.mid, marginTop:4, textAlign:"center", lineHeight:1.3, textTransform:"capitalize" }}>{(f.accords || []).slice(0, 2).map(a => a.n).join(" · ")}</span>
+                        {j === 1 && <span aria-hidden="true" style={{ alignSelf:"center", marginTop:-34, width:30, height:30, borderRadius:15, background:"var(--accent)", color:"#fff", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:20, flexShrink:0 }}>+</span>}
+                        <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center" }}>
+                          <MiniBloom accords={f.accords} size={136}/>
+                          <p style={{ fontFamily:serif, fontSize:19, color:T.ink, margin:"8px 0 0", textAlign:"center", lineHeight:1.25 }}>{f.name}</p>
+                          <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"3px 0 0", textAlign:"center", textTransform:"uppercase", letterSpacing:"0.06em" }}>{f.house}</p>
+                          <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"4px 0 0", textAlign:"center", textTransform:"capitalize" }}>{nm(f)}</p>
                         </div>
                       </Fragment>
                     ))}
                   </div>
-                  <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, lineHeight:1.55, margin:"0 0 8px 40px" }}>{p.why} {p.tip}</p>
-                  <div style={{ display:"flex", gap:8, marginLeft:40 }}>
-                    <button disabled={busy} onClick={() => makeImage([p], p.a.name.length + p.b.name.length > 40 ? "Layering combo" : "Layering combo", p.vibe, "memoir-layering-combo.png")} style={small}>Image</button>
-                    <button disabled={!!saved[p.a.id + p.b.id]} onClick={() => { onSaveLayer({ name:`${p.a.name} + ${p.b.name}`, frags:[p.a.name, p.b.name], ratio:"", note:`${p.why} ${p.tip}`, layerWith:"fragrance", isPublic:false, date:new Date().toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }), rating:4 }); setSaved(s => ({ ...s, [p.a.id + p.b.id]:true })); }} style={small}>{saved[p.a.id + p.b.id] ? "Saved" : "Save to my combos"}</button>
+                  <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.55, margin:"14px 0 12px" }}>{p.why}</p>
+                  <div style={{ display:"flex", gap:8, alignItems:"center", marginTop:"auto", flexWrap:"wrap" }}>
+                    <button disabled={busy} onClick={e => { e.stopPropagation(); makeImage([p], "Layering combo", p.vibe, "memoir-layering-combo.png"); }} style={small}>Image</button>
+                    <button disabled={!!saved[k]} onClick={e => { e.stopPropagation(); saveCombo(p); }} style={small}>{saved[k] ? "Saved" : "Save to my combos"}</button>
+                    <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:12.5, fontWeight:600, color:"var(--accent)" }}>See both →</span>
                   </div>
                 </div>
-              ))}
+              ); })}
+              </div>
               {plan.length < 7 && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"4px 0 10px" }}>Only {plan.length} good pairings so far. Add more fragrances or samples for a full week.</p>}
               <button disabled={busy} onClick={() => makeImage(plan, "Layering week", label, "memoir-layering-week.png")} style={{ ...ctaBtn(!busy), marginTop:6 }}>{busy ? "Making your image…" : "Make my week image"}</button>
             </>
           )}
         </>
       )}
+      {pair && <PairDetail pair={pair} saved={!!saved[pair.p.a.id + pair.p.b.id]} busy={busy} onClose={() => setPair(null)} onSave={() => saveCombo(pair.p)} onImage={() => makeImage([pair.p], "Layering combo", pair.p.vibe, "memoir-layering-combo.png")} onOpenFrag={onOpenFrag ? id => { setPair(null); onOpenFrag(id); } : null}/>}
       {img && (
         <div role="dialog" aria-modal="true" onClick={() => setImg(null)} style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}>
           <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:18, padding:16, maxWidth:440, width:"100%", maxHeight:"92vh", overflowY:"auto" }}>
@@ -6022,7 +6083,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer }) {
   );
 }
 
-function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets }) {
+function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, onOpenFrag }) {
   const [open,setOpen]=useState(true); // the form is always showing; toggling `open` just resets the pickers
   const [name,setName]=useState("");const [f1,setF1]=useState("");const [f2,setF2]=useState("");
   const [note,setNote]=useState("");const [brand2,setBrand2]=useState("");const [prod2,setProd2]=useState("");
@@ -6060,7 +6121,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets }) 
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>Layering</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Track what works together, and why.</p>
       </div>
-      <LayeringPlanner fragrances={fragrances} statusSets={statusSets} onSaveLayer={onSaveLayer}/>
+      <LayeringPlanner fragrances={fragrances} statusSets={statusSets} onSaveLayer={onSaveLayer} onOpenFrag={onOpenFrag}/>
       {(
         <div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:14,padding:18,marginBottom:16}}>
           <Lbl>Name</Lbl>
@@ -9417,7 +9478,7 @@ export default function SillageApp() {
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
         {activeTab==="Collection" && <CollectionTab onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onImport={() => setImportOpen(true)} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
-        {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets}/></div>}
+        {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div className="mos-prose"><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
         <FooterLinks/>
