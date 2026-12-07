@@ -2138,6 +2138,13 @@ function BrandsToTry({ onOpenBrand }) {
     const { error } = await supabase.from("brand_wishlist").delete().eq("id", id);
     if (error) { setErr("That didn't go through. Try again."); load(); }
   }
+  async function openIt(r) {
+    if (!onOpenBrand) return;
+    let h = r.houses && (Array.isArray(r.houses) ? r.houses[0] : r.houses);
+    let slug = h && h.slug;
+    if (!slug) { try { const { data } = await supabase.from("houses").select("slug, name").ilike("name", r.name.replace(/[%_,()\\]/g, " ").trim()).limit(1); if (data && data[0]) slug = data[0].slug; } catch (e) {} }
+    if (slug) onOpenBrand({ slug, name:r.name }); else setErr("No brand page for " + r.name + " yet.");
+  }
   const list = rows || [];
   const typed = q.trim();
   const exact = res.some(h => h.name.toLowerCase() === typed.toLowerCase());
@@ -2162,7 +2169,7 @@ function BrandsToTry({ onOpenBrand }) {
           {rows !== null && list.length === 0 && <span style={{ fontFamily:sans, fontSize:13, color:T.faint, lineHeight:1.6 }}>Nothing here yet. Add a house you are curious about and come back when you find a sample.</span>}
           {list.map(r => { const slug = r.houses && r.houses.slug; return (
             <span key={r.id} style={{ display:"inline-flex", alignItems:"center", minHeight:38, borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, overflow:"hidden" }}>
-              <button onClick={() => slug && onOpenBrand && onOpenBrand({ slug, name:r.name })} style={{ background:"none", border:"none", padding:"0 6px 0 14px", minHeight:38, fontFamily:sans, fontSize:14, color:T.ink, cursor:slug ? "pointer" : "default" }}>{r.name}</button>
+              <button onClick={() => openIt(r)} aria-label={"Open " + r.name + " brand page"} style={{ background:"none", border:"none", padding:"0 6px 0 14px", minHeight:38, fontFamily:sans, fontSize:14, color:T.ink, cursor:"pointer" }}>{r.name}<span aria-hidden="true" style={{ color:T.faint, marginLeft:6 }}>›</span></button>
               <button onClick={() => remove(r.id)} aria-label={"Remove " + r.name} style={{ background:"none", border:"none", padding:"0 12px 0 6px", minHeight:38, fontSize:14, color:T.faint, cursor:"pointer" }}>✕</button>
             </span>); })}
         </div>
