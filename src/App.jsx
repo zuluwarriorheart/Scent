@@ -6968,6 +6968,10 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
         const range=e=>e.start===e.end?fmt(e.start)+" "+e.start.slice(0,4):fmt(e.start)+" to "+fmt(e.end)+" "+e.end.slice(0,4);
         const dated=FRAGRANCE_EXPOS.filter(e=>e.start&&e.end>=today).sort((a,b)=>a.start.localeCompare(b.start));
         const undated=FRAGRANCE_EXPOS.filter(e=>!e.start||e.end<today).sort((a,b)=>a.name.localeCompare(b.name));
+        // Seasons by the month an event starts (Dec to Feb winter, Mar to May spring, Jun to Aug summer, Sep to Nov autumn), in date order.
+        const SEAS=[["Winter",0],["Winter",0],["Spring",1],["Spring",1],["Spring",1],["Summer",2],["Summer",2],["Summer",2],["Autumn",3],["Autumn",3],["Autumn",3],["Winter",0]];
+        const seasons=[];
+        dated.forEach(e=>{const y=+e.start.slice(0,4),m=+e.start.slice(5,7)-1,nm=SEAS[m][0];const wy=m===11?y:(nm==="Winter"?y-1:y);const key=nm+(nm==="Winter"?wy:y);let g=seasons.find(x=>x.key===key);if(!g){g={key,label:nm==="Winter"?`Winter ${wy}/${String(wy+1).slice(2)}`:`${nm} ${y}`,items:[]};seasons.push(g);}g.items.push(e);});
         const card=(expo,i,arr)=>(
           <div key={expo.name} style={{padding:"16px 18px",borderBottom:i<arr.length-1?`1px solid ${T.lift}`:"none"}}>
             <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
@@ -6983,9 +6987,14 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
         );
         return <div>
           <Lbl>Fragrance Expos & Events</Lbl>
-          <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.65,margin:"0 0 18px"}}>Fairs, shows and festivals around the world, soonest first.</p>
-          <p style={{fontFamily:sans,fontSize:11,letterSpacing:"0.12em",textTransform:"uppercase",color:T.mid,margin:"0 0 8px"}}>Coming up</p>
-          <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,overflow:"hidden",marginBottom:22}}>{dated.map(card)}</div>
+          <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.65,margin:"0 0 18px"}}>Fairs, shows and festivals around the world, by season and soonest first.</p>
+          {seasons.map(g=>(<div key={g.key} style={{marginBottom:22}}>
+            <div style={{display:"flex",alignItems:"baseline",gap:10,margin:"0 0 8px"}}>
+              <h3 style={{fontFamily:serif,fontSize:24,fontWeight:400,letterSpacing:-0.4,color:T.black,margin:0,lineHeight:1.1}}>{g.label}</h3>
+              <span style={{fontFamily:sans,fontSize:12,color:T.faint}}>{g.items.length} {g.items.length===1?"event":"events"}</span>
+            </div>
+            <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,overflow:"hidden"}}>{g.items.map(card)}</div>
+          </div>))}
           <p style={{fontFamily:sans,fontSize:11,letterSpacing:"0.12em",textTransform:"uppercase",color:T.mid,margin:"0 0 8px"}}>Dates to be announced</p>
           <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,overflow:"hidden"}}>{undated.map(card)}</div>
           <p style={{fontFamily:sans,fontSize:10,color:T.faint,margin:"12px 0 0",lineHeight:1.5}}>Dates and places can change. Check each event's website before you plan a trip.</p>
