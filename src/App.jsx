@@ -6493,9 +6493,9 @@ function StoreFinder({ onBack, onOpenBrand }) {
     let off = false;
     (async () => {
       try {
-        const { data, error } = await supabase.from("stores")
+        const { data, error } = await pageAll((a, b) => supabase.from("stores")
           .select("id, continent, country, region, city, name, house, category, address, website, notes, needs_check")
-          .order("country").order("city").order("name").limit(3000);
+          .order("country").order("city").order("name").order("id").range(a, b));
         if (off) return;
         if (error) { setFailed(true); setRows([]); return; }
         setRows(data || []);
