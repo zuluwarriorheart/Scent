@@ -1618,6 +1618,20 @@ function AccordWash({ frag, chips }) {
     </svg>
   );
 }
+// A discovery kit picture. No photo, or a photo that fails to load, shows the three-vials placeholder instead of nothing.
+function KitImage({ url, alt, credit, square, pad, style }) {
+  const [bad, setBad] = useState(false);
+  useEffect(() => { setBad(false); }, [url]);
+  const none = !url || bad;
+  return (
+    <div style={style}>
+      <div style={{ position:"relative", width:"100%", ...(square ? { aspectRatio:"1 / 1" } : { height:"100%" }), borderRadius:10, overflow:"hidden", background:none ? "#2F3F1C" : "#fff" }}>
+        {none ? <KitVials/> : <img src={url} alt={alt || ""} loading="lazy" draggable={false} onError={() => setBad(true)} style={{ display:"block", width:"100%", height:"100%", objectFit:"contain", padding:pad || 0, boxSizing:"border-box" }}/>}
+      </div>
+      {credit && !none && <span style={{ display:"block", fontFamily:sans, fontSize:11, color:T.mid, marginTop:4, textAlign:"center" }}>{credit}</span>}
+    </div>
+  );
+}
 // No-photo placeholder for a discovery kit: three little vials.
 function KitVials() {
   return (
@@ -4525,10 +4539,7 @@ function KitsShelf({ onOpenBrand, tinted }) {
   const shown = all ? [...rows].sort((a, b) => (!!b.kit_image_url - !!a.kit_image_url) || String(a.name).localeCompare(String(b.name))).filter(h => !needle || [h.name, h.country].some(v => String(v || "").toLowerCase().includes(needle))) : featured;
   const card = h => (
     <div key={h.id} style={{ flex:all ? "1 1 240px" : "0 0 252px", maxWidth:all ? "none" : 252, boxSizing:"border-box", background:T.white, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 16px 14px", display:"flex", flexDirection:"column", scrollSnapAlign:"start" }}>
-      {h.kit_image_url && <div style={{ margin:"-4px -4px 12px" }}>
-        <img src={h.kit_image_url} alt={(h.kit_name || "Discovery set") + " by " + h.name} loading="lazy" style={{ display:"block", width:"100%", aspectRatio:"1 / 1", objectFit:"contain", background:"#fff", borderRadius:10 }} onError={e => { e.currentTarget.parentNode.style.display = "none"; }}/>
-        {h.kit_image_credit && <span style={{ display:"block", fontFamily:sans, fontSize:11, color:T.mid, marginTop:4, textAlign:"center" }}>{h.kit_image_credit}</span>}
-      </div>}
+      <KitImage url={h.kit_image_url} alt={(h.kit_name || "Discovery set") + " by " + h.name} credit={h.kit_image_credit} square style={{ margin:"-4px -4px 12px" }}/>
       <button onClick={() => onOpenBrand && onOpenBrand({ slug:h.slug, name:h.name })} style={{ textAlign:"left", background:"none", border:"none", padding:0, cursor:"pointer" }}>
         <span style={{ display:"block", fontFamily:serif, fontSize:20, color:T.black, lineHeight:1.2 }}>{String(h.name).replace(/\s*\(now .*\)$/, "")}</span>
         <span style={{ display:"block", fontFamily:sans, fontSize:12, color:T.mid, margin:"4px 0 0" }}>{[h.country, h.brand_origin].filter(Boolean).join(" · ")}{h.n ? (h.country || h.brand_origin ? " · " : "") + h.n + " fragrance" + (h.n === 1 ? "" : "s") : ""}</span>
@@ -5701,7 +5712,7 @@ function MyKits({ rows, setRows, onOpenBrand }) {
         : <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
           {list.map(r => { const h = r.houses; return (
             <div key={r.house_id} style={{ flex:"1 1 240px", maxWidth:360, boxSizing:"border-box", background:T.white, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 16px 14px" }}>
-              {h.kit_image_url && <img src={h.kit_image_url} alt={(h.kit_name || "Discovery set") + " by " + h.name} loading="lazy" style={{ display:"block", width:"100%", aspectRatio:"1 / 1", objectFit:"contain", background:"#fff", borderRadius:10, marginBottom:12 }} onError={e => { e.currentTarget.style.display = "none"; }}/>}
+              <KitImage url={h.kit_image_url} alt={(h.kit_name || "Discovery set") + " by " + h.name} square style={{ marginBottom:12 }}/>
               <button onClick={() => onOpenBrand && onOpenBrand({ slug:h.slug, name:h.name })} style={{ textAlign:"left", background:"none", border:"none", padding:0, cursor:"pointer" }}>
                 <span style={{ display:"block", fontFamily:serif, fontSize:20, color:T.black, lineHeight:1.2 }}>{String(h.name).replace(/\s*\(now .*\)$/, "")}</span>
                 <span style={{ display:"block", fontFamily:sans, fontSize:14, color:T.ink, margin:"6px 0 0" }}>{h.kit_name || "Discovery set"}{h.kit_price && <span style={{ color:T.teal, fontWeight:600 }}> · {h.kit_price}</span>}</span>
@@ -5870,7 +5881,7 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
   const kitTile = r => { const h = r.houses; return (
     <button key={r.house_id} onClick={() => onOpenBrand && onOpenBrand({ slug:h.slug, name:h.name })} aria-label={`${h.kit_name || "Discovery set"} by ${h.name}`} style={{ flex:"0 0 auto", width:"var(--cover-w)", padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", scrollSnapAlign:"start", fontFamily:sans }}>
       <span style={{ display:"flex", alignItems:"center", justifyContent:"center", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:h.kit_image_url ? "#fff" : "#2F3F1C", border:`1px solid ${T.rule}`, boxSizing:"border-box", padding:h.kit_image_url ? "6%" : 0 }}>
-        {h.kit_image_url ? <img src={h.kit_image_url} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain" }}/> : <span style={{ position:"relative", display:"block", width:"100%", height:"100%" }}><KitVials/></span>}
+        <KitImage url={h.kit_image_url} style={{ width:"100%", height:"100%" }}/>
       </span>
       <span style={{ display:"block", marginTop:10, fontFamily:serif, fontSize:16, lineHeight:1.2, color:T.black }}>{h.kit_name || "Discovery set"}</span>
       <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid }}>{h.name}</span>
