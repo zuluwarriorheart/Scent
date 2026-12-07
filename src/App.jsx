@@ -432,10 +432,10 @@ function AccordRibbon({ accords, height = 6, style }) {
 function AccordBloom({ accords }) {
   const list = [...(accords || [])].sort((a, b) => b.v - a.v).slice(0, 8);
   const n = list.length;
-  if (n < 3) return <AccordBars accords={accords}/>;
+  if (n < 1) return null;
   const W = 380, H = 300, cx = 190, cy = 150, maxLen = 104, lab = maxLen + 16;
   const max = Math.max(...list.map(a => a.v)) || 1;
-  const rx = n <= 4 ? 30 : n <= 6 ? 25 : 20;
+  const rx = n <= 2 ? 36 : n <= 4 ? 30 : n <= 6 ? 25 : 20;
   return (
     <div style={{ width:"100%", maxWidth:420, margin:"0 auto" }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={"Accord bloom: " + list.map(a => a.n).join(", ")} style={{ display:"block" }}>
@@ -2886,7 +2886,7 @@ function fragShareUrl(frag) { return "https://www.memoironskin.com/?f=" + encode
 function drawAccordBloom(g, list, x, y, w, h, ink, bgCol) {
   const n = list.length, W0 = 380, H0 = 310, cx = 190, cy = 155, maxLen = 124, lab = maxLen + 16;
   const sc = Math.min(w / W0, h / H0), ox = x + (w - W0*sc)/2, oy = y + (h - H0*sc)/2;
-  const max = Math.max(...list.map(a => a.v)) || 1, rx = n <= 4 ? 30 : n <= 6 ? 25 : 20;
+  const max = Math.max(...list.map(a => a.v)) || 1, rx = n <= 2 ? 36 : n <= 4 ? 30 : n <= 6 ? 25 : 20;
   g.save();
   g.strokeStyle = ink; g.globalAlpha = 0.18; g.lineWidth = 2;
   [0.34, 0.67, 1].forEach(r => { g.beginPath(); g.arc(ox + cx*sc, oy + cy*sc, maxLen*r*sc, 0, Math.PI*2); g.stroke(); });
@@ -2957,18 +2957,10 @@ async function renderFragranceCard(frag, fmt, bg) {
     g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, bx, aTop + (hA - dh)/2); g.restore();
     ax = pad + bw + 56; aw = W - pad - ax;
   }
-  if (accords.length >= 3) {
+  if (accords.length >= 1) {
     g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink; g.textAlign = "left";
     g.fillText("SCENT ACCORDS", ax, aTop + 14); g.globalAlpha = 1;
     drawAccordBloom(g, accords, ax, aTop + 28, aw, hA - 28, ink, bg[2]);
-  } else if (accords.length) {
-    g.font = "500 22px 'DM Sans Variable', sans-serif"; g.globalAlpha = 0.6; g.fillStyle = ink; g.textAlign = "left";
-    g.fillText("SCENT ACCORDS", ax, aTop + 14); g.globalAlpha = 1;
-    accords.forEach((a, i) => {
-      const y = aTop + 40 + i * 64;
-      g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; g.textAlign = "left"; g.fillText(String(a.n).toLowerCase(), ax, y + 28);
-      g.fillStyle = accordColor(a.n); g.beginPath(); g.roundRect(ax, y + 36, Math.max(aw * 0.18, aw * Math.min(1, a.v / 100)), 12, 6); g.fill();
-    });
   }
   // Footer: wordmark bottom left, QR bottom right with its call to action beside it
   const qx = W - pad - plate, qy = footBottom + 8 - plate;
