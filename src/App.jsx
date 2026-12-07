@@ -457,6 +457,21 @@ function AccordBloom({ accords }) {
   );
 }
 
+// Small label-free bloom for combo cards (same petals as AccordBloom), with the top accords named underneath.
+function MiniBloom({ accords, size = 84 }) {
+  const list = [...(accords || [])].sort((a, b) => b.v - a.v).slice(0, 6);
+  const n = list.length;
+  if (n < 1) return <div style={{ width:size, height:size }}/>;
+  const C = 110, maxLen = 98, max = Math.max(...list.map(a => a.v)) || 1, rx = n <= 2 ? 34 : n <= 4 ? 28 : 22;
+  return (
+    <svg viewBox={`0 0 ${C*2} ${C*2}`} width={size} height={size} aria-hidden="true" style={{ display:"block", flexShrink:0 }}>
+      {[0.5, 1].map(r => <circle key={r} cx={C} cy={C} r={maxLen * r} fill="none" stroke={T.rule}/>)}
+      {list.map((a, i) => { const L = Math.max(24, (a.v / max) * maxLen); return <g key={a.n} transform={`translate(${C} ${C}) rotate(${(360 / n) * i})`}><ellipse cx="0" cy={-L/2} rx={rx} ry={L/2} fill={accordColor(a.n)} fillOpacity="0.92"/></g>; })}
+      <circle cx={C} cy={C} r="5" fill={T.bg || "#fff"}/>
+    </svg>
+  );
+}
+
 // ─── SEASON HEAT MAP — colored per season with season illustrations ───────────
 function SeasonHeat({ seasons }) {
   const order = ["spring", "summer", "fall", "winter"];
@@ -5877,7 +5892,7 @@ function weekLabel(d) { const e = new Date(d); e.setDate(e.getDate() + 6); const
 
 async function drawLayeringImage(combos, title, subtitle) {
   try { await Promise.all([document.fonts.load(`40px ${serif}`), document.fonts.load(`italic 40px ${serif}`), document.fonts.load(`22px ${sans}`), document.fonts.load(`600 22px ${sans}`)]); } catch (e) {}
-  const single = combos.length === 1, W = 1080, H = single ? 1350 : 300 + combos.length * 176 + 150;
+  const single = combos.length === 1, W = 1080, H = single ? 1760 : 300 + combos.length * 176 + 150;
   const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const INK = "#0E0B13", CARD = "#181320", LINE = "#2B2435", PINK = "#EC679C", PAPER = "#F5F0F6", MUTED = "#A79EB3";
   const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#15101D"); g.addColorStop(1, INK); x.fillStyle = g; x.fillRect(0, 0, W, H);
@@ -5898,6 +5913,8 @@ async function drawLayeringImage(combos, title, subtitle) {
     x.font = `400 72px ${serif}`; x.fillStyle = PAPER;
     for (const l of wrap(cb.b.name, 940, 2)) { x.fillText(l, 70, yy); yy += 84; }
     x.font = `400 26px ${sans}`; x.fillStyle = MUTED; x.fillText(`${cb.a.house}  +  ${cb.b.house}`.slice(0, 70), 70, yy + 20); yy += 90;
+    const bl = (f, bx) => { const l = (f.accords || []).slice(0, 6); if (l.length) drawAccordBloom(x, l, bx, yy, 440, 330, PAPER, INK); };
+    bl(cb.a, 70); bl(cb.b, 570); yy += 400;
     rr(70, yy, 940, 330, 28); x.fillStyle = CARD; x.fill(); x.strokeStyle = LINE; x.lineWidth = 2; x.stroke();
     x.font = `600 22px ${sans}`; x.fillStyle = PINK; x.fillText("WHY IT WORKS", 110, yy + 62);
     x.font = `400 30px ${sans}`; x.fillStyle = PAPER; wrap(cb.why, 860, 3).forEach((l, i) => x.fillText(l, 110, yy + 112 + i * 44));
@@ -5966,6 +5983,17 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer }) {
                     <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0, lineHeight:1.35 }}>{p.a.name} <span style={{ color:"var(--accent)", fontStyle:"italic" }}>+</span> {p.b.name}</p>
                   </div>
                   <p style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid, margin:"6px 0 4px 40px" }}>{p.vibe} · {p.kind}</p>
+                  <div style={{ display:"flex", alignItems:"center", gap:12, margin:"4px 0 6px 40px" }}>
+                    {[p.a, p.b].map((f, k) => (
+                      <Fragment key={f.id}>
+                        {k === 1 && <span style={{ fontFamily:serif, fontStyle:"italic", fontSize:20, color:"var(--accent)" }}>+</span>}
+                        <div style={{ display:"flex", flexDirection:"column", alignItems:"center", width:92 }}>
+                          <MiniBloom accords={f.accords}/>
+                          <span style={{ fontFamily:sans, fontSize:10.5, color:T.mid, marginTop:4, textAlign:"center", lineHeight:1.3, textTransform:"capitalize" }}>{(f.accords || []).slice(0, 2).map(a => a.n).join(" · ")}</span>
+                        </div>
+                      </Fragment>
+                    ))}
+                  </div>
                   <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, lineHeight:1.55, margin:"0 0 8px 40px" }}>{p.why} {p.tip}</p>
                   <div style={{ display:"flex", gap:8, marginLeft:40 }}>
                     <button disabled={busy} onClick={() => makeImage([p], p.a.name.length + p.b.name.length > 40 ? "Layering combo" : "Layering combo", p.vibe, "memoir-layering-combo.png")} style={small}>Image</button>
