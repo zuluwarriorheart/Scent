@@ -1594,14 +1594,52 @@ function BrandTypePill({ type, size = "normal" }) {
 function Lbl({ children, mb=10 }) {
   return <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.12em",color:T.mid,margin:`0 0 ${mb}px`}}>{children}</p>;
 }
+// No-photo placeholder: a soft wash built from the fragrance's own accords (top accord colours as overlapping circles,
+// initials in the middle, top two accords as chips on bigger tiles). No accords yet = dashed circle.
+function AccordWash({ frag, chips }) {
+  const ini = String(frag.name || "?").split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
+  const list = [...(frag.accords || [])].filter(a => a && a.n).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 3);
+  const cols = list.map(a => accordColor(a.n));
+  const bg = cols.length ? `color-mix(in srgb, ${cols[0]} 16%, #1B1626)` : "#241F2E";
+  const pos = [[40, 42, 22], [28, 52, 15], [52, 54, 13]];
+  const top = list.slice(0, 2);
+  const w = a => 10 + String(a.n).length * 4.3;
+  const total = top.reduce((t, a) => t + w(a), 0) + (top.length - 1) * 4;
+  let x0 = 40 - total / 2;
+  return (
+    <svg viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true" style={{ position:"absolute", inset:0, width:"100%", height:"100%", display:"block" }}>
+      <rect width="80" height="100" fill={bg}/>
+      {list.length ? list.map((a, i) => <circle key={i} cx={pos[i][0]} cy={pos[i][1] - (chips ? 0 : -6)} r={pos[i][2]} fill={cols[i]} opacity={i === 2 ? 0.7 : 0.55}/>)
+        : <circle cx="40" cy={chips ? 46 : 50} r="22" fill="none" stroke="#8B82A0" strokeWidth="1.4" strokeDasharray="4 4"/>}
+      <text x="40" y={chips ? 48 : 56} textAnchor="middle" fontFamily="Georgia, serif" fontSize="17" fill="#FFF6EA">{ini}</text>
+      {chips && top.map((a, i) => { const ww = w(a), x = x0; x0 += ww + 4; return (
+        <g key={a.n}><rect x={x} y="80" width={ww} height="12" rx="6" fill={cols[i]} opacity="0.92"/><text x={x + ww / 2} y="88.8" textAnchor="middle" fontSize="7" fontFamily="sans-serif" fill={onColor(cols[i])}>{String(a.n).toLowerCase()}</text></g>); })}
+      {chips && !list.length && <text x="40" y="86" textAnchor="middle" fontSize="8" fontFamily="sans-serif" fill="#8B82A0">accords soon</text>}
+    </svg>
+  );
+}
+// No-photo placeholder for a discovery kit: three little vials.
+function KitVials() {
+  return (
+    <svg viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true" style={{ position:"absolute", inset:0, width:"100%", height:"100%", display:"block" }}>
+      <rect width="80" height="100" fill="#2F3F1C"/>
+      <g fill="none" stroke="#B4DE62" strokeWidth="1.6">
+        <rect x="12" y="34" width="14" height="40" rx="4"/><rect x="12" y="28" width="14" height="6" rx="1.5"/>
+        <rect x="33" y="30" width="14" height="44" rx="4"/><rect x="33" y="24" width="14" height="6" rx="1.5"/>
+        <rect x="54" y="34" width="14" height="40" rx="4"/><rect x="54" y="28" width="14" height="6" rx="1.5"/>
+      </g>
+      <text x="40" y="90" textAnchor="middle" fontFamily="Georgia, serif" fontSize="11" fill="#DDF0B3">Kit</text>
+    </svg>
+  );
+}
 function Thumb({ frag, w="var(--thumb-w)" }) {
   const ini = frag.name.split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
   const hue = hueFor(frag.name);
   return (
-    <span style={{ display:"block", position:"relative", width:w, aspectRatio:"0.8", flexShrink:0, borderRadius:12, overflow:"hidden", background:frag.image?T.white:`var(--tint-${hue})`, border:`1px solid ${T.rule}` }}>
+    <span style={{ display:"block", position:"relative", width:w, aspectRatio:"0.8", flexShrink:0, borderRadius:12, overflow:"hidden", background:frag.image?T.white:"#1B1626", border:`1px solid ${T.rule}` }}>
       {frag.image
         ? <img src={frag.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/>
-        : <span style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:40, fontWeight:400, letterSpacing:-1, color:`var(--${hue})` }}>{ini}{frag.year&&<span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.04em", opacity:0.7, marginTop:4 }}>{frag.year}</span>}</span>}
+        : <AccordWash frag={frag}/>}
     </span>
   );
 }
@@ -2323,7 +2361,7 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
                   return (
                     <button key={f.id} onClick={() => onOpenFrag(f.id)} aria-label={`${f.name} by ${f.house}`} style={{ padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", fontFamily:sans }}>
                       <span style={{ display:"block", position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
-                        {f.image ? <img src={f.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:46, letterSpacing:-1, color:T.faint }}>{ini}</span>}
+                        {f.image ? <img src={f.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={f} chips/>}
                       </span>
                       <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, fontFamily:serif, fontSize:17, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{f.name}</span>
                       <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid }}>{[f.year, f.concentration].filter(Boolean).join(" · ")}</span>
@@ -2608,7 +2646,7 @@ function PerfumerPage({ name, onClose, onBack, onOpenFrag, onOpenBrand }) {
               return (
                 <button key={f.id} onClick={() => onOpenFrag(f.id)} aria-label={`${f.name} by ${f.house}`} style={{ padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", fontFamily:sans }}>
                   <span style={{ display:"block", position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
-                    {f.image ? <img src={f.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:46, letterSpacing:-1, color:T.faint }}>{ini}</span>}
+                    {f.image ? <img src={f.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={f} chips/>}
                   </span>
                   <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, fontFamily:serif, fontSize:17, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{f.name}</span>
                   <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{[f.house, f.year].filter(Boolean).join(" · ")}</span>
@@ -3704,7 +3742,7 @@ function CoverTile({ frag, onClick, userStatus, fit, noRibbon }) {
       <span style={{ display:"block", position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
         {frag.image
           ? <img src={frag.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/>
-          : <span style={{ position:"absolute", inset:0, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:46, fontWeight:400, letterSpacing:-1, color:T.faint }}>{ini}</span>}
+          : <AccordWash frag={frag} chips/>}
         {userStatus && (
           <span style={{ position:"absolute", top:8, right:8, width:26, height:26, borderRadius:"50%", background:owned?ACCENT_FILL:T.lift, display:"flex", alignItems:"center", justifyContent:"center" }}>
             <Icon name={owned?"bottle":"bookmark"} size={14} color={owned?ON_ACCENT:T.mid}/>
@@ -5831,8 +5869,8 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
   const tiles = list => list.map(f => <CoverTile noRibbon key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]}/>);
   const kitTile = r => { const h = r.houses; return (
     <button key={r.house_id} onClick={() => onOpenBrand && onOpenBrand({ slug:h.slug, name:h.name })} aria-label={`${h.kit_name || "Discovery set"} by ${h.name}`} style={{ flex:"0 0 auto", width:"var(--cover-w)", padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", scrollSnapAlign:"start", fontFamily:sans }}>
-      <span style={{ display:"flex", alignItems:"center", justifyContent:"center", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:h.kit_image_url ? "#fff" : T.lift, border:`1px solid ${T.rule}`, boxSizing:"border-box", padding:h.kit_image_url ? "6%" : 0 }}>
-        {h.kit_image_url ? <img src={h.kit_image_url} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain" }}/> : <Icon name="sample" size={40} color={T.faint}/>}
+      <span style={{ display:"flex", alignItems:"center", justifyContent:"center", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:h.kit_image_url ? "#fff" : "#2F3F1C", border:`1px solid ${T.rule}`, boxSizing:"border-box", padding:h.kit_image_url ? "6%" : 0 }}>
+        {h.kit_image_url ? <img src={h.kit_image_url} alt="" loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain" }}/> : <span style={{ position:"relative", display:"block", width:"100%", height:"100%" }}><KitVials/></span>}
       </span>
       <span style={{ display:"block", marginTop:10, fontFamily:serif, fontSize:16, lineHeight:1.2, color:T.black }}>{h.kit_name || "Discovery set"}</span>
       <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid }}>{h.name}</span>
