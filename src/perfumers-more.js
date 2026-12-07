@@ -47,6 +47,8 @@ const P = {
     bio: "Jean-Claude Ellena was born in Grasse in 1947 and learned the trade in a natural raw materials company before Givaudan's school. He made Bulgari Eau Parfumée au Thé Vert and Cartier Déclaration, and started The Different Company. As Hermès's in-house perfumer from 2004 to 2016 he wrote Un Jardin sur le Nil and Terre d'Hermès. His formulas are short and transparent, and he has written several books about the craft." },
   "Rodrigo Flores-Roux": { nationality: "Mexican", active: "1991 – present",
     bio: "Rodrigo Flores-Roux was born in Mexico City and studied biology there before moving to France at 20 for ISIPCA in Versailles. He is a senior perfumer and vice president at Givaudan in New York. His first big success was Clinique Happy. He has made Tom Ford Neroli Portofino, John Varvatos fragrances and many of the Arquiste perfumes." },
+  "Matthew J. Sánchez": { nationality: "American, based in Los Angeles", active: "2017 – present",
+    bio: "Matthew J. Sánchez founded Matteo Parfums in Los Angeles in 2017 and creates every fragrance himself. He grew up in Southern California, the son of a Mexican-Sicilian father and a Ghanaian-American mother, and describes the brand as a product of that mix of cultures. He studied applied mathematics and chemistry at UCLA, did AI research at the University of Michigan, and worked in banking, venture capital and tech before teaching himself perfumery and apprenticing. He won L'Oréal's Beauty Fund in 2024 and was named to Forbes' 30 Under 30 for 2026 (Retail & eCommerce). He believes scent is the sense most tied to memory and mood." },
   "Maurice Roucel": { nationality: "French", active: "1973 – present",
     bio: "Maurice Roucel was born in Cherbourg and joined Chanel's lab as a chemist in 1973, learning perfumery under Henri Robert. He worked at IFF and Quest and joined Symrise in 1996, where he still works. Musc Ravageur for Frédéric Malle came out in 2000, and Be Delicious for DKNY, L'Instant de Guerlain and Tocade for Rochas are also his. He won the Prix François Coty in 2002." },
   "Sophia Grojsman": { nationality: "Belarus-born, American", active: "1960s – present",
@@ -63,6 +65,7 @@ const P = {
 P["Daniela (Roche) Andrier"] = P["Daniela Andrier"];
 P["Jacques Cavallier Belletrud"] = P["Jacques Cavallier"];
 P["Jerome Epinette"] = P["Jérôme Epinette"];
+P["Matthew J. Sanchez"] = P["Matthew J. Sánchez"];
 for (const k of ["Margaux Le Paih Guerin","Margaux Le Paih-Guérin","Margaux Le Paih-Guerin","Margaux Le-Paih Guerin","Margaux Le Paih Guérin"]) P[k] = P["Margaux Le Paih Guérin"];
 Object.keys(P).forEach(k => { if (!P[k]) delete P[k]; });
 export default P;
