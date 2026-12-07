@@ -5970,8 +5970,9 @@ function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onO
       {!f.custom && !["top","mid","base","all"].some(k => noteList(f, k).length) && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, textAlign:"center", margin:0 }}>Notes aren't broken out for this one yet.</p>}
     </div>
   );
-  return (
-    <div role="dialog" aria-modal="true" aria-label={`${p.a.name} + ${p.b.name}`} onClick={onClose} style={{ position:"fixed", inset:0, zIndex:1000, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"16px 12px 100px", overflowY:"auto" }}>
+  useEffect(() => { const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = prev; }; }, []);
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={`${p.a.name} + ${p.b.name}`} onClick={onClose} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, height:"100dvh", zIndex:3000, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:"16px 12px 100px", overflowY:"auto", overscrollBehavior:"contain", WebkitOverflowScrolling:"touch", boxSizing:"border-box" }}>
       <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:24, padding:"22px 18px 20px", maxWidth:880, width:"100%", margin:"auto" }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
           {day && <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{day.toUpperCase()}</span>}
@@ -5988,7 +5989,8 @@ function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onO
           {!hideSave && <button disabled={saved} onClick={onSave} style={{ ...ghostBtn, flex:"1 1 160px" }}>{saved ? "Saved" : "Save to my combos"}</button>}
         </div>}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
