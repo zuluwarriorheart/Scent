@@ -266,6 +266,7 @@ function Icon({ name, size=18, color=T.mid }) {
     contrast: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 010 19z" fill={color} stroke="none"/></svg>,
     compass: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>,
     layers: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="12" r="6.2"/><circle cx="15" cy="12" r="6.2"/></svg>,
+    body: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="4.6" r="2.4"/><path d="M9 9.5h6l1 5.5M9 9.5L8 15M10 11.5v9M14 11.5v9"/></svg>,
     calendar: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>,
     upload: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>,
     shop: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-4.5h4V20"/></svg>,
@@ -5640,6 +5641,135 @@ function MyKits({ rows, setRows, onOpenBrand }) {
   );
 }
 // "All" in My collection: one swipeable row per kind (bottles, travel size, samples, discovery kits, then what you have only smelled or tried).
+// ─── SKIN TEST: tap where you sprayed, say what, and revisit what you liked at home ───
+const SKIN_SPOTS = {
+  front: [["neck_r","Right neck",92,70],["neck_l","Left neck",108,70],["chest","Chest",100,108],["elbow_r","Right inner elbow",55,166],["elbow_l","Left inner elbow",145,166],["forearm_r","Right forearm",55,210],["forearm_l","Left forearm",145,210],["wrist_r","Right wrist",55,248],["wrist_l","Left wrist",145,248]],
+  back: [["nape","Back of neck",100,66],["upper_back","Upper back",100,108],["lower_back","Lower back",100,160]],
+};
+const SKIN_LABEL = Object.fromEntries([...SKIN_SPOTS.front, ...SKIN_SPOTS.back].map(x => [x[0], x[1]]));
+const SKIN_COLORS = ["#B4DE62", "#DE622D", "#B193EA", "#DBB453", "#E25498", "#4CC3E3", "#D07FC4", "#7FD6A8"];
+function BodyOutline({ side, tests, colorOf, active, onSpot }) {
+  const spots = SKIN_SPOTS[side];
+  const stroke = T.mid, fill = "rgba(255,255,255,0.04)";
+  return (
+    <svg viewBox="0 0 200 330" width="100%" role="group" aria-label={side === "front" ? "Front of body" : "Back of body"} style={{ display:"block", maxWidth:300, margin:"0 auto" }}>
+      <g fill={fill} stroke={stroke} strokeWidth="1.6">
+        <ellipse cx="100" cy="32" rx="20" ry="24"/>
+        <rect x="92" y="54" width="16" height="26" rx="6"/>
+        <rect x="70" y="76" width="60" height="130" rx="20"/>
+        <rect x="44" y="82" width="22" height="180" rx="11"/>
+        <rect x="134" y="82" width="22" height="180" rx="11"/>
+        <rect x="74" y="200" width="24" height="120" rx="12"/>
+        <rect x="102" y="200" width="24" height="120" rx="12"/>
+      </g>
+      {spots.map(([k, label, x, y]) => {
+        const here = tests.filter(t => t.spot === k), on = active === k;
+        return (
+          <g key={k} role="button" tabIndex={0} aria-label={`${label}${here.length ? `, ${here.length} tested` : ""}`} onClick={() => onSpot(k)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSpot(k); } }} style={{ cursor:"pointer", outline:"none" }}>
+            <circle cx={x} cy={y} r="16" fill="transparent"/>
+            <circle cx={x} cy={y} r={here.length ? 9 : 7} fill={here.length ? colorOf(here[0].fragrance_id) : "none"} stroke={on ? "var(--accent)" : here.length ? "none" : T.faint} strokeWidth={on ? 3 : 1.6} strokeDasharray={here.length || on ? "0" : "3 3"}/>
+            {here.length > 1 && <text x={x} y={y + 3.5} textAnchor="middle" fontFamily={sans} fontSize="10" fontWeight="700" fill="#1A1220">{here.length}</text>}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+function SkinTests({ onSearch, onOpenFrag }) {
+  const [rows, setRows] = useState(null);
+  const [mode, setMode] = useState("test"); // test | revisit
+  const [side, setSide] = useState("front");
+  const [day, setDay] = useState(todayISO());
+  const [place, setPlace] = useState("");
+  const [spot, setSpot] = useState(null);
+  const [pick, setPick] = useState({ label:"", f:null });
+  const [rx, setRx] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [pk, setPk] = useState(0);
+  const load = async () => {
+    try {
+      const r = await pageAll((a, b) => supabase.from("skin_tests").select("id, fragrance_id, spot, tested_on, place, note, reaction, retested_on, fragrances(slug, display_name, image_url, houses(name))").order("tested_on", { ascending:false }).order("id", { ascending:false }).range(a, b));
+      setRows(r.error ? [] : (r.data || []));
+    } catch (e) { setRows([]); }
+  };
+  useEffect(() => { load(); }, []);
+  const all = rows || [];
+  const fr = t => { const f = t.fragrances || {}; return { id:t.fragrance_id, name:f.display_name || "A fragrance", house:(f.houses && f.houses.name) || "", image:f.image_url || null }; };
+  const dayTests = all.filter(t => t.tested_on === day);
+  const order = []; dayTests.forEach(t => { if (!order.includes(t.fragrance_id)) order.push(t.fragrance_id); });
+  const colorOf = id => SKIN_COLORS[Math.max(0, order.indexOf(id)) % SKIN_COLORS.length];
+  const sideTests = dayTests.filter(t => SKIN_SPOTS[side].some(x => x[0] === t.spot));
+  async function save() {
+    if (!spot || !pick.f || busy) return;
+    setBusy(true); setErr("");
+    const { error } = await supabase.from("skin_tests").insert({ fragrance_id:pick.f.id, spot, tested_on:day || todayISO(), place:place.trim() || null, note:note.trim() || null, reaction:rx || null });
+    setBusy(false);
+    if (error) { setErr("That didn't save. Try again in a moment."); return; }
+    setPick({ label:"", f:null }); setRx(""); setNote(""); setPk(k => k + 1);
+    await load();
+  }
+  async function del(id) { const prev = rows; setRows(p => (p || []).filter(x => x.id !== id)); const { error } = await supabase.from("skin_tests").delete().eq("id", id); if (error) setRows(prev); }
+  async function retest(t, on) { const v = on ? todayISO() : null; setRows(p => (p || []).map(x => x.id === t.id ? { ...x, retested_on:v } : x)); const { error } = await supabase.from("skin_tests").update({ retested_on:v }).eq("id", t.id); if (error) load(); }
+  const chip = (on, label, fn, key) => <button key={key || label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:38, borderRadius:19, whiteSpace:"nowrap", border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" }}>{label}</button>;
+  const rxLabel = { love:"Loved", like:"Liked", dislike:"Not for me" };
+  const revisit = all.filter(t => (t.reaction === "love" || t.reaction === "like") && !t.retested_on);
+  const retested = all.filter(t => (t.reaction === "love" || t.reaction === "like") && t.retested_on);
+  const when = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" });
+  const row = (t, extra) => { const f = fr(t); return (
+    <div key={t.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"10px 0", borderBottom:`1px solid ${T.rule}` }}>
+      <Thumb frag={f} w={40}/>
+      <div style={{ flex:1, minWidth:0 }}>
+        <button onClick={() => onOpenFrag && onOpenFrag(t.fragrance_id)} style={{ all:"unset", cursor:"pointer", fontFamily:serif, fontSize:16, color:T.ink, display:"block" }}>{f.name}</button>
+        <p style={{ fontFamily:sans, fontSize:11.5, color:T.faint, margin:"2px 0 0" }}>{f.house}{f.house ? " · " : ""}{SKIN_LABEL[t.spot] || t.spot}{t.reaction ? " · " + rxLabel[t.reaction] : ""}</p>
+        <p style={{ fontFamily:sans, fontSize:11.5, color:T.faint, margin:"2px 0 0" }}>{when(t.tested_on)}{t.place ? " · " + t.place : ""}</p>
+        {t.note && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:"4px 0 0", lineHeight:1.5 }}>{t.note}</p>}
+      </div>
+      {extra}
+    </div>); };
+  return (
+    <div style={{ background:T.lift, borderRadius:18, border:`1px solid ${T.rule}`, padding:"18px 16px", margin:"0 0 18px" }}>
+      <span style={{ display:"block", fontFamily:serif, fontSize:22, color:T.black }}>Skin test</span>
+      <span style={{ display:"block", fontFamily:sans, fontSize:12.5, color:T.mid, lineHeight:1.5, margin:"4px 0 14px" }}>Out testing? Tap where you sprayed, say what it was, and come back to what you loved once you are home. Private to you.</span>
+      <div style={{ display:"flex", gap:8, marginBottom:16 }}>{chip(mode === "test", "Out testing", () => setMode("test"), "m1")}{chip(mode === "revisit", `Revisit at home${revisit.length ? " · " + revisit.length : ""}`, () => setMode("revisit"), "m2")}</div>
+      {mode === "test" && (
+        <>
+          <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
+            <input className="mos-in" value={place} onChange={e => setPlace(e.target.value)} placeholder="Where? e.g. Sephora Paris, ScentXplore" style={{ flex:"1 1 200px", minWidth:0 }}/>
+            <input type="date" className="mos-in" value={day} max={todayISO()} onChange={e => setDay(e.target.value)} aria-label="Date" style={{ width:"auto", minWidth:150 }}/>
+          </div>
+          <div style={{ display:"flex", gap:8, justifyContent:"center", marginBottom:8 }}>{chip(side === "front", "Front", () => { setSide("front"); setSpot(null); }, "sf")}{chip(side === "back", "Back", () => { setSide("back"); setSpot(null); }, "sb")}</div>
+          <BodyOutline side={side} tests={sideTests} colorOf={colorOf} active={spot} onSpot={k => setSpot(spot === k ? null : k)}/>
+          {!spot && <p style={{ fontFamily:sans, fontSize:12.5, color:T.faint, textAlign:"center", margin:"8px 0 0" }}>Tap a spot.</p>}
+          {spot && (
+            <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:14, padding:14, marginTop:12 }}>
+              <p style={{ fontFamily:serif, fontSize:18, color:T.ink, margin:"0 0 10px" }}>{SKIN_LABEL[spot]}</p>
+              <FragPicker key={"sk" + pk} value={pick.label} onPick={(l, f) => setPick({ label:l, f:f || null })} onSearch={onSearch} placeholder="What did you spray?"/>
+              <div style={{ display:"flex", gap:8, flexWrap:"wrap", margin:"12px 0" }}>{["love","like","dislike"].map(k => chip(rx === k, rxLabel[k], () => setRx(rx === k ? "" : k), "r" + k))}</div>
+              <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="How does it smell on you? (optional)" rows={2} className="mos-in" style={{ resize:"vertical", marginBottom:10 }}/>
+              {err && <p style={{ fontFamily:sans, fontSize:12.5, color:T.accent, margin:"0 0 8px" }}>{err}</p>}
+              <button disabled={!pick.f || busy} onClick={save} style={{ ...ctaBtn(!!pick.f && !busy), width:"100%" }}>{busy ? "Saving…" : "Save to this spot"}</button>
+            </div>
+          )}
+          <p style={{ ...FLABEL, margin:"18px 0 4px" }}>{day === todayISO() ? "Today" : when(day)}</p>
+          {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>}
+          {rows !== null && !dayTests.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing on skin yet.</p>}
+          {dayTests.map(t => row(t, <div style={{ display:"flex", alignItems:"center", gap:8 }}><span aria-hidden="true" style={{ width:12, height:12, borderRadius:6, background:colorOf(t.fragrance_id) }}/><button onClick={() => del(t.id)} aria-label="Remove this test" style={{ background:"none", border:"none", color:T.faint, fontSize:14, cursor:"pointer", padding:6 }}>✕</button></div>))}
+        </>
+      )}
+      {mode === "revisit" && (
+        <>
+          {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>}
+          {rows !== null && !revisit.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing waiting. Mark a test as Loved or Liked while you are out and it shows up here to try again at home.</p>}
+          {revisit.map(t => row(t, <button onClick={() => retest(t, true)} style={{ fontFamily:sans, fontSize:12, minHeight:36, padding:"0 12px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer", flexShrink:0 }}>Tried at home ✓</button>))}
+          {retested.length > 0 && <><p style={{ ...FLABEL, margin:"18px 0 4px" }}>Tried again at home</p>{retested.map(t => row(t, <button onClick={() => retest(t, false)} aria-label="Move back to revisit" style={{ background:"none", border:"none", color:T.faint, fontSize:12, cursor:"pointer", padding:6 }}>Undo</button>))}</>}
+        </>
+      )}
+    </div>
+  );
+}
+
 function CollectionRow({ title, count, children }) {
   const [open, setOpen] = useState(false);
   return (
@@ -5681,10 +5811,11 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
   return <div>{rows}</div>;
 }
 
-function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal }) {
+function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
   const [showF,setShowF]=useState(false);
+  const [showSkin,setShowSkin]=useState(false);
   const [search,setSearch]=useState("");
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
   const setView=v=>{setViewState(v);try{localStorage.setItem("mos_collection_view",v);}catch(e){}};
@@ -5718,8 +5849,9 @@ function CollectionTab({ onEvents, onImport, onOpenBrand, onOpenFrag, statuses:u
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>My collection</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Bottles, samples, and everything in between.</p>
       </div>
-      <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")}]} mode={showBrands?"brands":""} setMode={k=>{if(k==="events")onEvents&&onEvents();else if(k==="import")onImport&&onImport();else setShowBrands(v=>!v);}}/>
+      <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")},{key:"skin",label:"Skin test",visual:circleFace("pink","body")}]} mode={showSkin?"skin":showBrands?"brands":""} setMode={k=>{if(k==="events")onEvents&&onEvents();else if(k==="import")onImport&&onImport();else if(k==="skin"){setShowSkin(v=>!v);setShowBrands(false);}else{setShowBrands(v=>!v);setShowSkin(false);}}}/>
       {showBrands&&<BrandsToTry onOpenBrand={onOpenBrand}/>}
+      {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag}/>}
       <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
         {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:600,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
       </div>
@@ -9679,7 +9811,7 @@ export default function SillageApp() {
 
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
-        {activeTab==="Collection" && <CollectionTab onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onImport={() => setImportOpen(true)} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
+        {activeTab==="Collection" && <CollectionTab onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onImport={() => setImportOpen(true)} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
