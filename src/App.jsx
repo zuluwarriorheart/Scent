@@ -3232,7 +3232,7 @@ function fmtWearDate(iso) {
   if (!y) return "";
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 }
-function WearLog({ frag, wears, onLogWear, onDeleteWear }) {
+function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
   const mine = (wears || []).filter(w => w.fragId === frag.id).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const [date, setDate] = useState(todayISO());
   const [moods, setMoods] = useState([]);
@@ -3261,7 +3261,7 @@ function WearLog({ frag, wears, onLogWear, onDeleteWear }) {
     setBusy(false); setOccasions([]); setWeathers([]); setMoods([]); setRating(0); setDate(todayISO()); setMore(false);
   }
   return (
-    <div style={{ marginTop: 36, paddingTop: 28, borderTop: `1px solid ${T.rule}` }}>
+    <div style={first ? {} : { marginTop: 36, paddingTop: 28, borderTop: `1px solid ${T.rule}` }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, margin: "0 0 16px" }}>
         <p style={{ fontFamily: sans, fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.16em", color: T.mid, margin: 0 }}>Wear log</p>
         {mine.length > 0 && <span style={{ fontFamily: sans, fontSize: 11, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""} · last {fmtWearDate(mine[0].date)}</span>}
@@ -3384,7 +3384,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
         {noteSheet && <NoteSheet name={noteSheet.name} tier={noteSheet.tier} house={frag.house} onClose={()=>setNoteSheet(null)}/>}
 
         
-        <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?`${accA}1F`:"transparent"}}>
+        <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?`radial-gradient(ellipse 70% 90% at 12% 0%, ${accA}55, transparent 70%), radial-gradient(ellipse 60% 80% at 88% 10%, ${accB}44, transparent 70%), ${accA}14`:"transparent"}}>
           <BackBtn onBack={onBack||onClose}/>
           <div style={{display:"flex",alignItems:"center",gap:"clamp(16px, 3vw, 56px)"}}>
             <div style={{flex:1,minWidth:0}}>
@@ -3488,10 +3488,10 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
           {tab==="tracker"&&(
             <div>
               <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.65,margin:"0 0 18px"}}>The facts: where this fragrance sits in your life, and when you wear it.</p>
+              <WearLog first frag={frag} wears={wears} onLogWear={onLogWear} onDeleteWear={onDeleteWear}/>
+              <div style={{marginTop:36}}/>
               <StatusSelector value={userStatus} onChange={setUserStatus} size={size} onSize={setSize}/>
               <FinishedPanel status={userStatus} finish={finish} onChange={setFinish}/>
-              <div style={{marginTop:36}}/>
-              <WearLog frag={frag} wears={wears} onLogWear={onLogWear} onDeleteWear={onDeleteWear}/>
             </div>
           )}
 
@@ -4701,6 +4701,7 @@ function useCircleItems(nose) {
   const face = circleFace;
   const items = [
     { key:"notes", label:"Notes", visual: face("coral", "droplet") },
+    { key:"colour", label:"Colour", visual: face("tangerine", "sliders") },
     { key:"brands", label:"Brands", visual: face("teal", "bottle") },
     { key:"perfumers", label:"Perfumers", visual: face("violet", "nose") },
     { key:"diversity", label:"Diversity", visual: face("tangerine", "globe") },
@@ -4721,6 +4722,71 @@ function DiscoverCircles({ items, mode, setMode }) {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+
+// ─── BROWSE BY COLOUR: slide along the accord colours, tap an accord, see the fragrances built on it ───
+const COLOUR_ALIASES = { musky:["musky","musk"], spicy:["spicy","warm spicy"] };
+const COLOUR_LIST = (() => {
+  const skip = new Set(["spicy","cacao","cherry","almond","caramel","coffee","chocolate"]);
+  const hsl = hex => { const r=parseInt(hex.slice(1,3),16)/255, g=parseInt(hex.slice(3,5),16)/255, b=parseInt(hex.slice(5,7),16)/255; const mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn; let h=0; if(d){ h = mx===r ? ((g-b)/d)%6 : mx===g ? (b-r)/d+2 : (r-g)/d+4; h*=60; if(h<0)h+=360; } return { h, s: mx? d/mx : 0 }; };
+  const all = Object.keys(ACCORD_COLORS).filter(k => !skip.has(k)).map(k => ({ k, c: ACCORD_COLORS[k], ...hsl(ACCORD_COLORS[k]) }));
+  const col = all.filter(a => a.s >= 0.22).sort((a, b) => a.h - b.h);
+  const neutral = all.filter(a => a.s < 0.22);
+  return [...col, ...neutral];
+})();
+function ColourBrowse({ onOpenFrag, userStatuses }) {
+  const [idx, setIdx] = useState(Math.max(0, COLOUR_LIST.findIndex(a => a.k === "amber")));
+  const [sel, setSel] = useState("amber");
+  const [items, setItems] = useState([]);
+  const [more, setMore] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState(false);
+  const win = COLOUR_LIST.slice(Math.max(0, Math.min(COLOUR_LIST.length - 6, idx - 2)), Math.max(0, Math.min(COLOUR_LIST.length - 6, idx - 2)) + 6);
+  const selColour = accordColor(sel);
+  async function load(name, off) {
+    setBusy(true); setErr(false);
+    try {
+      const names = COLOUR_ALIASES[name] || [name];
+      const { data, error } = await supabase.from("accords").select("fragrance_id").in("accord_name", names).lte("rank", 3).order("fragrance_id").range(off, off + 23);
+      if (error) throw error;
+      const ids = [...new Set((data || []).map(r => r.fragrance_id))];
+      setMore((data || []).length === 24);
+      if (!ids.length) { if (!off) setItems([]); setBusy(false); return; }
+      const { data: rows, error: e2 } = await fetchFragRows(sel2 => supabase.from("fragrances").select(sel2).in("id", ids));
+      if (e2) throw e2;
+      const mapped = rows.map(mapFrag);
+      if (fragSink.fn) fragSink.fn(mapped);
+      const by = new Map(mapped.map(f => [f.id, f]));
+      const got = ids.map(i => by.get(i)).filter(Boolean);
+      setItems(p => off ? [...p, ...got] : got);
+    } catch (e) { console.error("Colour browse failed:", e); setErr(true); }
+    setBusy(false);
+  }
+  useEffect(() => { load(sel, 0); }, [sel]);
+  const sorted = COLOUR_LIST.map(a => a.c);
+  const grid = { display:"grid", gridTemplateColumns:"repeat(auto-fill, var(--cover-w))", gap:"22px 14px", justifyContent:"start" };
+  return (
+    <div>
+      <div style={{ position:"relative", margin:"4px 0 18px", maxWidth:640 }}>
+        <div aria-hidden="true" style={{ height:14, borderRadius:7, background:`linear-gradient(90deg, ${sorted.join(", ")})` }}/>
+        <input type="range" min={0} max={COLOUR_LIST.length - 1} value={idx} aria-label="Slide along the colours"
+          onChange={e => { const i = Number(e.target.value); setIdx(i); setSel(COLOUR_LIST[i].k); }}
+          style={{ position:"absolute", left:0, top:-8, width:"100%", height:30, margin:0, background:"transparent", accentColor:selColour, cursor:"pointer" }}/>
+      </div>
+      <div role="group" aria-label="Accords near this colour" style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:22 }}>
+        {win.map(a => { const on = a.k === sel; return (
+          <button key={a.k} aria-pressed={on} onClick={() => { setSel(a.k); setIdx(COLOUR_LIST.findIndex(x => x.k === a.k)); }}
+            style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, textTransform:"capitalize", padding:"0 16px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", cursor:"pointer", border:`1px solid ${on ? a.c : T.rule}`, background:on ? a.c : "transparent", color:on ? onColor(a.c) : T.ink }}>{a.k}</button>); })}
+      </div>
+      <h3 style={{ fontFamily:serif, fontSize:"clamp(22px, 2vw, 30px)", fontWeight:400, letterSpacing:-0.4, color:T.black, margin:"0 0 16px", textTransform:"capitalize" }}>Built on {sel}</h3>
+      {items.length > 0 && <div style={grid}>{items.map(f => <CoverTile noRibbon key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses && userStatuses[f.id]}/>)}</div>}
+      {!busy && !err && !items.length && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:0 }}>Nothing in the library leads with {sel} yet. Try a neighbour.</p>}
+      {err && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:0 }}>Could not load these just now. Try again in a moment.</p>}
+      {busy && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"12px 0 0" }}>Looking…</p>}
+      {more && !busy && <div style={{ marginTop:24 }}><button onClick={() => load(sel, items.length)} style={ghostBtn}>Show more</button></div>}
     </div>
   );
 }
@@ -4793,7 +4859,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
       </div>
       <DiscoverCircles items={circleItems} mode={mode} setMode={setMode}/>
       </>}
-      {mode!=="browse"&&mode!=="notes"&&(()=>{const it=circleItems.find(x=>x.key===mode);const SUB={brands:"Every house in the library, with who owns it and what it makes.",perfumers:"The noses behind the bottles. Find a perfumer, then everything they have made.",diversity:"Houses founded and owned by people the big names often overlook.",community:"Posts, thoughts and requests from members, newest first.",requests:"Ask what to smell like. Members answer.",nose:"Describe a memory, a mood or a place."};return <SectionHero onBack={()=>setMode("browse")} visual={it&&it.visual} title={it?it.label:"Requests"} sub={SUB[mode]}/>;})()}
+      {mode!=="browse"&&mode!=="notes"&&(()=>{const it=circleItems.find(x=>x.key===mode);const SUB={colour:"Slide along the colours of scent and see what is built on each.",brands:"Every house in the library, with who owns it and what it makes.",perfumers:"The noses behind the bottles. Find a perfumer, then everything they have made.",diversity:"Houses founded and owned by people the big names often overlook.",community:"Posts, thoughts and requests from members, newest first.",requests:"Ask what to smell like. Members answer.",nose:"Describe a memory, a mood or a place."};return <SectionHero onBack={()=>setMode("browse")} visual={it&&it.visual} title={it?it.label:"Requests"} sub={SUB[mode]}/>;})()}
 
       {mode==="browse"&&(
         <>
@@ -4862,6 +4928,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
         if(!cats.length) return <p style={{fontFamily:sans,fontSize:14,color:T.mid,margin:"8px 0"}}>Nothing here yet.</p>;
         return <div>{cats.map((c,i)=><Shelf key={c} title={c} blurb="" items={ds.groups[c]} onOpenFrag={onOpenFrag} userStatuses={userStatuses} tinted={i%2===0}/>)}</div>;
       })()}
+      {mode==="colour"&&<ColourBrowse onOpenFrag={onOpenFrag} userStatuses={userStatuses}/>}
       {mode==="brands"&&<BrandsDirectory onOpenBrand={onOpenBrand}/>}
       {mode==="perfumers"&&<PerfumersDirectory onOpenPerfumer={onOpenPerfumer}/>}
 
