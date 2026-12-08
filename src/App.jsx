@@ -968,6 +968,9 @@ function AnswerChips({ answers }) {
     </div>
   );
 }
+// Soft two-corner colour glow (same look as the combo cards) for forms that would otherwise read flat.
+const glowBg = (ca, cb, base) => `radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb}33 0%, transparent 58%), ${base}`;
+const topAccordHex = f => { const l = f && f.accords ? [...f.accords].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)) : []; return l[0] ? accordColor(l[0].n) : null; };
 function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker }) {
   const [ans, setAns] = useState({});
   const [mine, setMine] = useState({});
@@ -987,7 +990,7 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker 
     setAns({}); setMine({}); setSaved(true); setTimeout(() => setSaved(false), 2200);
   }
   return (
-    <div style={{ background:T.lift, borderRadius:16, border:`1px solid ${T.rule}`, padding:18 }}>
+    <div style={{ background:glowBg(topAccordHex(frag) || "#E2639B", "#B193EA", T.lift), borderRadius:16, border:`1px solid ${T.rule}`, padding:18, boxShadow:"0 10px 30px rgba(0,0,0,0.22)" }}>
       <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
         <Icon name="lock" size={12} color={T.mid}/>
         <span style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid }}>Private, only visible to you</span>
@@ -6674,7 +6677,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
         <p style={{fontFamily:sans,fontSize:"clamp(14px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0",lineHeight:1.5}}>Found a pairing you love? Save it here to find it again, and keep it private or share it with members.</p>
       </div>
       {(
-        <div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:14,padding:18,marginBottom:16}}>
+        <div style={{background:glowBg(topAccordHex(f1o) || "#E2639B", topAccordHex(f2o) || "#B193EA", T.lift),border:`1px solid ${T.rule}`,borderRadius:22,padding:18,marginBottom:16,boxShadow:"0 10px 30px rgba(0,0,0,0.22)"}}>
           <Lbl>Name</Lbl>
           <input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Rainy Sunday" style={{...inp,marginBottom:16}}/>
           <Lbl>Layer with</Lbl>
