@@ -238,42 +238,42 @@ function ThemeToggle() { return null; }
 function Icon({ name, size=18, color=T.mid }) {
   const s = { width:size, height:size, display:"inline-flex", alignItems:"center", justifyContent:"center", flexShrink:0 };
   const icons = {
-    finished: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>,
-    swap: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg>,
-    bottle: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 3h6M8 3v2.5c0 .5-.5 1-1 1.5L6 8.5C5.5 9 5 9.5 5 10v10a1 1 0 001 1h12a1 1 0 001-1V10c0-.5-.5-1-1-1.5l-1-1.5c-.5-.5-1-1-1-1.5V3"/><path d="M5 13h14"/></svg>,
-    travel: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3h4v3h-4z"/><rect x="7" y="6" width="10" height="15" rx="2.5"/><path d="M7 12h10"/></svg>,
-    sample: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3h4M9 3v1.5a1 1 0 01-.3.7L7 7v12a1 1 0 001 1h8a1 1 0 001-1V7l-1.7-1.8a1 1 0 01-.3-.7V3"/><path d="M7 11h10"/><circle cx="12" cy="15" r="1" fill={color} stroke="none"/></svg>,
-    flame: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2c0 0-5 4-5 9a5 5 0 0010 0c0-2-1.5-4-2.5-5 0 2-1.5 3-2.5 3-1 0-1.5-1-1.5-2 0-1.5 1.5-5 1.5-5z"/></svg>,
-    thumbsup: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>,
-    thumbsdown: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg>,
-    nose: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3c0 0 2 2 2 5v7c0 2 1.5 3 3 3s3-1.5 3-3"/><path d="M12 3c0 0-2 2-2 5v7c0 2-1.5 3-3 3s-3-1.5-3-3"/><path d="M9 20h6"/></svg>,
-    skin: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M18 11V6a2 2 0 00-2-2 2 2 0 00-2 2"/><path d="M14 10V4a2 2 0 00-2-2 2 2 0 00-2 2v2"/><path d="M10 10.5V6a2 2 0 00-2-2 2 2 0 00-2 2v8"/><path d="M18 8a2 2 0 014 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 012.83-2.82L7 15"/></svg>,
-    wishstar: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
-    bookmark: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>,
+    finished: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 9.5"/></svg>,
+    swap: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M4 8h14M14 4l4 4-4 4"/><path d="M20 16H6M10 12l-4 4 4 4"/></svg>,
+    bottle: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M9 3h6M8 3v2.5c0 .5-.5 1-1 1.5L6 8.5C5.5 9 5 9.5 5 10v10a1 1 0 001 1h12a1 1 0 001-1V10c0-.5-.5-1-1-1.5l-1-1.5c-.5-.5-1-1-1-1.5V3"/><path d="M5 13h14"/></svg>,
+    travel: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M10 3h4v3h-4z"/><rect x="7" y="6" width="10" height="15" rx="2.5"/><path d="M7 12h10"/></svg>,
+    sample: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M10 3h4M9 3v1.5a1 1 0 01-.3.7L7 7v12a1 1 0 001 1h8a1 1 0 001-1V7l-1.7-1.8a1 1 0 01-.3-.7V3"/><path d="M7 11h10"/><circle cx="12" cy="15" r="1" stroke="none" style={{ fill:color }}/></svg>,
+    flame: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M12 2c0 0-5 4-5 9a5 5 0 0010 0c0-2-1.5-4-2.5-5 0 2-1.5 3-2.5 3-1 0-1.5-1-1.5-2 0-1.5 1.5-5 1.5-5z"/></svg>,
+    thumbsup: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M14 9V5a3 3 0 00-3-3l-4 9v11h11.28a2 2 0 002-1.7l1.38-9a2 2 0 00-2-2.3H14z"/><path d="M7 22H4a2 2 0 01-2-2v-7a2 2 0 012-2h3"/></svg>,
+    thumbsdown: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M10 15v4a3 3 0 003 3l4-9V2H5.72a2 2 0 00-2 1.7l-1.38 9a2 2 0 002 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0122 4v7a2.31 2.31 0 01-2.33 2H17"/></svg>,
+    nose: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M12 3c0 0 2 2 2 5v7c0 2 1.5 3 3 3s3-1.5 3-3"/><path d="M12 3c0 0-2 2-2 5v7c0 2-1.5 3-3 3s-3-1.5-3-3"/><path d="M9 20h6"/></svg>,
+    skin: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M18 11V6a2 2 0 00-2-2 2 2 0 00-2 2"/><path d="M14 10V4a2 2 0 00-2-2 2 2 0 00-2 2v2"/><path d="M10 10.5V6a2 2 0 00-2-2 2 2 0 00-2 2v8"/><path d="M18 8a2 2 0 014 0v6a8 8 0 01-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 012.83-2.82L7 15"/></svg>,
+    wishstar: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>,
+    bookmark: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M19 21l-7-5-7 5V5a2 2 0 012-2h10a2 2 0 012 2z"/></svg>,
     // Closed lock — private
-    lock: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>,
+    lock: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>,
     // Open lock — public
-    lockopen: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0"/></svg>,
-    pin: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>,
-    globe: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>,
-    tip: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0018 8 6 6 0 006 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 018.91 14"/></svg>,
-    search: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
-    people: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.5 0 2.8.4 3.9 1.1"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7L21.5 21"/></svg>,
-    droplet: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>,
-    lotion: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M10 4V2h4v2"/><line x1="8" y1="9" x2="16" y2="9"/></svg>,
-    sun: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>,
-    moon: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>,
-    contrast: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 010 19z" fill={color} stroke="none"/></svg>,
-    compass: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9.5"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>,
-    layers: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="9" cy="12" r="6.2"/><circle cx="15" cy="12" r="6.2"/></svg>,
-    body: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="4.6" r="2.4"/><path d="M9 9.5h6l1 5.5M9 9.5L8 15M10 11.5v9M14 11.5v9"/></svg>,
-    calendar: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>,
-    upload: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>,
-    shop: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-4.5h4V20"/></svg>,
-    book: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4h6a3.5 3.5 0 013.5 3.5V21a2.5 2.5 0 00-2.5-2.5h-7z"/><path d="M21.5 4h-6A3.5 3.5 0 0012 7.5V21a2.5 2.5 0 012.5-2.5h7z"/></svg>,
-    sliders: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.3" fill={T.white}/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.3" fill={T.white}/></svg>,
-    sort: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg>,
-    spray: <svg viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="4" y="9" width="10" height="12" rx="2"/><path d="M14 13h2a2 2 0 002-2V9h-4"/><path d="M18 5v2"/><path d="M16 3h4"/><circle cx="18" cy="3" r="0.5" fill={color}/></svg>,
+    lockopen: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0"/></svg>,
+    pin: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>,
+    globe: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>,
+    tip: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><line x1="9" y1="18" x2="15" y2="18"/><line x1="10" y1="22" x2="14" y2="22"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0018 8 6 6 0 006 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 018.91 14"/></svg>,
+    search: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>,
+    people: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6 1.5 0 2.8.4 3.9 1.1"/><circle cx="17" cy="16.5" r="3"/><path d="M19.2 18.7L21.5 21"/></svg>,
+    droplet: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>,
+    lotion: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="8" y="4" width="8" height="16" rx="2"/><path d="M10 4V2h4v2"/><line x1="8" y1="9" x2="16" y2="9"/></svg>,
+    sun: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="1.5" x2="12" y2="3.5"/><line x1="12" y1="20.5" x2="12" y2="22.5"/><line x1="4.2" y1="4.2" x2="5.6" y2="5.6"/><line x1="18.4" y1="18.4" x2="19.8" y2="19.8"/><line x1="1.5" y1="12" x2="3.5" y2="12"/><line x1="20.5" y1="12" x2="22.5" y2="12"/><line x1="4.2" y1="19.8" x2="5.6" y2="18.4"/><line x1="18.4" y1="5.6" x2="19.8" y2="4.2"/></svg>,
+    moon: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>,
+    contrast: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="12" cy="12" r="9.5"/><path d="M12 2.5a9.5 9.5 0 010 19z" stroke="none" style={{ fill:color }}/></svg>,
+    compass: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="12" cy="12" r="9.5"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>,
+    layers: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="9" cy="12" r="6.2"/><circle cx="15" cy="12" r="6.2"/></svg>,
+    body: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><circle cx="12" cy="4.6" r="2.4"/><path d="M9 9.5h6l1 5.5M9 9.5L8 15M10 11.5v9M14 11.5v9"/></svg>,
+    calendar: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>,
+    upload: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>,
+    shop: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-4.5h4V20"/></svg>,
+    book: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M2.5 4h6a3.5 3.5 0 013.5 3.5V21a2.5 2.5 0 00-2.5-2.5h-7z"/><path d="M21.5 4h-6A3.5 3.5 0 0012 7.5V21a2.5 2.5 0 012.5-2.5h7z"/></svg>,
+    sliders: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.3" style={{ fill:T.white }}/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.3" style={{ fill:T.white }}/></svg>,
+    sort: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg>,
+    spray: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="4" y="9" width="10" height="12" rx="2"/><path d="M14 13h2a2 2 0 002-2V9h-4"/><path d="M18 5v2"/><path d="M16 3h4"/><circle cx="18" cy="3" r="0.5" style={{ fill:color }}/></svg>,
   };
   return <span style={s}>{icons[name] || null}</span>;
 }
@@ -357,12 +357,12 @@ function BottleDrawing({ size = 36, isWhite = false }) {
   const stroke = isWhite ? T.white : T.black;
   return (
     <svg width={size * 0.55} height={size * 0.75} viewBox="0 0 22 30" fill="none">
-      <rect x="7" y="0" width="8" height="4" rx="1.5" fill={stroke} opacity="0.9"/>
-      <path d="M9 4 L8 8 L14 8 L13 4Z" fill={stroke} opacity="0.7"/>
-      <rect x="5" y="8" width="12" height="19" rx="3" fill={stroke} opacity="0.15"/>
-      <rect x="5" y="8" width="12" height="19" rx="3" stroke={stroke} strokeWidth="1.4"/>
-      <line x1="5" y1="13" x2="17" y2="13" stroke={stroke} strokeWidth="0.8" opacity="0.5"/>
-      <rect x="7" y="15" width="8" height="7" rx="1" stroke={stroke} strokeWidth="0.7" opacity="0.4"/>
+      <rect x="7" y="0" width="8" height="4" rx="1.5" opacity="0.9" style={{ fill:stroke }}/>
+      <path d="M9 4 L8 8 L14 8 L13 4Z" opacity="0.7" style={{ fill:stroke }}/>
+      <rect x="5" y="8" width="12" height="19" rx="3" opacity="0.15" style={{ fill:stroke }}/>
+      <rect x="5" y="8" width="12" height="19" rx="3" strokeWidth="1.4" style={{ stroke:stroke }}/>
+      <line x1="5" y1="13" x2="17" y2="13" strokeWidth="0.8" opacity="0.5" style={{ stroke:stroke }}/>
+      <rect x="7" y="15" width="8" height="7" rx="1" strokeWidth="0.7" opacity="0.4" style={{ stroke:stroke }}/>
     </svg>
   );
 }
@@ -371,13 +371,13 @@ function SampleDrawing({ size = 36, isWhite = false }) {
   const stroke = isWhite ? T.white : T.mid;
   return (
     <svg width={size * 0.4} height={size * 0.75} viewBox="0 0 14 30" fill="none">
-      <rect x="4" y="0" width="6" height="3.5" rx="1" fill={stroke} opacity="0.85"/>
-      <path d="M5 3.5 L4.5 7 L9.5 7 L9 3.5Z" fill={stroke} opacity="0.6"/>
-      <rect x="3" y="7" width="8" height="20" rx="2" stroke={stroke} strokeWidth="1.3"/>
-      <rect x="3" y="7" width="8" height="20" rx="2" fill={stroke} opacity="0.1"/>
-      <rect x="3" y="17" width="8" height="10" rx="2" fill={stroke} opacity="0.25"/>
-      <line x1="3" y1="17" x2="11" y2="17" stroke={stroke} strokeWidth="0.7" opacity="0.5"/>
-      <line x1="3" y1="21" x2="7" y2="21" stroke={stroke} strokeWidth="0.5" opacity="0.4"/>
+      <rect x="4" y="0" width="6" height="3.5" rx="1" opacity="0.85" style={{ fill:stroke }}/>
+      <path d="M5 3.5 L4.5 7 L9.5 7 L9 3.5Z" opacity="0.6" style={{ fill:stroke }}/>
+      <rect x="3" y="7" width="8" height="20" rx="2" strokeWidth="1.3" style={{ stroke:stroke }}/>
+      <rect x="3" y="7" width="8" height="20" rx="2" opacity="0.1" style={{ fill:stroke }}/>
+      <rect x="3" y="17" width="8" height="10" rx="2" opacity="0.25" style={{ fill:stroke }}/>
+      <line x1="3" y1="17" x2="11" y2="17" strokeWidth="0.7" opacity="0.5" style={{ stroke:stroke }}/>
+      <line x1="3" y1="21" x2="7" y2="21" strokeWidth="0.5" opacity="0.4" style={{ stroke:stroke }}/>
     </svg>
   );
 }
@@ -443,18 +443,18 @@ function AccordBloom({ accords }) {
   return (
     <div style={{ width:"100%", maxWidth:420, margin:"0 auto" }}>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label={"Accord bloom: " + list.map(a => a.n).join(", ")} style={{ display:"block" }}>
-        {[0.34, 0.67, 1].map(r => <circle key={r} cx={cx} cy={cy} r={maxLen * r} fill="none" stroke={T.rule}/>)}
+        {[0.34, 0.67, 1].map(r => <circle key={r} cx={cx} cy={cy} r={maxLen * r} fill="none" style={{ stroke:T.rule }}/>)}
         {list.map((a, i) => {
           const L = Math.max(26, (a.v / max) * maxLen);
           const deg = (360 / n) * i;
           return <g key={a.n} transform={`translate(${cx} ${cy}) rotate(${deg})`}><ellipse cx="0" cy={-L/2} rx={rx} ry={L/2} fill={accordColor(a.n)} fillOpacity="0.92"/></g>;
         })}
-        <circle cx={cx} cy={cy} r="5" fill={T.bg || "#fff"}/>
+        <circle cx={cx} cy={cy} r="5" style={{ fill:T.bg }}/>
         {list.map((a, i) => {
           const rad = ((360 / n) * i) * Math.PI / 180;
           const x = cx + Math.sin(rad) * lab, y = cy - Math.cos(rad) * lab;
           const anchor = Math.abs(Math.sin(rad)) < 0.25 ? "middle" : Math.sin(rad) > 0 ? "start" : "end";
-          return <text key={a.n} x={x} y={y + (Math.cos(rad) > 0.25 ? 12 : Math.cos(rad) < -0.25 ? -2 : 4)} textAnchor={anchor} fontFamily={sans} fontSize="13" fontWeight="600" fill={T.ink} style={{ textTransform:"capitalize" }}>{a.n}</text>;
+          return <text key={a.n} x={x} y={y + (Math.cos(rad) > 0.25 ? 12 : Math.cos(rad) < -0.25 ? -2 : 4)} textAnchor={anchor} fontFamily={sans} fontSize="13" fontWeight="600" style={{ fill:T.ink,  textTransform:"capitalize" }}>{a.n}</text>;
         })}
       </svg>
     </div>
@@ -469,9 +469,9 @@ function MiniBloom({ accords, size = 84 }) {
   const C = 110, maxLen = 98, max = Math.max(...list.map(a => a.v)) || 1, rx = n <= 2 ? 34 : n <= 4 ? 28 : 22;
   return (
     <svg viewBox={`0 0 ${C*2} ${C*2}`} width={size} height={size} aria-hidden="true" style={{ display:"block", flexShrink:0 }}>
-      {[0.5, 1].map(r => <circle key={r} cx={C} cy={C} r={maxLen * r} fill="none" stroke={T.rule}/>)}
+      {[0.5, 1].map(r => <circle key={r} cx={C} cy={C} r={maxLen * r} fill="none" style={{ stroke:T.rule }}/>)}
       {list.map((a, i) => { const L = Math.max(24, (a.v / max) * maxLen); return <g key={a.n} transform={`translate(${C} ${C}) rotate(${(360 / n) * i})`}><ellipse cx="0" cy={-L/2} rx={rx} ry={L/2} fill={accordColor(a.n)} fillOpacity="0.92"/></g>; })}
-      <circle cx={C} cy={C} r="5" fill={T.bg || "#fff"}/>
+      <circle cx={C} cy={C} r="5" style={{ fill:T.bg }}/>
     </svg>
   );
 }
@@ -748,11 +748,11 @@ function StatusBadge({ statusKey }) {
       )}
       {st.group === "sample" && (
         <svg width="10" height="18" viewBox="0 0 14 30" fill="none">
-          <rect x="4" y="0" width="6" height="3.5" rx="1" fill={T.mid} opacity="0.85"/>
-          <path d="M5 3.5 L4.5 7 L9.5 7 L9 3.5Z" fill={T.mid} opacity="0.6"/>
-          <rect x="3" y="7" width="8" height="20" rx="2" stroke={T.mid} strokeWidth="1.3"/>
-          <rect x="3" y="17" width="8" height="10" rx="2" fill={T.mid} opacity="0.25"/>
-          <line x1="3" y1="17" x2="11" y2="17" stroke={T.mid} strokeWidth="0.7" opacity="0.5"/>
+          <rect x="4" y="0" width="6" height="3.5" rx="1" opacity="0.85" style={{ fill:T.mid }}/>
+          <path d="M5 3.5 L4.5 7 L9.5 7 L9 3.5Z" opacity="0.6" style={{ fill:T.mid }}/>
+          <rect x="3" y="7" width="8" height="20" rx="2" strokeWidth="1.3" style={{ stroke:T.mid }}/>
+          <rect x="3" y="17" width="8" height="10" rx="2" opacity="0.25" style={{ fill:T.mid }}/>
+          <line x1="3" y1="17" x2="11" y2="17" strokeWidth="0.7" opacity="0.5" style={{ stroke:T.mid }}/>
         </svg>
       )}
       {st.group === "tried" && <Icon name={st.iconName} size={13} color={T.mid}/>}
@@ -1626,7 +1626,7 @@ function KitImage({ url, alt, credit, square, pad, style }) {
   return (
     <div style={style}>
       <div style={{ position:"relative", width:"100%", ...(square ? { aspectRatio:"1 / 1" } : { height:"100%" }), borderRadius:10, overflow:"hidden", background:none ? "#2F3F1C" : "#fff" }}>
-        {none ? <KitVials/> : <img src={url} alt={alt || ""} loading="lazy" draggable={false} onError={() => setBad(true)} style={{ display:"block", width:"100%", height:"100%", objectFit:"contain", padding:pad || 0, boxSizing:"border-box" }}/>}
+        {none ? <KitVials/> : <img src={url} alt={alt || ""} loading="lazy" draggable={false} onError={() => setBad(true)} style={{ display:"block", width:"100%", height:"100%", objectFit:"cover" }}/>}
       </div>
       {credit && !none && <span style={{ display:"block", fontFamily:sans, fontSize:11, color:T.mid, marginTop:4, textAlign:"center" }}>{credit}</span>}
     </div>
@@ -2127,6 +2127,11 @@ function BrandsDirectory({ onOpenBrand }) {
       {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.mid }}>Loading</p>}
       {rows !== null && failed && <p style={{ fontFamily:sans, fontSize:14, color:T.mid }}>The brand list is not available right now.</p>}
       {rows !== null && !failed && <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"0 0 6px" }}>{list.length} {list.length === 1 ? "brand" : "brands"}</p>}
+      {rows !== null && !failed && keys.length > 1 && (
+        <div role="navigation" aria-label="Jump to letter" className="mos-shelf" style={{ display:"flex", gap:6, overflowX:"auto", padding:"4px 0 12px" }}>
+          {keys.map(k => <button key={k} onClick={() => { const el = document.getElementById("brands-" + k); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }} aria-label={"Jump to " + k} style={{ flex:"0 0 auto", minWidth:36, minHeight:36, padding:"0 8px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, fontFamily:sans, fontSize:13, fontWeight:500, cursor:"pointer" }}>{k}</button>)}
+        </div>
+      )}
       {rows !== null && !failed && (() => {
         const bcard = SH => (h => (
               <button key={h.id || h.slug} onClick={() => onOpenBrand({ slug: h.slug, name: h.name })} style={{ textAlign:"left", cursor:"pointer", border:`1px solid ${T.rule}`, borderRadius:12, padding:"14px 16px", background:T.white, fontFamily:sans, ...(SH ? { flex:"0 0 220px", width:220, boxSizing:"border-box", scrollSnapAlign:"start" } : null) }}>
@@ -2136,7 +2141,7 @@ function BrandsDirectory({ onOpenBrand }) {
               </button>
             ));
         if (needle) return keys.map(k => (
-          <section key={k} style={{ borderTop:`1px solid ${T.rule}`, padding:"18px 0 8px" }}>
+          <section key={k} id={"brands-" + k} style={{ borderTop:`1px solid ${T.rule}`, padding:"18px 0 8px", scrollMarginTop:70 }}>
             <h3 style={{ fontFamily:serif, fontSize:26, fontWeight:400, color:T.black, margin:"0 0 12px" }}>{k}</h3>
             <div className="mos-samples">{letters[k].map(bcard(false))}</div>
           </section>
@@ -2144,7 +2149,7 @@ function BrandsDirectory({ onOpenBrand }) {
         const top = [...list].filter(h => Number(h.frag_count) > 0).sort((a, b) => (Number(b.frag_count) || 0) - (Number(a.frag_count) || 0) || String(a.name).localeCompare(String(b.name))).slice(0, 24);
         const secs = [["Most fragrances", "The houses with the biggest catalogues in the library.", top], ...keys.map(k => ["Brands " + k, null, letters[k]])];
         return secs.map(([title, blurb, items], i) => items.length > 0 && (
-          <section key={title} className={"mos-bleed" + (i % 2 === 0 ? " mos-band" : "")} style={{ padding:"26px 0 22px" }}>
+          <section key={title} id={title.startsWith("Brands ") ? "brands-" + title.slice(7) : undefined} className={"mos-bleed" + (i % 2 === 0 ? " mos-band" : "")} style={{ padding:"26px 0 22px", scrollMarginTop:70 }}>
             <div className="mos-bleed-pad" style={{ marginBottom:16 }}>
               <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:0, lineHeight:1.1 }}>{title}</h3>
               {blurb && <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 17px)", color:T.mid, margin:"6px 0 0", lineHeight:1.5 }}>{blurb}</p>}
@@ -2863,7 +2868,7 @@ function safeUrl(u) {
   try { const p = new URL(full); return /^https?:$/.test(p.protocol) ? p.href : ""; } catch (e) { return ""; }
 }
 function ExtArrow({ size = 12, color = "currentColor" }) {
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>;
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ stroke:color }}><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>;
 }
 function SamplesSection({ defaultRegion, onVisit, frag }) {
   const [region, setRegion] = useState(defaultRegion);
@@ -3771,9 +3776,9 @@ function CoverTile({ frag, onClick, userStatus, fit, noRibbon }) {
 }
 function SeeAllPill({ open, onClick, label = "See all" }) {
   return (
-    <button onClick={onClick} aria-expanded={open} style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"0 14px", minHeight:32, borderRadius:16, border:"none", background:T.accent, color:"#fff", fontFamily:sans, fontSize:13, fontWeight:500, cursor:"pointer", boxShadow:"0 2px 6px rgba(0,0,0,0.22)", whiteSpace:"nowrap" }}>
+    <button onClick={onClick} aria-expanded={open} style={{ display:"inline-flex", alignItems:"center", gap:6, padding:"0 4px", minHeight:44, borderRadius:16, border:"none", background:"none", color:T.accent, fontFamily:sans, fontSize:14, fontWeight:500, cursor:"pointer", whiteSpace:"nowrap" }}>
       {open ? "Show fewer" : label}
-      <svg width="9" height="13" viewBox="0 0 9 13" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ transform: open ? "rotate(-90deg)" : "none", transition:"transform .15s" }}><path d="M2 2l4.5 4.5L2 11"/></svg>
+      <svg width="8" height="12" viewBox="0 0 9 13" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:T.accent, transform: open ? "rotate(-90deg)" : "none", transition:"transform .15s" }}><path d="M2 2l4.5 4.5L2 11"/></svg>
     </button>
   );
 }
@@ -4636,7 +4641,7 @@ function NotesFinder({ fragrances, onOpenFrag, userStatuses, onSearch, onBackSec
   return (
     <div>
       <SectionHero onBack={onBackSection} title="Notes" visual={heroVisual} sub="Pick a note to see every fragrance that has it."/>
-      <SearchRow value={q} onChange={setQ} onKeyDown={e => { if (e.key === "Enter" && ql.length > 1) pick(ql); }} placeholder="Search a note: vetiver, oud, fig…" label="Search notes"
+      <SearchRow value={q} onChange={setQ} onKeyDown={e => { if (e.key === "Enter" && ql.length > 1) pick(ql); }} placeholder="Search notes" label="Search notes"
         filterOn={showFam} filterDot={fam !== "All"} onFilter={() => setShowFam(v => !v)} sortOn={rev} onSort={() => setRev(v => !v)}/>
       {showFam && <div role="group" aria-label="Note family" style={{ display:"flex", gap:8, overflowX:"auto", padding:"2px 0 12px" }}>{["All", ...[...NOTE_FAMILIES].map(f => f[0]).sort()].map(f => chip(fam === f, f, () => setFam(f)))}</div>}
       {ql
@@ -4774,7 +4779,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
               <input
                 value={search}
                 onChange={e=>setSearch(e.target.value)}
-                placeholder="Search by name, house, note, family…"
+                placeholder="Search fragrances"
                 style={{width:"100%",background:T.white,border:`1.5px solid ${search?T.accent:T.rule}`,borderRadius:14,padding:"14px 44px 14px 44px",fontSize:14,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:serif,letterSpacing:"0.01em",transition:"border-color 0.15s,box-shadow 0.15s"}}
               />
               {search&&<button onClick={()=>setSearch("")} aria-label="Clear search" style={{position:"absolute",right:14,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",width:24,height:24}}>✕</button>}
@@ -4942,7 +4947,7 @@ function useShelfCols() {
   return n;
 }
 function ViewIcon({ kind, color }) {
-  const p = { width:18, height:18, viewBox:"0 0 24 24", fill:"none", stroke:color, strokeWidth:1.8, strokeLinecap:"round", strokeLinejoin:"round" };
+  const p = { width:18, height:18, viewBox:"0 0 24 24", fill:"none", style:{ stroke:color }, strokeWidth:1.8, strokeLinecap:"round", strokeLinejoin:"round" };
   if (kind === "grid") return <svg {...p}><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>;
   if (kind === "shelf") return <svg {...p}><path d="M4 20h16"/><rect x="5" y="6" width="3.5" height="11" rx="0.8"/><rect x="10.2" y="4" width="3.5" height="13" rx="0.8"/><rect x="15.4" y="7" width="3.5" height="10" rx="0.8"/></svg>;
   if (kind === "rows") return <svg {...p}><path d="M4 5h16"/><rect x="4" y="7.5" width="4.5" height="4.5" rx="1"/><rect x="10" y="7.5" width="4.5" height="4.5" rx="1"/><path d="M16 9.75h4"/><path d="M4 15h16"/><rect x="4" y="17.5" width="4.5" height="3" rx="1"/><rect x="10" y="17.5" width="4.5" height="3" rx="1"/></svg>;
@@ -5736,7 +5741,7 @@ function BodyOutline({ side, tests, colorOf, active, onSpot }) {
   const stroke = T.mid, fill = "rgba(255,255,255,0.04)";
   return (
     <svg viewBox="0 0 200 330" width="100%" role="group" aria-label={side === "front" ? "Front of body" : "Back of body"} style={{ display:"block", maxWidth:300, margin:"0 auto" }}>
-      <g fill={fill} stroke={stroke} strokeWidth="1.6">
+      <g fill={fill} strokeWidth="1.6" style={{ stroke:stroke }}>
         <ellipse cx="100" cy="32" rx="20" ry="24"/>
         <rect x="92" y="54" width="16" height="26" rx="6"/>
         <rect x="70" y="76" width="60" height="130" rx="20"/>
@@ -5750,7 +5755,7 @@ function BodyOutline({ side, tests, colorOf, active, onSpot }) {
         return (
           <g key={k} role="button" tabIndex={0} aria-label={`${label}${here.length ? `, ${here.length} tested` : ""}`} onClick={() => onSpot(k)} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onSpot(k); } }} style={{ cursor:"pointer", outline:"none" }}>
             <circle cx={x} cy={y} r="16" fill="transparent"/>
-            <circle cx={x} cy={y} r={here.length ? 9 : 7} fill={here.length ? colorOf(here[0].fragrance_id) : "none"} stroke={on ? "var(--accent)" : here.length ? "none" : T.faint} strokeWidth={on ? 3 : 1.6} strokeDasharray={here.length || on ? "0" : "3 3"}/>
+            <circle cx={x} cy={y} r={here.length ? 9 : 7} style={{ fill:here.length ? colorOf(here[0].fragrance_id) : "none", stroke:on ? "var(--accent)" : here.length ? "none" : T.faint }} strokeWidth={on ? 3 : 1.6} strokeDasharray={here.length || on ? "0" : "3 3"}/>
             {here.length > 1 && <text x={x} y={y + 3.5} textAnchor="middle" fontFamily={sans} fontSize="10" fontWeight="700" fill="#1A1220">{here.length}</text>}
           </g>
         );
@@ -6489,7 +6494,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
 
   // Open lock SVG — public
   const OpenLockSVG = ({ size=14, color=T.mid }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}>
       <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
       
       <path d="M7 11V7a5 5 0 0110 0"/>
@@ -6498,7 +6503,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
 
   // Closed lock SVG — private
   const ClosedLockSVG = ({ size=14, color=T.mid }) => (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}>
       <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
       <path d="M7 11V7a5 5 0 0110 0v4"/>
     </svg>
@@ -7158,7 +7163,7 @@ function CountryPicker({ value, onChange, style }) {
           <span style={{ flex: 1 }}>Country (optional)</span>
         )}
         <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
-          <path d="M2 4 L6 8 L10 4" stroke={T.mid} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M2 4 L6 8 L10 4" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:T.mid }}/>
         </svg>
       </button>
 
@@ -7277,7 +7282,7 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
         ) : (
           <div style={{ textAlign:"center" }}>
             <div style={{ width:64, height:64, borderRadius:"50%", background:T.black, display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 24px" }}>
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke={T.white} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:T.white }}><polyline points="20 6 9 17 4 12"/></svg>
             </div>
             <h2 style={{ fontFamily:serif, fontSize:30, color:T.black, margin:"0 0 12px", fontWeight:400 }}>You're on the list.</h2>
             <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.7, margin:"0 0 32px" }}>
@@ -8453,7 +8458,7 @@ function LoginScreen({ onWaitlist }) {
         <div style={{ width:"100%", maxWidth:400, textAlign:"center" }}>
           <Logo stacked size={17} align="center"/>
           <div style={{ width:56, height:56, borderRadius:"50%", border:`1px solid ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", margin:"32px auto 20px" }}>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={T.black} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:T.black }}><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg>
           </div>
           <h2 style={{ fontFamily:serif, fontSize:24, color:T.black, margin:"0 0 10px", fontWeight:"normal" }}>Check your inbox</h2>
           <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.7, margin:"0 0 28px" }}>
@@ -9029,9 +9034,9 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
               </button>
               {!isSelf && commonFrags.length > 0 && (
                 <div style={{ display:"flex", alignItems:"center", gap:8, padding:"0 16px", minHeight:46, borderRadius:14, border:`1px solid ${T.rule}`, background:T.lift }}>
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={T.mid} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:T.mid }}>
                     <circle cx="9" cy="9" r="4"/><circle cx="15" cy="9" r="4"/>
-                    <path d="M12 5.5 A4 4 0 0 1 12 12.5 A4 4 0 0 1 12 5.5Z" fill={T.faint} stroke="none"/>
+                    <path d="M12 5.5 A4 4 0 0 1 12 12.5 A4 4 0 0 1 12 5.5Z" stroke="none" style={{ fill:T.faint }}/>
                   </svg>
                   <span style={{ fontFamily:sans, fontSize:12, color:T.mid, whiteSpace:"nowrap" }}>{commonFrags.length} in common</span>
                 </div>
