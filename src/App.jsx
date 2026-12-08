@@ -1377,12 +1377,12 @@ function SuggestModal({ onClose, currentUser }) {
           </div>
           {kind==="store"&&<p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"12px 0 0", maxWidth:640 }}>Run a fragrance store, or know a good one? Tell us where it is and what it sells. A person checks each store before it goes on the stores list.</p>}
           {kind==="event"&&<p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"12px 0 0", maxWidth:640 }}>Know a fragrance event, class, workshop or small business that people should find? Tell us about it. A person checks each one before it is shared.</p>}
-          {kind==="fragrance"&&<p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"12px 0 0", maxWidth:640 }}>Can't find it? Tell us what you know. The name, house, house website, country, at least one note and a bottle photo are required, and every extra detail saves us a search. A person reviews each suggestion before it goes in. <a href="/brands" style={{ color:T.ink }}>Are you a brand? Submit your whole house here.</a></p>}
+          {kind==="fragrance"&&<p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"12px 0 0", maxWidth:640 }}>Can't find it? Tell us what you know. The name, house, house website, country, at least one note and a bottle photo are required, and every extra detail saves us a search. A person reviews each suggestion before it goes in, and we look at every request within a few days. <a href="/brands" style={{ color:T.ink }}>Are you a brand? Submit your whole house here.</a></p>}
         </div>
         {submitted ? (
           <div className="mos-pad" style={{ padding:"56px 24px 72px", textAlign:"center" }}>
             <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.4vw, 36px)", fontWeight:400, color:T.black, margin:"0 0 10px" }}>Thank you</h3>
-            <p style={{ fontFamily:sans, fontSize:15, color:T.mid, lineHeight:1.65, margin:"0 auto 28px", maxWidth:440 }}>{kind==="fragrance"?<><strong style={{ color:T.ink }}>{form.name}</strong> by {form.house}</>:<strong style={{ color:T.ink }}>{sentName}</strong>} is in the queue for review.</p>
+            <p style={{ fontFamily:sans, fontSize:15, color:T.mid, lineHeight:1.65, margin:"0 auto 28px", maxWidth:440 }}>{kind==="fragrance"?<><strong style={{ color:T.ink }}>{form.name}</strong> by {form.house}</>:<strong style={{ color:T.ink }}>{sentName}</strong>} is in the queue for review. We look at every request within a few days.</p>
             <div style={{ display:"flex", gap:10, justifyContent:"center", flexWrap:"wrap" }}>
               <button onClick={()=>{setForm(blank);setPhoto(null);setOwnPhoto(false);setSubmitted(false);setFormKey(k=>k+1);}} style={{ minHeight:48, padding:"0 24px", borderRadius:10, background:T.white, border:`1px solid ${T.rule}`, color:T.ink, fontSize:14, fontFamily:sans, cursor:"pointer" }}>{kind==="fragrance"?"Suggest another":"Add another"}</button>
               <button onClick={onClose} style={{ minHeight:48, padding:"0 28px", borderRadius:10, background:T.black, border:"none", color:T.white, fontSize:14, fontFamily:sans, cursor:"pointer" }}>Done</button>
@@ -3241,23 +3241,36 @@ function WearLog({ frag, wears, onLogWear, onDeleteWear }) {
   const toggleIn = (set, v) => set(a => a.includes(v) ? a.filter(x => x !== v) : [...a, v]);
   const [rating, setRating] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [more, setMore] = useState(false);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(frag.id))) return null;
   const rated = mine.filter(w => w.rating);
   const avg = rated.length ? (rated.reduce((n, w) => n + w.rating, 0) / rated.length).toFixed(1) : null;
   const chip = on => ({ ...selBtn(on), minHeight:46, fontSize:14, textTransform:"capitalize" });
+  const today = todayISO();
+  const wornToday = mine.some(w => w.date === today);
+  async function quick() {
+    if (busy || wornToday) return;
+    setBusy(true);
+    await onLogWear(frag.id, { date: today, occasion: null, weather: null, occasions: [], weathers: [], rating: null, moods: [] });
+    setBusy(false);
+  }
   async function save() {
     if (busy) return;
     setBusy(true);
     await onLogWear(frag.id, { date: date || todayISO(), occasion: occasions[0] || null, weather: weathers[0] || null, occasions, weathers, rating: rating || null, moods });
-    setBusy(false); setOccasions([]); setWeathers([]); setMoods([]); setRating(0); setDate(todayISO());
+    setBusy(false); setOccasions([]); setWeathers([]); setMoods([]); setRating(0); setDate(todayISO()); setMore(false);
   }
   return (
     <div style={{ marginTop: 36, paddingTop: 28, borderTop: `1px solid ${T.rule}` }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, margin: "0 0 16px" }}>
         <p style={{ fontFamily: sans, fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.16em", color: T.mid, margin: 0 }}>Wear log</p>
-        {mine.length > 0 && <span style={{ fontFamily: sans, fontSize: 11, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""}{avg ? ` · avg ${avg} ★` : ""}</span>}
+        {mine.length > 0 && <span style={{ fontFamily: sans, fontSize: 11, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""} · last {fmtWearDate(mine[0].date)}</span>}
       </div>
-      {(
+      <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center", margin:"0 0 14px" }}>
+        <button onClick={quick} disabled={busy || wornToday} style={{ ...ctaBtn(!wornToday), flex:"1 1 200px", width:"auto", opacity: busy ? 0.6 : 1 }}>{wornToday ? "Worn today ✓" : "Wore this today"}</button>
+        <button onClick={() => setMore(m => !m)} aria-expanded={more} style={{ ...ghostBtn, flex:"1 1 160px" }}>{more ? "Hide details" : "Add details or another day"}</button>
+      </div>
+      {more && (
         <div style={{ background: T.lift, border: `1px solid ${T.rule}`, borderRadius: 14, padding: 18 }}>
           <p style={{ fontFamily: sans, fontSize: 11, textTransform: "uppercase", letterSpacing: "0.14em", color: T.mid, margin: "0 0 8px" }}>Date</p>
           <input type="date" value={date} max={todayISO()} onChange={e => setDate(e.target.value)} style={{ ...FIELD, width:"auto", minWidth:180, marginBottom: 18 }}/>
@@ -3294,7 +3307,7 @@ function WearLog({ frag, wears, onLogWear, onDeleteWear }) {
           {mine.length > 8 && <p style={{ fontFamily: sans, fontSize: 11, color: T.faint, margin: "10px 0 0" }}>And {mine.length - 8} earlier.</p>}
         </div>
       )}
-      {mine.length === 0 && <p style={{ fontFamily: sans, fontSize: 11, color: T.faint, margin: "12px 0 0", lineHeight: 1.6 }}>Log each wear. Over time you will see what you reach for, and when.</p>}
+      {mine.length === 0 && <p style={{ fontFamily: sans, fontSize: 11, color: T.faint, margin: "12px 0 0", lineHeight: 1.6 }}>One tap logs a wear. Writing about it is always optional. Over time you will see what you reach for, and when.</p>}
     </div>
   );
 }
@@ -3658,6 +3671,14 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
     const seen = new Set();
     allNoteList(f.notes).forEach(x => { const k = String(x.n || "").trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); loveNotes[k] = (loveNotes[k] || 0) + 1; } });
   });
+  // Notes that keep turning up in what you marked "not for me", and that your loved fragrances don't share as often
+  const avoidNotes = {}; let disliked = 0;
+  FR.forEach(f => {
+    if (reactions[f.id] !== "dislike") return; disliked++;
+    const seen = new Set();
+    allNoteList(f.notes).forEach(x => { const k = String(x.n || "").trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); avoidNotes[k] = (avoidNotes[k] || 0) + 1; } });
+  });
+  const avoid = disliked >= 2 ? Object.entries(avoidNotes).filter(([k, c]) => c >= 2 && c > (loveNotes[k] || 0)).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
   const accs = Object.entries(accTally).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const accTotal = accs.reduce((s, [, c]) => s + c, 0) || 1;
   const notes = loved >= 2 ? Object.entries(loveNotes).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
@@ -3703,6 +3724,13 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
         hint={notes.length === 0 ? "Mark 2 or more fragrances as Love, and we'll highlight the notes they share." : null}>
         {notes.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
           {notes.map(([n, c]) => <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}><NoteIllustration name={n} size={84}/><span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>{c} fragrance{c !== 1 ? "s" : ""}</span></div>)}
+        </div>}
+      </InsightCard>
+
+      <InsightCard label="Notes I avoid" more="All notes" headline={avoid[0] ? avoid[0][0] : "None yet"} sub={avoid[0] ? `across the ${disliked} fragrances that were not for you` : "from the fragrances that were not for you"}
+        hint={avoid.length === 0 ? "Mark 2 or more fragrances as Dislike, and we'll show the notes they share, so you can spot what to skip." : null}>
+        {avoid.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
+          {avoid.map(([n, c]) => <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}><NoteIllustration name={n} size={84}/><span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>{c} fragrance{c !== 1 ? "s" : ""}</span></div>)}
         </div>}
       </InsightCard>
 
@@ -6511,8 +6539,30 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
   );
 }
 
+// Share-or-save dialog for a generated image (used for saved layering combos).
+function ShareImageDialog({ img, onClose }) {
+  useEffect(() => { const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = prev; if (img && img.url) URL.revokeObjectURL(img.url); }; }, [img]);
+  async function share() {
+    try { const file = new File([img.blob], img.name, { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: "Made with Memoir on Skin" }); return; } } catch (e) { return; }
+    const a = document.createElement("a"); a.href = img.url; a.download = img.name; a.click();
+  }
+  return createPortal(
+    <div role="dialog" aria-modal="true" onClick={onClose} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, height:"100dvh", zIndex:3100, background:"rgba(10,8,14,0.82)", display:"flex", alignItems:"flex-start", justifyContent:"center", padding:16, overflowY:"auto", boxSizing:"border-box" }}>
+      <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:18, padding:16, maxWidth:440, width:"100%", margin:"auto" }}>
+        <img src={img.url} alt="Your layering image" style={{ width:"100%", borderRadius:12, display:"block", marginBottom:12 }}/>
+        <div style={{ display:"flex", gap:10 }}>
+          <button onClick={share} style={{ ...ctaBtn(true), flex:1 }}>{typeof navigator !== "undefined" && navigator.canShare ? "Share or save" : "Save image"}</button>
+          <button onClick={onClose} style={ghostBtn}>Close</button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}
 function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, onOpenFrag, onLogLayerWear }) {
   const [pairView,setPairView]=useState(null);
+  const [shareImg,setShareImg]=useState(null);const [imgBusy,setImgBusy]=useState(false);
+  async function makeComboImage(p){ setImgBusy(true); try{ const blob=await drawLayeringImage([p],"Layering combo",p.vibe); if(blob) setShareImg({blob,url:URL.createObjectURL(blob),name:"memoir-layering-combo.png"}); }catch(e){} setImgBusy(false); }
   const [wornSaved,setWornSaved]=useState({});
   const [open,setOpen]=useState(true); // the form is always showing; toggling `open` just resets the pickers
   const [name,setName]=useState("");const [f1,setF1]=useState("");const [f2,setF2]=useState("");const [f1o,setF1o]=useState(null);const [f2o,setF2o]=useState(null);
@@ -6635,7 +6685,8 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
         );
       })}
       </div>
-      {pairView && <PairDetail pair={pairView} saved={true} hideSave busy={false} onLogWear={onLogLayerWear ? d => { const l = pairView.p; onLogLayerWear({ name:l.vibe, frags:[l.a.name, l.b.name].filter((x, i, a) => i === 0 || l.b !== l.a), layerWith:"fragrance" }, d); setPairView(null); } : null} worn={false} onClose={() => setPairView(null)} onOpenFrag={onOpenFrag ? id => { setPairView(null); onOpenFrag(id); } : null}/>}
+      {pairView && <PairDetail pair={pairView} saved={true} hideSave busy={imgBusy} onImage={() => makeComboImage(pairView.p)} onLogWear={onLogLayerWear ? d => { const l = pairView.p; onLogLayerWear({ name:l.vibe, frags:[l.a.name, l.b.name].filter((x, i, a) => i === 0 || l.b !== l.a), layerWith:"fragrance" }, d); setPairView(null); } : null} worn={false} onClose={() => setPairView(null)} onOpenFrag={onOpenFrag ? id => { setPairView(null); onOpenFrag(id); } : null}/>}
+      {shareImg && <ShareImageDialog img={shareImg} onClose={() => setShareImg(null)}/>}
     </div>
   );
 }
