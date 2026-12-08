@@ -24,7 +24,7 @@ const T = {
   good:"var(--good)", bad:"var(--bad)",
   violet:"var(--violet)", teal:"var(--teal)", tangerine:"var(--tangerine)",
 };
-const ACCENT_FILL = "#C9206B";   // solid brand pink, always carries white text
+const ACCENT_FILL = "var(--accent)";   // one brand pink everywhere (same as the accent)
 const ON_ACCENT   = "#FFFFFF";
 const serif = "'Fraunces Variable',Georgia,'Times New Roman',serif";
 const sans  = "'DM Sans Variable','Helvetica Neue',Helvetica,Arial,sans-serif";
@@ -151,7 +151,7 @@ button, a, summary, [role="tab"] { touch-action:manipulation; }
 .mos-blobs { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
 .mos-blobs i { position:absolute; border-radius:50%; filter:blur(64px); opacity:var(--blob-o); }
 .mos-blobs i:nth-child(1) { width:300px; height:300px; left:-90px; top:-70px; background:#F2661C; }
-.mos-blobs i:nth-child(2) { width:250px; height:250px; right:-80px; top:90px; background:#E6397F; }
+.mos-blobs i:nth-child(2) { width:250px; height:250px; right:-80px; top:90px; background:var(--accent); }
 .mos-blobs i:nth-child(3) { width:280px; height:280px; left:-70px; bottom:-90px; background:#8E52D6; }
 .mos-blobs i:nth-child(4) { width:220px; height:220px; right:-50px; bottom:-40px; background:#1E9CC4; }
 
@@ -764,7 +764,7 @@ function StatusBadge({ statusKey }) {
 }
 
 // ─── REACTION BAR ─────────────────────────────────────────────────────────────
-const REACTION_FILL = { dislike:"#6A3FC4", like:"#17788F", love:"#C9206B" };
+const REACTION_FILL = { dislike:"#6A3FC4", like:"#17788F", love:"var(--accent)" };
 const REACTIONS = {
   dislike:{ iconName:"thumbsdown", label:"Dislike" },
   like:   { iconName:"thumbsup",   label:"Like"    },
@@ -1367,7 +1367,6 @@ function SuggestModal({ onClose, currentUser }) {
     <div className="mos-sheet-wrap" onClick={onClose} style={{ position:"fixed", inset:0, zIndex:60, background:T.scrim, backdropFilter:"blur(16px)", display:"flex", flexDirection:"column", justifyContent:"flex-end", alignItems:"center" }}>
       <div className="mos-sheet" onClick={e=>e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"93vh", overflowY:"auto" }}>
         <div className="mos-pad" style={{ position:"relative", padding:"26px 24px 22px", borderBottom:`1px solid ${T.rule}` }}>
-          <button className="mos-close" onClick={onClose} aria-label="Close" style={{ position:"absolute", top:16, right:16, width:34, height:34, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, color:T.mid }}>✕</button>
           <BackBtn onBack={onClose}/>
           <p style={{ fontFamily:sans, fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 6px" }}>Community</p>
           <h2 style={{ fontFamily:serif, fontSize:"clamp(30px, 3vw, 46px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:0, paddingRight:40 }}>{kind==="store"?"Add a store":kind==="event"?"Add an event or business":"Suggest a fragrance"}</h2>
@@ -2015,7 +2014,6 @@ function HouseStrip({ currentFrag, onOpenFrag, onOpenBrand }) {
               </div>
             </div>
             <p style={{ fontFamily: sans, fontSize: 10, color: T.mid, margin: "0 0 5px" }}>{f.family}</p>
-            <div style={{ display: "flex", gap: 1 }}>{[1,2,3,4,5].map(i => <span key={i} style={{ fontSize: 9, color: i <= Math.round(f.rating) ? T.black : T.faint }}>★</span>)}</div>
           </div>
         ))}
       </div>
@@ -2329,7 +2327,6 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
     <div className="mos-sheet-wrap" onClick={onClose} style={{ position:"fixed", inset:0, zIndex:48, background:T.scrim, backdropFilter:"blur(16px)", display:"flex", flexDirection:"column", justifyContent:"flex-end", alignItems:"center" }}>
       <div className="mos-sheet" onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"93vh", overflowY:"auto" }}>
         <div className="mos-pad" style={{ position:"relative", padding:"34px 24px 30px", borderBottom:`1px solid ${T.rule}`, background:T.lift }}>
-          <button className="mos-close" onClick={onClose} aria-label="Close" style={{ position:"absolute", top:16, right:16, width:34, height:34, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, color:T.mid, zIndex:2 }}>✕</button>
           <BackBtn onBack={onBack||onClose}/>
           <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 8px" }}>Brand</p>
           <h2 style={{ fontFamily:serif, fontSize:"clamp(36px, 4.4vw, 64px)", color:T.black, margin:"0 0 10px", letterSpacing:-1, fontWeight:400, lineHeight:1.05, paddingRight:44 }}>{house === undefined ? (brand.name || "Loading") : (h.name || brand.name || "Brand")}</h2>
@@ -2626,7 +2623,6 @@ function PerfumerPage({ name, onClose, onBack, onOpenFrag, onOpenBrand }) {
     <div className="mos-sheet-wrap" onClick={onClose} style={{ position:"fixed", inset:0, zIndex:48, background:T.scrim, backdropFilter:"blur(16px)", display:"flex", flexDirection:"column", justifyContent:"flex-end", alignItems:"center" }}>
       <div className="mos-sheet" onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"93vh", overflowY:"auto" }}>
         <div className="mos-pad" style={{ position:"relative", padding:"26px 24px 22px", borderBottom:`1px solid ${T.rule}`, background:T.lift }}>
-          <button className="mos-close" onClick={onClose} aria-label="Close" style={{ position:"absolute", top:16, right:16, width:34, height:34, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, color:T.mid, zIndex:2 }}>✕</button>
           <BackBtn onBack={onBack||onClose}/>
           <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 14px" }}>Perfumer</p>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:20, paddingRight:44 }}>
@@ -2829,6 +2825,7 @@ function FragCard({ frag, onClick, userStatus, reaction, onReaction, onOpenFrag,
 // ─── SAMPLE RETAILERS ─────────────────────────────────────────────────────────
 // One place to fix a broken link or add a retailer. Homepages only, never product pages.
 // TODO confirm: every URL below, especially Jovoy Mayfair.
+// To mark a retailer as an affiliate link, add `affiliate:true` to its entry below. It then shows an "Ad" label beside the name and gets rel="sponsored nofollow". Do this as soon as an affiliate link is added.
 const SAMPLE_RETAILERS = {
   US: [
     { name:"Scent Split",      url:"https://scentsplit.com" },
@@ -2922,9 +2919,9 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
       </div>
       <div className="mos-samples">
         {list.map((r, i) => (
-          <a key={r.name} href={r.url} target="_blank" rel="noopener noreferrer" onClick={() => onVisit && onVisit(r.name, region)}
+          <a key={r.name} href={r.url} target="_blank" rel={r.affiliate ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"} onClick={() => onVisit && onVisit(r.name, region)}
             style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"15px 16px", border:`1px solid ${T.rule}`, borderRadius:12, textDecoration:"none", color:T.black, background:T.white, minHeight:52, boxSizing:"border-box" }}>
-            <span style={{ fontFamily:serif, fontSize:17 }}>{r.name}</span>
+            <span style={{ display:"inline-flex", alignItems:"center", gap:8, minWidth:0 }}><span style={{ fontFamily:serif, fontSize:17 }}>{r.name}</span>{r.affiliate && <span title="Affiliate link: we may earn a commission" style={{ fontFamily:sans, fontSize:10, fontWeight:600, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid, border:`1px solid ${T.rule}`, borderRadius:6, padding:"2px 6px", flexShrink:0 }}>Ad</span>}</span>
             <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontFamily:sans, fontSize:12, color:T.mid }}>Visit<ExtArrow/></span>
           </a>
         ))}
@@ -3375,7 +3372,6 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
 
         
         <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?`${accA}1F`:"transparent"}}>
-          <button className="mos-close" onClick={onClose} style={{position:"absolute",top:16,right:16,width:30,height:30,borderRadius:"50%",border:`1px solid ${T.rule}`,background:T.white,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,color:T.mid,zIndex:2}}>✕</button>
           <BackBtn onBack={onBack||onClose}/>
           <div style={{display:"flex",alignItems:"center",gap:"clamp(16px, 3vw, 56px)"}}>
             <div style={{flex:1,minWidth:0}}>
@@ -3405,10 +3401,10 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
               
               {showPerfumer && typeof showPerfumer==="string" && <PerfumerModal name={showPerfumer} onClose={()=>setShowPerfumer(false)}/>}
             </div>
-            <div style={{width:"clamp(120px, 26vw, 340px)",aspectRatio:"4 / 5",borderRadius:20,background:frag.image?"#fff":(accA||"#C9206B"),border:`1px solid ${T.rule}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,overflow:"hidden",position:"relative"}}>
+            <div style={{width:"clamp(120px, 26vw, 340px)",aspectRatio:"4 / 5",borderRadius:20,background:frag.image?"#fff":"#1B1626",border:`1px solid ${T.rule}`,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,overflow:"hidden",position:"relative"}}>
               {frag.image
                 ? <img src={frag.image} alt={frag.name} style={{width:"100%",height:"100%",objectFit:"contain",padding:"6%"}}/>
-                : <span style={{fontFamily:serif,fontSize:"clamp(36px, 6vw, 84px)",color:"#fff",opacity:0.92,lineHeight:1}}>{frag.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>}
+                : <AccordWash frag={frag} chips/>}
             </div>
           </div>
           <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/></div>
@@ -3614,7 +3610,7 @@ function StreakCalendar({ entries, yearSel }) {
   const inYear = !!st.longest && st.longestEnd !== null && (yearSel === "all" || new Date(st.longestEnd * 86400000 + 43200000).getFullYear() === year);
   const fmt = n => new Date(n * 86400000 + 43200000).toLocaleDateString("en-US", { month:"long", day:"numeric" });
   return (
-    <InsightCard label="Best journal streak" more="Full calendar" headline={String(st.longest)} sub={`${st.longest === 1 ? "day" : "days"} ${yearSel === "all" ? "all time" : "in " + year}${st.current > 0 ? ` · current streak ${st.current}` : ""}`}
+    <InsightCard label="Longest run of journal days" more="Full calendar" headline={st.longest > 0 ? `${st.longest} ${st.longest === 1 ? "day" : "days"} in a row` : "Not started yet"} sub={`${yearSel === "all" ? "All time" : "In " + year}: days in a row with an entry`}
       hint={st.total === 0 ? "Write an entry on the first tab or on a fragrance page and your days light up here. Log on consecutive days to build a streak." : null}>
       <div style={{ display:"flex", gap:8, overflowX:"auto", paddingBottom:6, marginBottom:10 }}>
         {MN.map((m, i) => <button key={m} onClick={() => setMonth(i)} style={{ fontFamily:sans, fontSize:13, fontWeight:month === i ? 600 : 500, padding:"8px 16px", borderRadius:20, border:"none", background:month === i ? "var(--accent)" : T.white, color:month === i ? "#fff" : T.mid, cursor:"pointer", flexShrink:0 }}>{m}</button>)}
@@ -3634,7 +3630,7 @@ function StreakCalendar({ entries, yearSel }) {
         <span><i style={{ display:"inline-block", width:10, height:10, borderRadius:3, background:"color-mix(in srgb, var(--accent) 55%, transparent)", marginRight:6 }}/>Day logged</span>
         <span><i style={{ display:"inline-block", width:10, height:10, borderRadius:3, background:T.white, border:`1px solid ${T.rule}`, marginRight:6 }}/>No entry</span>
       </div>
-      {inYear && st.longest > 1 && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"14px 0 0", background:T.white, borderRadius:12, padding:"12px 14px" }}><span style={{ color:"var(--accent)", fontWeight:600 }}>✦ Insight</span><br/>Your longest streak began on <b style={{ color:T.black, fontWeight:500 }}>{fmt(st.longestStart)}</b> and lasted <b style={{ color:T.black, fontWeight:500 }}>{st.longest} days</b>.</p>}
+      {inYear && st.longest > 1 && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"14px 0 0", background:T.white, borderRadius:12, padding:"12px 14px" }}><span style={{ color:"var(--accent)", fontWeight:600 }}>✦ Insight</span><br/>Your longest run began on <b style={{ color:T.black, fontWeight:500 }}>{fmt(st.longestStart)}</b> and lasted <b style={{ color:T.black, fontWeight:500 }}>{st.longest} days</b>.</p>}
     </InsightCard>
   );
 }
@@ -6172,6 +6168,46 @@ function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layer
 }
 
 // ─── LAYERING — with open/closed lock SVG for public/private ─────────────────
+// Live preview on the "Log a combination" form: the accord flowers appear as soon as a fragrance is picked.
+function useAccordsOf(f) {
+  const [acc, setAcc] = useState(null);
+  useEffect(() => {
+    if (!f) { setAcc(null); return; }
+    if (f.accords && f.accords.length) { setAcc(f.accords); return; }
+    if (!f.id) { setAcc([]); return; }
+    let off = false;
+    (async () => {
+      try {
+        const r = await supabase.from("accords").select("accord_name, rank").eq("fragrance_id", f.id).order("rank", { ascending:true }).limit(8);
+        if (!off) setAcc((r.data || []).map(x => ({ n:x.accord_name, v:Math.max(2, 7 - (x.rank || 1)) })));
+      } catch (e) { if (!off) setAcc([]); }
+    })();
+    return () => { off = true; };
+  }, [f && f.id]);
+  return acc;
+}
+function ComboPreview({ a, b, second }) {
+  const aa = useAccordsOf(a), ba = useAccordsOf(b);
+  if (!a && !b) return null;
+  const shared = aa && ba ? aa.filter(x => ba.some(y => String(y.n).toLowerCase() === String(x.n).toLowerCase())).map(x => x.n) : [];
+  const side = (f, acc, label) => (
+    <div style={{ flex:"1 1 0", minWidth:0, textAlign:"center" }}>
+      <div style={{ display:"flex", justifyContent:"center" }}>{f ? <MiniBloom accords={acc || []} size={96}/> : <span aria-hidden="true" style={{ width:96, height:96, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:sans, fontSize:11, color:T.faint, textAlign:"center", padding:8, boxSizing:"border-box" }}>{label}</span>}</div>
+      <p style={{ fontFamily:serif, fontSize:14, color:T.black, margin:"8px 0 0", lineHeight:1.2, overflowWrap:"anywhere" }}>{f ? f.name : ""}</p>
+      {f && <p style={{ fontFamily:sans, fontSize:11.5, color:T.mid, margin:"2px 0 0" }}>{f.house}</p>}
+    </div>
+  );
+  return (
+    <div aria-live="polite" style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 12px 14px", marginBottom:16 }}>
+      <div style={{ display:"flex", alignItems:"flex-start", gap:6 }}>
+        {side(a, aa, "First")}
+        <span aria-hidden="true" style={{ fontFamily:serif, fontSize:26, color:T.accent, paddingTop:30 }}>+</span>
+        {second ? side(b, ba, "Second") : <div style={{ flex:"1 1 0", minWidth:0, textAlign:"center" }}><div style={{ display:"flex", justifyContent:"center" }}><span aria-hidden="true" style={{ width:96, height:96, borderRadius:"50%", background:T.lift, display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name="lotion" size={34} color={T.mid}/></span></div></div>}
+      </div>
+      {a && b && second && <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, textAlign:"center", lineHeight:1.5, margin:"12px 0 0" }}>{shared.length ? <>They share <b style={{ color:T.black, fontWeight:500 }}>{shared.slice(0, 3).join(", ")}</b>. A layer that deepens what is already there.</> : "Different accords, so this pairing adds contrast."}</p>}
+    </div>
+  );
+}
 function FragPicker({ value, onPick, onSearch, placeholder }) {
   const [q, setQ] = useState(value || "");
   const [res, setRes] = useState([]);
@@ -6479,7 +6515,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
   const [pairView,setPairView]=useState(null);
   const [wornSaved,setWornSaved]=useState({});
   const [open,setOpen]=useState(true); // the form is always showing; toggling `open` just resets the pickers
-  const [name,setName]=useState("");const [f1,setF1]=useState("");const [f2,setF2]=useState("");
+  const [name,setName]=useState("");const [f1,setF1]=useState("");const [f2,setF2]=useState("");const [f1o,setF1o]=useState(null);const [f2o,setF2o]=useState(null);
   const [note,setNote]=useState("");const [brand2,setBrand2]=useState("");const [prod2,setProd2]=useState("");
   const [layerWith,setLayerWith]=useState("fragrance");const [isPublic,setIsPublic]=useState(false);
   const inp={...FIELD};
@@ -6533,9 +6569,9 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
             ))}
           </div>
           <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12,marginBottom:16}}>
-            <div><Lbl>{layerWith==="fragrance"?"First fragrance":"Fragrance"}</Lbl><FragPicker key={"a"+open} value={f1} onPick={setF1} onSearch={onSearch}/></div>
+            <div><Lbl>{layerWith==="fragrance"?"First fragrance":"Fragrance"}</Lbl><FragPicker key={"a"+open} value={f1} onPick={(t,f)=>{setF1(t);setF1o(t?(f||null):null);}} onSearch={onSearch}/></div>
             {layerWith==="fragrance" ? (
-              <div><Lbl>Second fragrance</Lbl><FragPicker key={"b"+open} value={f2} onPick={setF2} onSearch={onSearch}/></div>
+              <div><Lbl>Second fragrance</Lbl><FragPicker key={"b"+open} value={f2} onPick={(t,f)=>{setF2(t);setF2o(t?(f||null):null);}} onSearch={onSearch}/></div>
             ) : (
               <div style={{display:"grid",gridTemplateColumns:"1fr",gap:12}}>
                 <div><Lbl>{layerWith==="lotion"?"Lotion brand":"Body oil brand"}</Lbl><input value={brand2} onChange={e=>setBrand2(e.target.value)} placeholder="e.g. Vaseline" style={inp}/></div>
@@ -6543,6 +6579,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
               </div>
             )}
           </div>
+          <ComboPreview a={f1o} b={f2o} second={layerWith==="fragrance"}/>
           <div style={{marginBottom:16}}><Lbl>Notes</Lbl><textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="How to apply, what it smells like…" rows={3} style={{...inp,resize:"vertical",lineHeight:1.6,padding:"12px 14px"}}/></div>
 
           
@@ -6553,7 +6590,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
           </div>
 
           <div style={{display:"flex",gap:8}}>
-            <button onClick={()=>{if(ready){onSaveLayer({name,frags:[f1,second],ratio:"",note,layerWith,isPublic,date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),rating:4});setOpen(o=>!o);setName("");setF1("");setF2("");setBrand2("");setProd2("");setNote("");}}} style={{...ctaBtn(ready),flex:1,width:"auto"}}>Save combination</button>
+            <button onClick={()=>{if(ready){onSaveLayer({name,frags:[f1,second],ratio:"",note,layerWith,isPublic,date:new Date().toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}),rating:4});setOpen(o=>!o);setName("");setF1("");setF2("");setF1o(null);setF2o(null);setBrand2("");setProd2("");setNote("");}}} style={{...ctaBtn(ready),flex:1,width:"auto"}}>Save combination</button>
           </div>
         </div>
       )}
@@ -9072,7 +9109,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
             </div>
           )}
 
-          <div style={{ display:"flex", gap:6, overflowX:"auto", padding:"0 0 14px" }}>
+          <div style={{ display:"flex", gap:4, flexWrap:"wrap", padding:"0 0 14px" }}>
             {tabs.map(t => (
               (t === "in common" && (isSelf || commonFrags.length === 0)) ? null : (
                 <button key={t} onClick={() => { setTab(t); setEditing(false); }} style={{ padding:"10px 18px", borderRadius:24, fontSize:16, fontWeight:tab===t?600:400, color:tab===t?T.black:T.mid, background:tab===t?T.lift:"none", border:tab===t?`1px solid ${T.rule}`:"1px solid transparent", cursor:"pointer", whiteSpace:"nowrap", fontFamily:sans, flexShrink:0 }}>
