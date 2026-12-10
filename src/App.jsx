@@ -6367,6 +6367,10 @@ function KeptAudio({ path }) {
   const url = useJournalUrl(path);
   return url ? <audio controls preload="metadata" src={url} style={{ flex:1, minWidth:0, height:38, colorScheme:"dark" }}/> : <span style={{ flex:1, height:38 }}/>;
 }
+function JournalThumb({ path }) {
+  const url = useJournalUrl(path);
+  return url ? <img src={url} alt="" loading="lazy" style={{ width:38, height:38, objectFit:"cover", borderRadius:5, display:"block" }}/> : <span style={{ width:38, height:38, borderRadius:5, background:T.lift }}/>;
+}
 function JournalAudio({ path }) {
   const url = useJournalUrl(path);
   return (
@@ -6376,7 +6380,22 @@ function JournalAudio({ path }) {
     </div>
   );
 }
-function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate }) {
+// A short card in the grid; opens the whole page (with edit and remove) in a sheet.
+function DiaryCard(props) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => { if (!open) return; const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; const k = ev => { if (ev.key === "Escape") setOpen(false); }; window.addEventListener("keydown", k); return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", k); }; }, [open]);
+  return (<>
+    <DiaryPage {...props} compact onOpenPage={() => setOpen(true)}/>
+    {open && createPortal(
+      <div role="dialog" aria-modal="true" aria-label="Your diary page" onClick={() => setOpen(false)} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, zIndex:3000, background:"rgba(10,8,14,0.82)", overflowY:"auto", padding:"24px 14px", boxSizing:"border-box" }}>
+        <div onClick={ev => ev.stopPropagation()} style={{ maxWidth:560, margin:"0 auto" }}>
+          <button onClick={() => setOpen(false)} style={{ ...ghostBtn, margin:"0 0 12px", minHeight:38, padding:"0 16px" }}>Close</button>
+          <DiaryPage {...props} onOpenFrag={props.onOpenFrag ? id => { setOpen(false); props.onOpenFrag(id); } : null}/>
+        </div>
+      </div>, document.body)}
+  </>);
+}
+function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate, compact, onOpenPage }) {
   const [big, setBig] = useState("");
   const [editing, setEditing] = useState(false);
   const [ask, setAsk] = useState(false);
@@ -6388,36 +6407,42 @@ function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate }) {
   if (editing) return <div style={{ marginBottom:18 }}><JournalComposer edit={e} frag={frag || { id:e.fragId, name:e.fragName, house:e.house, family:e.family }} entries={[]} onUpdateJournalEntry={onUpdate} onCancelEdit={() => setEditing(false)}/></div>;
   const ink = { fontFamily:hand, fontSize:24, lineHeight:"34px", color:T.black, margin:0, overflowWrap:"anywhere" };
   return (
-    <article className="mos-diary" style={{ position:"relative", background:glowBg((accordHexes(acc || (frag && frag.accords))[0]) || "#E2639B", (accordHexes(acc || (frag && frag.accords))[1]) || "#B193EA", T.white, "4D"), boxShadow:"0 10px 30px rgba(0,0,0,0.22)", border:`1px solid ${T.rule}`, borderRadius:"6px 16px 16px 6px", padding:"18px 16px 16px 72px", marginBottom:18, overflow:"hidden" }}>
-      <span aria-hidden="true" style={{ position:"absolute", left:60, top:0, bottom:0, width:1, background:"var(--accent)", opacity:0.35 }}/>
+    <article className="mos-diary" style={{ position:"relative", background:glowBg((accordHexes(acc || (frag && frag.accords))[0]) || "#E2639B", (accordHexes(acc || (frag && frag.accords))[1]) || "#B193EA", T.white, "4D"), boxShadow:"0 10px 30px rgba(0,0,0,0.22)", border:`1px solid ${T.rule}`, borderRadius:"6px 16px 16px 6px", padding:compact ? "14px 14px 12px 66px" : "18px 16px 16px 72px", marginBottom:compact ? 0 : 18, height:compact ? "100%" : undefined, boxSizing:"border-box", cursor:compact ? "pointer" : undefined, overflow:"hidden" }} {...(compact ? { onClick:onOpenPage, role:"button", tabIndex:0, onKeyDown:k => { if (k.key === "Enter" || k.key === " ") { k.preventDefault(); onOpenPage(); } }, "aria-label":"Open this page: " + e.fragName } : {})}>
+      <span aria-hidden="true" style={{ position:"absolute", left:compact ? 54 : 60, top:0, bottom:0, width:1, background:"var(--accent)", opacity:0.35 }}/>
       <span aria-hidden="true" style={{ position:"absolute", right:0, top:0, width:22, height:22, background:`linear-gradient(225deg, ${T.bg} 50%, ${T.rule} 50%)`, borderBottomLeftRadius:7 }}/>
-      <div style={{ position:"absolute", left:0, top:16, width:60, textAlign:"center" }}>
+      <div style={{ position:"absolute", left:0, top:compact ? 14 : 16, width:compact ? 54 : 60, textAlign:"center" }}>
         <b style={{ display:"block", fontFamily:serif, fontWeight:400, fontSize:32, lineHeight:1, color:"var(--accent)" }}>{d ? d.getDate() : ""}</b>
         <span style={{ display:"block", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase", color:T.faint, marginTop:5 }}>{d ? d.toLocaleDateString("en-US", { month:"short" }) : ""}</span>
         <span style={{ display:"block", fontFamily:hand, fontSize:15, color:T.faint, marginTop:1 }}>{d ? d.toLocaleDateString("en-US", { weekday:"short" }) : ""}</span>
       </div>
-      {acc && acc.length > 0 && <div aria-hidden="true" style={{ float:"right", margin:"2px 4px 6px 12px", width:72, background:"#f3ecf7", borderRadius:3, padding:"5px 4px 14px", transform:"rotate(4deg)", boxShadow:`0 0 0 1px ${T.rule}`, textAlign:"center" }}>
-        <MiniBloom accords={acc} size={62}/>
+      {acc && acc.length > 0 && <div aria-hidden="true" style={{ float:"right", margin:"2px 2px 4px 10px", width:compact ? 54 : 72, background:"#f3ecf7", borderRadius:3, padding:"5px 4px 14px", transform:"rotate(4deg)", boxShadow:`0 0 0 1px ${T.rule}`, textAlign:"center" }}>
+        <MiniBloom accords={acc} size={compact ? 44 : 62}/>
       </div>}
-      <h3 style={{ fontFamily:serif, fontWeight:400, fontSize:21, lineHeight:1.2, color:T.black, margin:"0 0 3px" }}>
-        {e.fragId && onOpenFrag ? <span role="link" tabIndex={0} onClick={() => onOpenFrag(e.fragId)} onKeyDown={k => { if (k.key === "Enter") onOpenFrag(e.fragId); }} style={{ cursor:"pointer" }}>{e.fragName}</span> : e.fragName}
+      <h3 style={{ fontFamily:serif, fontWeight:400, fontSize:compact ? 18 : 21, lineHeight:1.2, color:T.black, margin:"0 0 3px" }}>
+        {e.fragId && onOpenFrag && !compact ? <span role="link" tabIndex={0} onClick={() => onOpenFrag(e.fragId)} onKeyDown={k => { if (k.key === "Enter") onOpenFrag(e.fragId); }} style={{ cursor:"pointer" }}>{e.fragName}</span> : e.fragName}
       </h3>
-      <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:"0 0 12px" }}>{e.house}{e.family ? ` · ${e.family}` : ""}</p>
-      {hasWords && <div style={{ backgroundImage:"repeating-linear-gradient(transparent 0 33px, rgba(255,255,255,0.08) 33px 34px)", clear:"none", minHeight:34 }}>
+      <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:compact ? "0 0 8px" : "0 0 12px" }}>{e.house}{e.family ? ` · ${e.family}` : ""}</p>
+      {hasWords && <div style={{ backgroundImage:"repeating-linear-gradient(transparent 0 33px, rgba(255,255,255,0.08) 33px 34px)", clear:"none", minHeight:34, ...(compact ? { maxHeight:102, overflow:"hidden", WebkitMaskImage:"linear-gradient(#000 70%, transparent)", maskImage:"linear-gradient(#000 70%, transparent)" } : {}) }}>
         {e.prompt && <p style={{ ...ink, fontSize:21, color:T.mid }}>{e.prompt}</p>}
         {lines.map((segs, i) => <p key={i} style={ink}>{segs.map((sg, j) => <span key={j} style={sg.hl ? pink : null}>{sg.t}</span>)}</p>)}
         {e.text && <p style={ink}>{e.text}</p>}
       </div>}
-      {e.images && e.images.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:"18px 14px", margin:"16px 4px 6px", clear:"both" }}>{e.images.map((pth, i) => <JournalPhoto key={pth} path={pth} i={i} total={e.images.length} onOpen={setBig}/>)}</div>}
-      {e.audio && <div style={{ clear:"both" }}><JournalAudio path={e.audio}/></div>}
+      {compact && ((e.images && e.images.length > 0) || e.audio) && <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:8, clear:"both" }}>
+        {(e.images || []).slice(0, 3).map(pth => <JournalThumb key={pth} path={pth}/>)}
+        {(e.images || []).length > 3 && <span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>+{e.images.length - 3}</span>}
+        {e.audio && <span style={{ fontFamily:hand, fontSize:17, color:T.mid, marginLeft:(e.images || []).length ? 6 : 0 }}>Voice memo</span>}
+      </div>}
+      {!compact && e.images && e.images.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:"18px 14px", margin:"16px 4px 6px", clear:"both" }}>{e.images.map((pth, i) => <JournalPhoto key={pth} path={pth} i={i} total={e.images.length} onOpen={setBig}/>)}</div>}
+      {!compact && e.audio && <div style={{ clear:"both" }}><JournalAudio path={e.audio}/></div>}
       {big && createPortal(<div role="dialog" aria-modal="true" onClick={() => setBig("")} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, zIndex:3100, background:"rgba(10,8,14,0.92)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}><img src={big} alt="Your photo, full size" style={{ maxWidth:"100%", maxHeight:"100%", borderRadius:6 }}/></div>, document.body)}
-      <div style={{ display:"flex", alignItems:"center", gap:"6px 14px", flexWrap:"wrap", marginTop:10, clear:"both" }}>
+      <div style={{ display:"flex", alignItems:"center", gap:"6px 14px", flexWrap:"wrap", marginTop:compact ? 6 : 10, clear:"both" }}>
         {worn && <span style={{ border:"1.5px solid var(--accent)", color:"var(--accent)", borderRadius:4, padding:"2px 8px", transform:"rotate(-3deg)", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase" }}>Worn that day</span>}
-        {e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
-        {e.publishedAsReview && <span style={{ fontFamily:sans, fontSize:10, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:10, padding:"1px 8px" }}>Published as review</span>}
-        {e.shared && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="globe" size={10} color={T.faint}/>Shared</span>}
-        {onUpdate && !(typeof e.id === "number" && e.id > 1e12) && <button onClick={() => setEditing(true)} style={{ all:"unset", cursor:"pointer", marginLeft:"auto", fontFamily:sans, fontSize:11, color:T.mid, padding:"6px 2px" }}>Edit page</button>}
-        {onDelete && !ask && <button onClick={() => setAsk(true)} style={{ all:"unset", cursor:"pointer", marginLeft:onUpdate ? 8 : "auto", fontFamily:sans, fontSize:11, color:T.faint, padding:"6px 2px" }}>Remove page</button>}
+        {!compact && e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
+        {!compact && e.publishedAsReview && <span style={{ fontFamily:sans, fontSize:10, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:10, padding:"1px 8px" }}>Published as review</span>}
+        {!compact && e.shared && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="globe" size={10} color={T.faint}/>Shared</span>}
+        {compact && <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:11, color:"var(--accent)" }}>Open page</span>}
+        {!compact && onUpdate && !(typeof e.id === "number" && e.id > 1e12) && <button onClick={() => setEditing(true)} style={{ all:"unset", cursor:"pointer", marginLeft:"auto", fontFamily:sans, fontSize:11, color:T.mid, padding:"6px 2px" }}>Edit page</button>}
+        {!compact && onDelete && !ask && <button onClick={() => setAsk(true)} style={{ all:"unset", cursor:"pointer", marginLeft:onUpdate ? 8 : "auto", fontFamily:sans, fontSize:11, color:T.faint, padding:"6px 2px" }}>Remove page</button>}
       </div>
       {ask && <div role="alert" style={{ marginTop:10, padding:"12px 14px", border:`1px solid ${T.rule}`, borderRadius:12, background:T.lift }}>
         <p style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.5, margin:"0 0 10px" }}>Remove this page? {(e.images && e.images.length) || e.audio ? "Its photos and voice memo go with it. " : ""}This can't be undone.</p>
@@ -6465,7 +6490,9 @@ function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userS
             <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 14px 4px" }}>
               <span>{g.label} · {g.items.length} {g.items.length === 1 ? "page" : "pages"}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/>
             </p>
-            {g.items.map(e => { const d = diaryDate(e.date); return <DiaryPage key={e.id} e={e} frag={FRMAP[e.fragId]} worn={!!(d && wornKey[e.fragId + "|" + d.toDateString()])} onOpenFrag={onOpenFrag} onDelete={onDeleteJournalEntry} onUpdate={onUpdateJournalEntry}/>; })}
+            <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap:14, marginBottom:22 }}>
+            {g.items.map(e => { const d = diaryDate(e.date); return <DiaryCard key={e.id} e={e} frag={FRMAP[e.fragId]} worn={!!(d && wornKey[e.fragId + "|" + d.toDateString()])} onOpenFrag={onOpenFrag} onDelete={onDeleteJournalEntry} onUpdate={onUpdateJournalEntry}/>; })}
+            </div>
           </section>
         ));
       })()}
