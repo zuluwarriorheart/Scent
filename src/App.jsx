@@ -6341,8 +6341,9 @@ function JournalAudio({ path }) {
     </div>
   );
 }
-function DiaryPage({ e, frag, worn, onOpenFrag }) {
+function DiaryPage({ e, frag, worn, onOpenFrag, onDelete }) {
   const [big, setBig] = useState("");
+  const [ask, setAsk] = useState(false);
   const d = diaryDate(e.date);
   const acc = useAccordsOf(frag || (e.fragId ? { id:e.fragId } : null));
   const lines = diaryLines(e.answers);
@@ -6378,11 +6379,19 @@ function DiaryPage({ e, frag, worn, onOpenFrag }) {
         {e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
         {e.publishedAsReview && <span style={{ fontFamily:sans, fontSize:10, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:10, padding:"1px 8px" }}>Published as review</span>}
         {e.shared && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="globe" size={10} color={T.faint}/>Shared</span>}
+        {onDelete && !ask && <button onClick={() => setAsk(true)} style={{ all:"unset", cursor:"pointer", marginLeft:"auto", fontFamily:sans, fontSize:11, color:T.faint, padding:"6px 2px" }}>Remove page</button>}
       </div>
+      {ask && <div role="alert" style={{ marginTop:10, padding:"12px 14px", border:`1px solid ${T.rule}`, borderRadius:12, background:T.lift }}>
+        <p style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.5, margin:"0 0 10px" }}>Remove this page? {(e.images && e.images.length) || e.audio ? "Its photos and voice memo go with it. " : ""}This can't be undone.</p>
+        <div style={{ display:"flex", gap:8 }}>
+          <button onClick={() => onDelete(e)} style={{ ...ctaBtn(true), width:"auto", flex:1, minHeight:40 }}>Remove page</button>
+          <button onClick={() => setAsk(false)} style={{ ...ghostBtn, flex:1, minHeight:40 }}>Keep it</button>
+        </div>
+      </div>}
     </article>
   );
 }
-function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layerWears, onDeleteWear, onDeleteLayerWear, onOpenFrag, onSearch, onAddJournalEntry }) {
+function JournalTab({ onDeleteJournalEntry, entries, userStatuses, reactions, fragrances, wears, layerWears, onDeleteWear, onDeleteLayerWear, onOpenFrag, onSearch, onAddJournalEntry }) {
   const [wFrag, setWFrag] = useState(null);
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const all = [...(entries||[])];
@@ -6418,7 +6427,7 @@ function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layer
             <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 14px 4px" }}>
               <span>{g.label} · {g.items.length} {g.items.length === 1 ? "page" : "pages"}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/>
             </p>
-            {g.items.map(e => { const d = diaryDate(e.date); return <DiaryPage key={e.id} e={e} frag={FRMAP[e.fragId]} worn={!!(d && wornKey[e.fragId + "|" + d.toDateString()])} onOpenFrag={onOpenFrag}/>; })}
+            {g.items.map(e => { const d = diaryDate(e.date); return <DiaryPage key={e.id} e={e} frag={FRMAP[e.fragId]} worn={!!(d && wornKey[e.fragId + "|" + d.toDateString()])} onOpenFrag={onOpenFrag} onDelete={onDeleteJournalEntry}/>; })}
           </section>
         ));
       })()}
@@ -9993,6 +10002,15 @@ export default function SillageApp() {
     if (error) { setWears(p => p.filter(x => x.id !== tempId)); flagSave(error); return; }
     setWears(p => p.map(x => x.id === tempId ? { ...x, id: data.id } : x));
   }
+  async function deleteJournalEntry(entry) {
+    const prev = journalEntries;
+    setJournalEntries(p => p.filter(x => x.id !== entry.id));
+    if (typeof entry.id === "number" && entry.id > 1e12) return;   // not saved yet
+    const { error } = await supabase.from("journal_entries").delete().eq("id", entry.id).eq("user_id", uid);
+    if (error) { setJournalEntries(prev); flagSave(error); return; }
+    const files = [...(entry.images || []), ...(entry.audio ? [entry.audio] : [])];
+    if (files.length) { try { await supabase.storage.from("journal-media").remove(files); } catch (e) {} }
+  }
   async function deleteWear(id) {
     const prev = wears;
     setWears(p => p.filter(x => x.id !== id));
@@ -10265,7 +10283,7 @@ export default function SillageApp() {
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
         {activeTab==="Collection" && <CollectionTab onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
-        {activeTab==="Journal"    && <div className="mos-prose"><JournalTab entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
+        {activeTab==="Journal"    && <div className="mos-prose"><JournalTab onDeleteJournalEntry={deleteJournalEntry} entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
         <FooterLinks/>
       </main>
