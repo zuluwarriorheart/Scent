@@ -6178,6 +6178,34 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
 
 // ─── JOURNAL ──────────────────────────────────────────────────────────────────
 // Taste profile (moved from the Journal to the Stats tab of your profile)
+function SampleBottleCard({ statusSets }) {
+  const [data, setData] = useState(null);
+  const sig = Object.keys(statusSets || {}).map(k => k + ":" + (statusSets[k] || []).join("+")).join("|");
+  useEffect(() => {
+    let off = false;
+    const t = setTimeout(async () => {
+      try {
+        const { data: d, error } = await supabase.rpc("my_sample_stats");
+        if (!off && !error && d) setData(d);
+      } catch (e) {}
+    }, 1500);
+    return () => { off = true; clearTimeout(t); };
+  }, [sig]);
+  const n = data ? Number(data.samples) || 0 : 0, b = data ? Number(data.became_bottles) || 0 : 0;
+  const waiting = Object.values(statusSets || {}).filter(st => st.includes("sample_have") && !st.includes("tried_skin")).length;
+  const since = data && data.since ? new Date(data.since) : null;
+  const sinceTxt = since && !isNaN(since) ? since.toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }) : "";
+  return (
+    <InsightCard label="Samples and bottles" more="Details" headline={n > 0 ? `${n} ${n === 1 ? "sample" : "samples"} tried` : "None yet"}
+      sub={n > 0 ? (b > 0 ? `${b} became a full bottle` : "none have become a full bottle yet") : "samples you have had, and what came after"}
+      hint={n === 0 ? "Mark a fragrance as a sample on its Tracker tab. This keeps track of which samples later became a bottle. It counts from the day you start." : null}>
+      {n > 0 && <div>
+        <p style={{ fontFamily:sans, fontSize:14, color:T.ink, lineHeight:1.6, margin:"0 0 10px" }}>{waiting > 0 ? `${waiting} ${waiting === 1 ? "sample" : "samples"} in hand that you have not tried on skin yet.` : "Every sample in hand has been tried on skin."}</p>
+        <p style={{ fontFamily:sans, fontSize:12, color:T.faint, lineHeight:1.6, margin:0 }}>{sinceTxt ? `Counting from ${sinceTxt}. ` : ""}Only you can see this. A bottle counts as a result once it is added after the sample.</p>
+      </div>}
+    </InsightCard>
+  );
+}
 function TasteProfile({ entries, userStatuses, reactions, fragrances, wears, onOpenFrag }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const all = [...(entries || [])];
@@ -9592,6 +9620,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                   <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"5px 0 0", minHeight:14 }}>{u}</p>
                 </div>))}
             </div>
+            <SampleBottleCard statusSets={statusSets || {}}/>
             <TasteProfile entries={journalEntries || []} userStatuses={userStatuses || {}} reactions={reactions || {}} fragrances={fragrances} wears={wears} onOpenFrag={onOpenFrag}/>
           </>)}
 
