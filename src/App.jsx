@@ -270,6 +270,7 @@ function Icon({ name, size=18, color=T.mid }) {
     calendar: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>,
     upload: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>,
     shop: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M4 9l1.5-5h13L20 9"/><path d="M4 9a2.7 2.7 0 005.3 0 2.7 2.7 0 005.4 0A2.7 2.7 0 0020 9"/><path d="M5.5 11.5V20h13v-8.5M10 20v-4.5h4V20"/></svg>,
+    pen: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M4 20l1-4.5L16.5 4a2 2 0 013 3L8 18.5z"/><path d="M14.5 6l3.5 3.5"/></svg>,
     book: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M2.5 4h6a3.5 3.5 0 013.5 3.5V21a2.5 2.5 0 00-2.5-2.5h-7z"/><path d="M21.5 4h-6A3.5 3.5 0 0012 7.5V21a2.5 2.5 0 012.5-2.5h7z"/></svg>,
     sliders: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.3" style={{ fill:T.white }}/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.3" style={{ fill:T.white }}/></svg>,
     sort: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg>,
@@ -6456,6 +6457,7 @@ function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate, compact, onO
 }
 function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userStatuses, reactions, fragrances, wears, layerWears, onDeleteWear, onDeleteLayerWear, onOpenFrag, onSearch, onAddJournalEntry }) {
   const [wFrag, setWFrag] = useState(null);
+  const [view, setView] = useState("diary");   // diary | write | calendar
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const all = [...(entries||[])];
 
@@ -6476,8 +6478,8 @@ function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userS
       </div>
 
 
-      <button onClick={() => { const el = document.getElementById("journal-composer"); if (el) el.scrollIntoView({ behavior:"smooth", block:"start" }); }} style={{ ...ctaBtn(true), width:"100%", margin:"0 0 20px" }}>Write a new page</button>
-      {(() => {
+      <DiscoverCircles items={[{key:"diary",label:"Diary",visual:circleFace("pink","book")},{key:"write",label:"New entry",visual:circleFace("tangerine","pen")},{key:"calendar",label:"Calendar",visual:circleFace("violet","calendar")}]} mode={view} setMode={k=>setView(k==="browse"?view:k)}/>
+      {view==="diary"&&(() => {
         const FRMAP = {}; FR.forEach(f => { FRMAP[f.id] = f; });
         const wornKey = {}; (wears || []).forEach(w => { const wd = diaryDate(w.date); if (wd) wornKey[w.fragId + "|" + wd.toDateString()] = true; });
         const groups = [];
@@ -6498,16 +6500,16 @@ function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userS
       })()}
 
       <div>
-        <div id="journal-composer" style={{marginBottom:20,scrollMarginTop:70}}>
-          <JournalComposer frag={wFrag} entries={entries} onAddJournalEntry={onAddJournalEntry} picker={<><Lbl>Which fragrance is this entry about?</Lbl><FragPicker key="jw" value="" onPick={(t,f)=>setWFrag(f||null)} onSearch={onSearch} placeholder="Search for a fragrance"/></>}/>
-        </div>
+        {view==="write"&&<div id="journal-composer" style={{marginBottom:20,scrollMarginTop:70}}>
+          <JournalComposer frag={wFrag} entries={entries} onAddJournalEntry={e=>{onAddJournalEntry(e);setView("diary");}} picker={<><Lbl>Which fragrance is this entry about?</Lbl><FragPicker key="jw" value="" onPick={(t,f)=>setWFrag(f||null)} onSearch={onSearch} placeholder="Search for a fragrance"/></>}/>
+        </div>}
 
 
-      <WearCalendar wears={wears} layerWears={layerWears} entries={entries} fragrances={FR} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear}/>
+      {view==="calendar"&&<WearCalendar wears={wears} layerWears={layerWears} entries={entries} fragrances={FR} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear}/>}
 
 
-      {all.length===0&&(
-        <p style={{fontFamily:sans,fontSize:11,color:T.faint,textAlign:"center",marginTop:4,lineHeight:1.6}}>Nothing here yet. Wear something today and write down how it feels. Open any fragrance, choose its Journal tab and answer one prompt.</p>
+      {view==="diary"&&all.length===0&&(
+        <p style={{fontFamily:sans,fontSize:13,color:T.mid,textAlign:"center",marginTop:4,lineHeight:1.6}}>Your diary is empty. Tap New entry above to write your first page.</p>
       )}
       </div>
 
