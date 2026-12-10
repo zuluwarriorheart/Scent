@@ -3438,7 +3438,7 @@ function NoteSheet({ name, tier, house, onClose }) {
     </div>
   );
 }
-function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish, setFinish, size, setSize, privateNote, setPrivateNote, reaction, setReaction, onOpenFrag, onOpenProfile, onAddJournalEntry, currentUser, onOpenBrand, onOpenPerfumer, wears, onLogWear, onDeleteWear, onBack }) {
+function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish, setFinish, size, setSize, privateNote, setPrivateNote, reaction, setReaction, onOpenFrag, onOpenProfile, onUpdateJournalEntry, onDeleteJournalEntry, onAddJournalEntry, currentUser, onOpenBrand, onOpenPerfumer, wears, onLogWear, onDeleteWear, onBack }) {
   const [tab,setTab]=useState("overview");
   const [showPerfumer, setShowPerfumer]=useState(false);
   const [noteSheet, setNoteSheet]=useState(null);
@@ -3611,15 +3611,10 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
               <JournalComposer frag={frag} entries={entries} onAddJournalEntry={onAddJournalEntry}/>
               {(entries||[]).filter(e=>String(e.fragId)===String(frag.id)).length>0&&(
                 <div style={{marginTop:28}}>
-                  <p style={{fontFamily:sans,fontSize:10,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.16em",color:T.mid,margin:"0 0 14px"}}>Your past entries</p>
-                  {(entries||[]).filter(e=>String(e.fragId)===String(frag.id)).map(e=>(
-                    <div key={e.id} style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,padding:16,marginBottom:12}}>
-                      <p style={{fontFamily:sans,fontSize:11,color:T.faint,margin:"0 0 8px"}}>{e.date}</p>
-                      {e.prompt&&<p style={{fontFamily:sans,fontSize:12,color:T.mid,margin:"0 0 6px"}}>{e.prompt}</p>}
-                      <AnswerChips answers={e.answers}/>
-                      {e.text&&<p style={{fontFamily:sans,fontSize:13,color:T.ink,lineHeight:1.7,margin:0}}>{e.text}</p>}
-                    </div>
-                  ))}
+                  <p style={{fontFamily:sans,fontSize:10,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.16em",color:T.mid,margin:"0 0 14px"}}>Your pages for this fragrance</p>
+                  <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap:14 }}>
+                    {(entries||[]).filter(e=>String(e.fragId)===String(frag.id)).map(e=><DiaryCard key={e.id} e={e} frag={frag} worn={false} onOpenFrag={null} onDelete={onDeleteJournalEntry} onUpdate={onUpdateJournalEntry}/>)}
+                  </div>
                 </div>
               )}
             </div>
@@ -6314,7 +6309,7 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
 
 // ─── DIARY PAGE: one journal entry, set like a page in a diary ─────────────────────────────
 const hand = "'Caveat Variable','Caveat',cursive";
-function diaryDate(str) { const d = new Date(str); return isNaN(d) ? null : d; }
+function diaryDate(str) { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || "")); const d = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(str); return isNaN(d) ? null : d; }
 function diaryLines(a) {
   a = a || {}; const L = []; const list = v => Array.isArray(v) ? v.filter(Boolean) : [];
   const join = arr => arr.length > 1 ? arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1] : arr[0];
@@ -10406,7 +10401,7 @@ export default function SillageApp() {
           onOpenBrand={openBrand}
           onOpenPerfumer={openPerfumer}
           onOpenProfile={openProfile}
-          onAddJournalEntry={addJournalEntry}
+          onAddJournalEntry={addJournalEntry} onUpdateJournalEntry={updateJournalEntry} onDeleteJournalEntry={deleteJournalEntry}
           currentUser={currentUser}
         />
       )}
