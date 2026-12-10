@@ -7372,15 +7372,63 @@ function NotesBrowser({ onOpen, onTile, only, reverse }) {
   return <div>{sections}</div>;
 }
 
-function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
+// ─── HOW TO USE: a plain walk-through for people new to the site (first circle on Learn) ───
+const HOWTO_STEPS = [
+  { t:"Find something worth trying", b:"Start in Discover. Browse by note, colour, house or perfumer, or type a name into the search bar. If you love vanilla or vetiver, tap that note and see what carries it.", go:"Discover", a:["#E2639B","#B193EA"] },
+  { t:"Open a fragrance", b:"Each page shows the notes, an accord flower (the main scent families, drawn as petals), who owns the house, and where to try it. Try-it links start with the house's own site and its samples or discovery set. If a link earns us a commission, it says so beside the link.", go:null, a:["#DBB453","#E2639B"] },
+  { t:"Put it on a shelf", b:"Say what it is to you: a bottle you own, a sample in hand, a travel size, something on your wishlist, or a scent you only smelled. Collection keeps them all, and you can upload a list you already have.", go:"Collection", a:["#B4DE62","#B193EA"] },
+  { t:"Try it on your skin", b:"Wear a sample for a day before you decide. The skin test in Collection is a place to note what you tried and where on your skin you tried it.", go:"Collection", a:["#DE622D","#DBB453"] },
+  { t:"Log what you wear", b:"On a fragrance page, open Tracker and tap Wore this today. One tap is enough. Add the occasion, the weather or your mood only if you feel like it. Trying several scents in a day is fine, each one gets its own entry.", go:null, a:["#B193EA","#E2639B"] },
+  { t:"Write a page", b:"In Journal, choose New entry. Pick the words that fit, such as where it takes you, a fabric, a colour, a sound or a feeling. Add a photo or a voice memo if you like. Your pages, photos and voice memos are only visible to you.", go:"Journal", a:["#E2639B","#DBB453"] },
+  { t:"Look back", b:"The Diary keeps your pages. The Calendar shows each day, and tapping a day opens everything you wore, layered and wrote on it. Your profile shows the notes you reach for, and the ones you avoid.", go:"Journal", a:["#B193EA","#DE622D"] },
+  { t:"Layer if you want to", b:"Layering suggests pairs from what you own and lets you log your own combinations. There is no score. If it smells good on you, it works.", go:"Layering", a:["#D07FC4","#B4DE62"] },
+];
+const HOWTO_QA = [
+  ["Does it cost anything?", "No. Memoir on Skin is free to use. Some links may earn us a small commission, and the How we earn page in the footer explains how."],
+  ["Who can see what I write?", "Only you can see your diary pages, photos and voice memos. A post or review you choose to publish in Community can be seen by other members."],
+  ["What is a sample?", "A small vial of the real fragrance, from about 1 ml up, enough for a few wears. Decants are re-bottled by independent sellers, and we label them that way."],
+  ["A fragrance I want is missing", "Tap the + at the top of the page (it reads Suggest on a computer). A person reviews each suggestion before it goes in, and we look at every request within a few days."],
+  ["Do I have to fill everything in?", "No. A wear can be one tap, and a diary page can be a single word. Use as much as is useful to you."],
+];
+function HowToUse({ onGo }) {
+  return (
+    <div style={{ maxWidth:1040 }}>
+      <div style={{ marginBottom:26, maxWidth:640 }}>
+        <h3 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(26px, 3vw, 38px)", lineHeight:1.15, color:T.black, margin:"0 0 10px" }}>How Memoir on Skin works</h3>
+        <p style={{ fontFamily:sans, fontSize:15, lineHeight:1.7, color:T.mid, margin:0 }}>You can't smell a fragrance through a screen. So the idea is to find something that interests you, try it on your skin, and write down what happens. This page shows where each part lives.</p>
+      </div>
+      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 320px), 1fr))", gap:14 }}>
+        {HOWTO_STEPS.map((st, i) => (
+          <div key={st.t} style={{ position:"relative", padding:"18px 18px 16px", borderRadius:16, border:`1px solid ${T.rule}`, background:glowBg(st.a[0], st.a[1], T.white, "33"), boxShadow:"0 10px 30px rgba(0,0,0,0.22)", display:"flex", flexDirection:"column" }}>
+            <b aria-hidden="true" style={{ fontFamily:serif, fontWeight:400, fontSize:40, lineHeight:1, color:"var(--accent)" }}>{i + 1}</b>
+            <h4 style={{ fontFamily:serif, fontWeight:400, fontSize:21, lineHeight:1.2, color:T.black, margin:"8px 0 8px" }}>{st.t}</h4>
+            <p style={{ fontFamily:sans, fontSize:14, lineHeight:1.65, color:T.mid, margin:0, flex:1 }}>{st.b}</p>
+            {st.go && onGo && <button onClick={() => onGo(st.go)} style={{ ...ghostBtn, alignSelf:"flex-start", marginTop:14, minHeight:38, padding:"0 16px" }}>Open {st.go}</button>}
+          </div>
+        ))}
+      </div>
+      <p style={{ fontFamily:hand, fontSize:26, lineHeight:1.3, color:T.black, margin:"30px 0 6px" }}>We are not here to influence you. Trust your own nose.</p>
+      <div style={{ margin:"22px 0 6px" }}>
+        <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px 2px" }}><span>Good to know</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/></p>
+        {HOWTO_QA.map(([q, a]) => (
+          <details key={q} style={{ borderBottom:`1px solid ${T.rule}`, padding:"14px 2px" }}>
+            <summary style={{ cursor:"pointer", fontFamily:serif, fontSize:18, color:T.black, listStyle:"none", display:"flex", justifyContent:"space-between", gap:12 }}>{q}<span aria-hidden="true" style={{ color:"var(--accent)", fontFamily:sans }}>+</span></summary>
+            <p style={{ fontFamily:sans, fontSize:14, lineHeight:1.7, color:T.mid, margin:"10px 0 0", maxWidth:640 }}>{a}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  );
+}
+function LearnTab({ fragrances, onOpenFrag, onOpenBrand, onGo }) {
   const [openTerm,setOpenTerm]=useState(null);
   const [openExpo,setOpenExpo]=useState(null);
   const [openNote,setOpenNote]=useState(null);
   const bfOn=Date.now()<BF_TAB_UNTIL;
-  const [tab,setTab]=useState(bfOn?"blackfriday":"ingredients");
+  const [tab,setTab]=useState(bfOn?"blackfriday":"start");
   const todayTerm=GLOSSARY[Math.floor((Date.now()-new Date().getTimezoneOffset()*60000)/86400000)%GLOSSARY.length];
-  const LEARN_HUE={blackfriday:"pink",ingredients:"coral",stores:"teal",expos:"violet",articles:"tangerine"}, LEARN_ICON={blackfriday:"wishstar",ingredients:"droplet",stores:"shop",expos:"calendar",articles:"book"};
-  const LEARN_TABS=[...(bfOn?[["blackfriday","Black Friday"]]:[]),["ingredients","Ingredient guide"],["stores","Fragrance stores"],["expos","Fragrance expos"],["articles","Articles"]];
+  const LEARN_HUE={start:"orchid",blackfriday:"pink",ingredients:"coral",stores:"teal",expos:"violet",articles:"tangerine"}, LEARN_ICON={start:"compass",blackfriday:"wishstar",ingredients:"droplet",stores:"shop",expos:"calendar",articles:"book"};
+  const LEARN_TABS=[["start","How to use"],...(bfOn?[["blackfriday","Black Friday"]]:[]),["ingredients","Ingredient guide"],["stores","Fragrance stores"],["expos","Fragrance expos"],["articles","Articles"]];
   if (openNote) return <IngredientGuide name={openNote} onBack={()=>setOpenNote(null)} fragrances={fragrances} onOpenFrag={onOpenFrag}/>;
   return (
     <div>
@@ -7389,13 +7437,14 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand }) {
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>Learn</h2>
       </div>
       <DiscoverCircles items={LEARN_TABS.map(([k,l])=>({key:k,label:l,visual:circleFace(LEARN_HUE[k]||"pink",LEARN_ICON[k]||"book")}))} mode={tab} setMode={k=>{if(k!=="browse")setTab(k);}}/>
-      <div style={{border:`1px solid ${T.black}`,borderRadius:16,padding:22,marginBottom:24,position:"relative",overflow:"hidden"}}>
+      {tab!=="start"&&<div style={{border:`1px solid ${T.black}`,borderRadius:16,padding:22,marginBottom:24,position:"relative",overflow:"hidden"}}>
         <div style={{position:"absolute",right:-8,top:-18,fontFamily:serif,fontSize:120,color:T.lift,lineHeight:1,userSelect:"none"}}>{todayTerm.term[0]}</div>
         <Lbl>Term of the Day</Lbl>
         <h3 style={{fontFamily:serif,fontSize:32,color:T.black,margin:"0 0 10px",fontWeight:"normal"}}>{todayTerm.term}</h3>
         <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.7,margin:0,maxWidth:620}}>{todayTerm.def}</p>
-      </div>
+      </div>}
       <div style={tab==="ingredients"?undefined:{maxWidth:1040}}>
+      {tab==="start"&&<HowToUse onGo={onGo}/>}
       {tab==="blackfriday"&&<div style={{maxWidth:1040}}><BlackFridayGuide embedded/></div>}
       {tab==="stores"&&<div style={{maxWidth:1040}}><StoreFinder onOpenBrand={onOpenBrand}/></div>}
       {tab==="ingredients"&&<>
@@ -10392,7 +10441,7 @@ export default function SillageApp() {
         {activeTab==="Collection" && <CollectionTab onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab onUpdateJournalEntry={updateJournalEntry} onDeleteJournalEntry={deleteJournalEntry} entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
-        {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand}/></div>}
+        {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand} onGo={t=>{setActiveTab(t);window.scrollTo({top:0});}}/></div>}
         <FooterLinks/>
       </main>
 
