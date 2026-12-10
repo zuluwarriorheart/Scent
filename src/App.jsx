@@ -6195,6 +6195,61 @@ function WearCalendar({ wears, layerWears, fragrances, onOpenFrag, onDeleteWear,
   );
 }
 
+// ─── DIARY PAGE: one journal entry, set like a page in a diary ─────────────────────────────
+const hand = "'Caveat Variable','Caveat',cursive";
+function diaryDate(str) { const d = new Date(str); return isNaN(d) ? null : d; }
+function diaryLines(a) {
+  a = a || {}; const L = []; const list = v => Array.isArray(v) ? v.filter(Boolean) : [];
+  const join = arr => arr.length > 1 ? arr.slice(0, -1).join(", ") + " and " + arr[arr.length - 1] : arr[0];
+  const T_ = t => ({ t }), H_ = t => ({ t, hl:true });
+  const where = list(a.where); if (where.length) L.push([T_("Took me to "), H_(join(where)), T_(".")]);
+  const bits = [["felt like ", list(a.fabric)], ["looked like ", list(a.colour)], ["sounded like ", list(a.sound)]].filter(x => x[1].length);
+  if (bits.length) {
+    const seg = [T_("It ")];
+    bits.forEach((b, i) => { if (i > 0) seg.push(T_(i === bits.length - 1 ? " and " : ", ")); seg.push(T_(b[0])); seg.push(H_(join(b[1]))); });
+    seg.push(T_(".")); L.push(seg);
+  }
+  const feel = list(a.feel); if (feel.length) L.push([T_("Left me "), H_(join(feel)), T_(".")]);
+  const rem = Array.isArray(a.reminds) ? a.reminds[0] : a.reminds; if (rem) L.push([T_("Reminded me of "), H_(String(rem)), T_(".")]);
+  return L;
+}
+function DiaryPage({ e, frag, worn, onOpenFrag }) {
+  const d = diaryDate(e.date);
+  const acc = useAccordsOf(frag || (e.fragId ? { id:e.fragId } : null));
+  const lines = diaryLines(e.answers);
+  const hasWords = lines.length > 0 || e.text || e.prompt;
+  const pink = { color:"var(--accent)" };
+  const ink = { fontFamily:hand, fontSize:24, lineHeight:"34px", color:T.black, margin:0, overflowWrap:"anywhere" };
+  return (
+    <article className="mos-diary" style={{ position:"relative", background:T.white, border:`1px solid ${T.rule}`, borderRadius:"6px 16px 16px 6px", padding:"18px 16px 16px 72px", marginBottom:18, overflow:"hidden" }}>
+      <span aria-hidden="true" style={{ position:"absolute", left:60, top:0, bottom:0, width:1, background:"var(--accent)", opacity:0.35 }}/>
+      <span aria-hidden="true" style={{ position:"absolute", right:0, top:0, width:22, height:22, background:`linear-gradient(225deg, ${T.bg} 50%, ${T.rule} 50%)`, borderBottomLeftRadius:7 }}/>
+      <div style={{ position:"absolute", left:0, top:16, width:60, textAlign:"center" }}>
+        <b style={{ display:"block", fontFamily:serif, fontWeight:400, fontSize:32, lineHeight:1, color:"var(--accent)" }}>{d ? d.getDate() : ""}</b>
+        <span style={{ display:"block", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase", color:T.faint, marginTop:5 }}>{d ? d.toLocaleDateString("en-US", { month:"short" }) : ""}</span>
+        <span style={{ display:"block", fontFamily:hand, fontSize:15, color:T.faint, marginTop:1 }}>{d ? d.toLocaleDateString("en-US", { weekday:"long" }) : ""}</span>
+      </div>
+      {acc && acc.length > 0 && <div aria-hidden="true" style={{ float:"right", margin:"2px 4px 6px 12px", width:72, background:"#f3ecf7", borderRadius:3, padding:"5px 4px 14px", transform:"rotate(4deg)", boxShadow:`0 0 0 1px ${T.rule}`, textAlign:"center" }}>
+        <MiniBloom accords={acc} size={62}/>
+      </div>}
+      <h3 style={{ fontFamily:serif, fontWeight:400, fontSize:21, lineHeight:1.2, color:T.black, margin:"0 0 3px" }}>
+        {e.fragId && onOpenFrag ? <span role="link" tabIndex={0} onClick={() => onOpenFrag(e.fragId)} onKeyDown={k => { if (k.key === "Enter") onOpenFrag(e.fragId); }} style={{ cursor:"pointer" }}>{e.fragName}</span> : e.fragName}
+      </h3>
+      <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:"0 0 12px" }}>{e.house}{e.family ? ` · ${e.family}` : ""}</p>
+      {hasWords && <div style={{ backgroundImage:"repeating-linear-gradient(transparent 0 33px, rgba(255,255,255,0.08) 33px 34px)", clear:"none", minHeight:34 }}>
+        {e.prompt && <p style={{ ...ink, fontSize:21, color:T.mid }}>{e.prompt}</p>}
+        {lines.map((segs, i) => <p key={i} style={ink}>{segs.map((sg, j) => <span key={j} style={sg.hl ? pink : null}>{sg.t}</span>)}</p>)}
+        {e.text && <p style={ink}>{e.text}</p>}
+      </div>}
+      <div style={{ display:"flex", alignItems:"center", gap:"6px 14px", flexWrap:"wrap", marginTop:10, clear:"both" }}>
+        {worn && <span style={{ border:"1.5px solid var(--accent)", color:"var(--accent)", borderRadius:4, padding:"2px 8px", transform:"rotate(-3deg)", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase" }}>Worn that day</span>}
+        {e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
+        {e.publishedAsReview && <span style={{ fontFamily:sans, fontSize:10, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:10, padding:"1px 8px" }}>Published as review</span>}
+        {e.shared && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="globe" size={10} color={T.faint}/>Shared</span>}
+      </div>
+    </article>
+  );
+}
 function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layerWears, onDeleteWear, onDeleteLayerWear, onOpenFrag, onSearch, onAddJournalEntry }) {
   const [wFrag, setWFrag] = useState(null);
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
@@ -6230,32 +6285,23 @@ function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layer
         <p style={{fontFamily:serif,fontSize:14,color:T.mid,fontStyle:"italic",margin:0,lineHeight:1.6}}>{MONTHLY_PROMPT}</p>
       </div>
 
-      <Lbl mb={14}>Your entries ({all.length})</Lbl>
-      <div style={{position:"relative"}}>
-        <div style={{position:"absolute",left:9,top:10,bottom:24,width:1,background:T.rule}}/>
-        {all.map((e,i)=>(
-          <div key={e.id} style={{display:"flex",gap:16,paddingBottom:24,position:"relative"}}>
-            <div style={{width:19,height:19,borderRadius:"50%",flexShrink:0,zIndex:1,marginTop:2,background:i===0?T.black:T.white,border:`1px solid ${i===0?T.black:T.rule}`,display:"flex",alignItems:"center",justifyContent:"center"}}>
-              {i===0&&<div style={{width:5,height:5,borderRadius:"50%",background:T.white}}/>}
-            </div>
-            <div style={{flex:1,minWidth:0}}>
-              <div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",gap:8,marginBottom:2}}>
-                <span style={{fontFamily:serif,fontSize:14,color:T.black}}>{e.fragName}</span>
-                <span style={{fontFamily:sans,fontSize:10,color:T.faint,flexShrink:0}}>{e.date}</span>
-              </div>
-              <p style={{fontFamily:sans,fontSize:11,color:T.faint,margin:"0 0 6px"}}>{e.house}{e.family?` · ${e.family}`:""}</p>
-              {e.prompt&&<p style={{fontFamily:sans,fontSize:12,color:T.mid,margin:"0 0 5px",lineHeight:1.55}}><span style={{color:T.faint}}>↳ </span>{e.prompt}</p>}
-              <AnswerChips answers={e.answers}/>
-              {e.text&&<p style={{fontFamily:sans,fontSize:13,color:T.ink,lineHeight:1.7,margin:"0 0 6px"}}>{e.text}</p>}
-              <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>
-                {e.where&&<div style={{display:"flex",alignItems:"center",gap:4}}><Icon name="pin" size={10} color={T.faint}/><span style={{fontFamily:sans,fontSize:10,color:T.faint}}>{e.where}</span></div>}
-                {e.publishedAsReview&&<div style={{display:"flex",alignItems:"center",gap:4}}><span style={{fontFamily:sans,fontSize:9,color:T.mid,background:T.lift,padding:"1px 7px",borderRadius:10,border:`1px solid ${T.rule}`}}>Published as review {e.reviewRating?`· ${"★".repeat(e.reviewRating)}`:""}</span></div>}
-                {e.shared&&<div style={{display:"flex",alignItems:"center",gap:4}}><Icon name="globe" size={10} color={T.faint}/><span style={{fontFamily:sans,fontSize:10,color:T.faint}}>Shared</span></div>}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
+      {(() => {
+        const FRMAP = {}; FR.forEach(f => { FRMAP[f.id] = f; });
+        const wornKey = {}; (wears || []).forEach(w => { const wd = diaryDate(w.date); if (wd) wornKey[w.fragId + "|" + wd.toDateString()] = true; });
+        const groups = [];
+        all.forEach(e => {
+          const d = diaryDate(e.date); const label = d ? d.toLocaleDateString("en-US", { month:"long", year:"numeric" }) : "Undated";
+          let g = groups[groups.length - 1]; if (!g || g.label !== label) { g = { label, items:[] }; groups.push(g); } g.items.push(e);
+        });
+        return groups.map(g => (
+          <section key={g.label} aria-label={g.label}>
+            <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 14px 4px" }}>
+              <span>{g.label} · {g.items.length} {g.items.length === 1 ? "page" : "pages"}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/>
+            </p>
+            {g.items.map(e => { const d = diaryDate(e.date); return <DiaryPage key={e.id} e={e} frag={FRMAP[e.fragId]} worn={!!(d && wornKey[e.fragId + "|" + d.toDateString()])} onOpenFrag={onOpenFrag}/>; })}
+          </section>
+        ));
+      })()}
       {all.length===0&&(
         <p style={{fontFamily:sans,fontSize:11,color:T.faint,textAlign:"center",marginTop:4,lineHeight:1.6}}>Nothing here yet. Wear something today and write down how it feels. Open any fragrance, choose its Journal tab and answer one prompt.</p>
       )}
