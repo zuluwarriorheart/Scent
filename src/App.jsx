@@ -60,7 +60,7 @@ html[data-theme="dark"] .note-photo { mix-blend-mode:normal !important; filter:n
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg:#0F0B14; --surface:#181220; --lift:#211A2B; --press:#2A2236; --rule:#2E2539;
-  --ink-strong:#F6F0F7; --ink:#E6DDEA; --mid:#A99EB5; --faint:#645A70;
+  --ink-strong:#F6F0F7; --ink:#E6DDEA; --mid:#B9AEC5; --faint:#8F84A0;
   --scrim:rgba(15,11,20,0.90); --glass:rgba(15,11,20,0.84);
   --on-ink-dim:rgba(15,11,20,0.62); --track:rgba(255,255,255,0.14); --track-on:rgba(15,11,20,0.28);
   --accent:#FF5C9D; --accent-soft:rgba(255,92,157,0.14);
@@ -135,7 +135,7 @@ button, a, summary, [role="tab"] { touch-action:manipulation; }
 @media (max-width:520px){ .mos-portrait span, .mos-portrait img { width:84px !important; height:84px !important; font-size:28px !important; } }
 .mos-samples { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:10px; }
 .mos-cover { transition:transform .18s ease, box-shadow .18s ease; }
-.mos-cover:hover { transform:translateY(-3px); }
+@media (hover:hover) { .mos-cover:hover { transform:translateY(-3px); } }
 .mos-cover:focus-visible { outline:2px solid var(--accent); outline-offset:4px; border-radius:12px; }
 .mos-shelf::-webkit-scrollbar, .mos-hscroll::-webkit-scrollbar { display:none; }
 @media (min-width:760px) { .mos-shelf { padding-left:0 !important; padding-right:0 !important; width:min(calc(100vw - 2 * var(--gutter)), calc(var(--page-w) - 2 * var(--gutter))); margin-left:auto; margin-right:auto; scroll-padding-left:0; } }
@@ -466,7 +466,7 @@ function AccordBloom({ accords }) {
 function MiniBloom({ accords, size = 84 }) {
   const list = [...(accords || [])].sort((a, b) => b.v - a.v).slice(0, 6);
   const n = list.length;
-  if (n < 1) return <div aria-hidden="true" style={{ width:size, height:size, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", textAlign:"center", fontFamily:sans, fontSize:11, lineHeight:1.3, color:T.faint, padding:"0 22%", boxSizing:"border-box", flexShrink:0 }}>Accords not added yet</div>;
+  if (n < 1) return <div aria-hidden="true" style={{ width:size, height:size, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", textAlign:"center", fontFamily:sans, fontSize:12, lineHeight:1.3, color:T.faint, padding:"0 22%", boxSizing:"border-box", flexShrink:0 }}>Accords not added yet</div>;
   const C = 110, maxLen = 98, max = Math.max(...list.map(a => a.v)) || 1, rx = n <= 2 ? 34 : n <= 4 ? 28 : 22;
   return (
     <svg viewBox={`0 0 ${C*2} ${C*2}`} width={size} height={size} aria-hidden="true" style={{ display:"block", flexShrink:0 }}>
@@ -519,7 +519,7 @@ function SeasonHeat({ seasons }) {
           </div>
         );
       })}
-      <p style={{ fontFamily: sans, fontSize: 10, color: T.faint, margin: "4px 0 0" }}>Strength relative to best season</p>
+      <p style={{ fontFamily: sans, fontSize:12, color: T.faint, margin: "4px 0 0" }}>Strength relative to best season</p>
     </div>
   );
 }
@@ -649,7 +649,7 @@ function NoteIllustration({ name: rawName, size = 72, big = false, tile = false,
     return (
       <div style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:5 }}>
         <div style={{ width:size, height:size, borderRadius:12, background:T.lift, border:`1px solid ${T.rule}`, overflow:"hidden", flexShrink:0, padding:4, boxSizing:"border-box" }}>{img}</div>
-        <span style={{ fontFamily:sans, fontSize:10, color:T.mid, textAlign:"center", lineHeight:1.3, maxWidth:size }}>{label}</span>
+        <span style={{ fontFamily:sans, fontSize:11, color:T.mid, textAlign:"center", lineHeight:1.3, maxWidth:size }}>{label}</span>
       </div>
     );
   }
@@ -714,7 +714,7 @@ function NoteIllustration({ name: rawName, size = 72, big = false, tile = false,
       <div style={{ width:size, height:size, borderRadius:12, background:c.bg, border:`1px solid ${c.stroke}22`, overflow:"hidden", display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
         <div style={{ width:size-10, height:size-10 }}>{art}</div>
       </div>
-      <span style={{ fontFamily:sans, fontSize:10, color:T.mid, textAlign:"center", lineHeight:1.3, maxWidth:size }}>{name}</span>
+      <span style={{ fontFamily:sans, fontSize:11, color:T.mid, textAlign:"center", lineHeight:1.3, maxWidth:size }}>{name}</span>
     </div>
   );
 }
@@ -757,7 +757,7 @@ function StatusBadge({ statusKey }) {
         </svg>
       )}
       {st.group === "tried" && <Icon name={st.iconName} size={13} color={T.mid}/>}
-      <span style={{ fontFamily: sans, fontSize: 10, fontWeight: 500, color: isBottle ? ON_ACCENT : T.mid }}>
+      <span style={{ fontFamily: sans, fontSize:11, fontWeight: 500, color: isBottle ? ON_ACCENT : T.mid }}>
         {st.label.split("—")[0].trim()}
       </span>
     </div>
@@ -799,11 +799,11 @@ function PriceTable({ prices }) {
           <div style={{ display:"flex", alignItems:"center", gap:10 }}>
             <div style={{ width:8, height:8, borderRadius:"50%", background: p.sample?T.mid:T.black }}/>
             <span style={{ fontFamily:sans, fontSize:13, color:T.ink }}>{p.size}</span>
-            {p.sample && <span style={{ fontFamily:sans, fontSize:9, padding:"1px 6px", borderRadius:10, background:T.press, color:T.mid, textTransform:"uppercase", letterSpacing:"0.06em" }}>sample</span>}
+            {p.sample && <span style={{ fontFamily:sans, fontSize:12, padding:"1px 6px", borderRadius:10, background:T.press, color:T.mid, textTransform:"uppercase", letterSpacing:"0.06em" }}>sample</span>}
           </div>
           <div style={{ textAlign:"right" }}>
             <span style={{ fontFamily:serif, fontSize:15, color:T.black }}>{p.price}</span>
-            {p.perMl && <span style={{ fontFamily:sans, fontSize:10, color:T.mid, marginLeft:6 }}>{p.perMl}/ml</span>}
+            {p.perMl && <span style={{ fontFamily:sans, fontSize:11, color:T.mid, marginLeft:6 }}>{p.perMl}/ml</span>}
           </div>
         </div>
       ))}
@@ -813,7 +813,7 @@ function PriceTable({ prices }) {
 
 // ─── STATUS SELECTOR ─────────────────────────────────────────────────────────
 const FIELD = { width:"100%", background:T.white, border:`1px solid ${T.rule}`, borderRadius:12, padding:"0 14px", minHeight:48, fontSize:16, color:T.ink, outline:"none", fontFamily:sans, boxSizing:"border-box" };
-const FLABEL = { fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 8px" };
+const FLABEL = { fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 8px" };
 const selBtn = on => ({ minHeight:52, padding:"10px 12px", borderRadius:14, border:`1px solid ${on?"transparent":T.rule}`, background:on?"var(--accent)":T.white, color:on?"#fff":T.ink, fontFamily:sans, fontSize:15, fontWeight:on?600:500, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8, textAlign:"center" });
 const ctaBtn = enabled => ({ width:"100%", minHeight:52, borderRadius:14, border:"none", background:enabled?"var(--accent)":T.lift, color:enabled?"#fff":T.faint, fontSize:16, fontWeight:600, fontFamily:sans, cursor:enabled?"pointer":"not-allowed" });
 const communityCta = enabled => ({ ...ctaBtn(enabled), background:enabled?"var(--tangerine)":T.lift, color:enabled?"var(--on-tang)":T.faint });
@@ -858,7 +858,7 @@ function StatusSelector({ value, onChange, size, onSize }) {
     <div>
       {groups.map((g,gi) => (
         <div key={g.title} style={{ marginBottom:gi<groups.length-1?22:0 }}>
-          <p style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 10px" }}>{g.title}</p>
+          <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 10px" }}>{g.title}</p>
           <div style={{ display:"grid", gridTemplateColumns:`repeat(${g.items.length >= 3 ? 3 : 2}, minmax(0, 1fr))`, gap:10 }}>
             {g.items.map(s => {
               const on = (value || []).includes(s.key);
@@ -958,12 +958,12 @@ function AnswerChips({ answers }) {
     <div style={{ margin:"4px 0 8px" }}>
       {rows.map(p => (
         <div key={p.key} style={{ marginBottom:8 }}>
-          <p style={{ fontFamily:sans, fontSize:10, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 4px" }}>{p.q}</p>
+          <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 4px" }}>{p.q}</p>
           <div style={{ display:"flex", flexWrap:"wrap", gap:5 }}>{a[p.key].map(w => <span key={w} style={{ fontFamily:sans, fontSize:12, padding:"3px 10px", borderRadius:20, background:T.lift, border:`1px solid ${T.rule}`, color:T.ink }}>{w}</span>)}</div>
         </div>
       ))}
       {reminds && <div style={{ marginBottom:4 }}>
-        <p style={{ fontFamily:sans, fontSize:10, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 4px" }}>Reminds me of</p>
+        <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 4px" }}>Reminds me of</p>
         <p style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.6, margin:0 }}>{reminds}</p>
       </div>}
     </div>
@@ -1065,8 +1065,8 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker,
     <div style={{ background:glowBg(topAccordHex(frag) || "#E2639B", "#B193EA", T.lift), borderRadius:16, border:`1px solid ${T.rule}`, padding:18, boxShadow:"0 10px 30px rgba(0,0,0,0.22)" }}>
       <div style={{ display:"flex", alignItems:"center", gap:6, marginBottom:6 }}>
         <Icon name="lock" size={12} color={T.mid}/>
-        <span style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid }}>{edit ? "Editing this page" : "Private, only visible to you"}</span>
-        <span style={{ fontFamily:sans, fontSize:11, color:T.faint, marginLeft:"auto" }}>{date}</span>
+        <span style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid }}>{edit ? "Editing this page" : "Private, only visible to you"}</span>
+        <span style={{ fontFamily:sans, fontSize:12, color:T.faint, marginLeft:"auto" }}>{date}</span>
       </div>
       {picker && <div style={{ margin:"10px 0 16px" }}>{picker}</div>}
       <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 18px" }}>Answer one or all. Tap a word or add your own. There are no wrong answers, and the words you choose build your scent vocabulary.</p>
@@ -1092,7 +1092,7 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker,
       ))}
       {fresh.length > 0 && (
         <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:14, padding:"12px 14px", marginBottom:16 }}>
-          {fresh.map(w => <p key={w} style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.55, margin:"0 0 6px" }}><span style={{ fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.1em", color:"var(--accent)", marginRight:8 }}>New word</span><strong style={{ fontWeight:600 }}>{w}</strong>: {VOCAB[w]}</p>)}
+          {fresh.map(w => <p key={w} style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.55, margin:"0 0 6px" }}><span style={{ fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.1em", color:"var(--accent)", marginRight:8 }}>New word</span><strong style={{ fontWeight:600 }}>{w}</strong>: {VOCAB[w]}</p>)}
         </div>
       )}
       <div style={{ marginBottom:20 }}>
@@ -1181,16 +1181,16 @@ function LegalModal({ type, onClose }) {
       <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"88vh", overflowY:"auto" }}>
         <div style={{ position:"sticky", top:0, background:T.white, borderBottom:`1px solid ${T.rule}`, padding:"20px 24px 16px", display:"flex", alignItems:"flex-start", justifyContent:"space-between" }}>
           <div>
-            <p style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 3px" }}>Memoir on Skin</p>
+            <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 3px" }}>Memoir on Skin</p>
             <h2 style={{ fontFamily:serif, fontSize:22, color:T.black, margin:0 }}>{content.title}</h2>
-            <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"3px 0 0" }}>{content.updated}</p>
+            <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"3px 0 0" }}>{content.updated}</p>
           </div>
           <button onClick={onClose} style={{ width:30, height:30, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, color:T.mid, flexShrink:0 }}>✕</button>
         </div>
         <div style={{ padding:"20px 24px 40px" }}>
           {content.sections.map((s, i) => (
             <div key={i} style={{ marginBottom:20 }}>
-              <p style={{ fontFamily:sans, fontSize:11, fontWeight:600, color:T.ink, textTransform:"uppercase", letterSpacing:"0.08em", margin:"0 0 5px" }}>{s.heading}</p>
+              <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, color:T.ink, textTransform:"uppercase", letterSpacing:"0.08em", margin:"0 0 5px" }}>{s.heading}</p>
               <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.75, margin:0 }}>{s.body}</p>
             </div>
           ))}
@@ -1237,7 +1237,7 @@ function FooterLinks({ dark = false }) {
 function FormField({ label, req, hint, children }) {
   return (
     <label style={{ display:"block", marginBottom:16 }}>
-      <span style={{ display:"block", fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 7px" }}>{label}{req && <span style={{ color:T.accent }}> *</span>}</span>
+      <span style={{ display:"block", fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 7px" }}>{label}{req && <span style={{ color:T.accent }}> *</span>}</span>
       {children}
       {hint && <span style={{ display:"block", fontFamily:sans, fontSize:12, color:T.faint, margin:"6px 0 0", lineHeight:1.5 }}>{hint}</span>}
     </label>
@@ -1470,7 +1470,7 @@ function SuggestModal({ onClose, currentUser }) {
       <div className="mos-sheet" onClick={e=>e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"93vh", overflowY:"auto" }}>
         <div className="mos-pad" style={{ position:"relative", padding:"26px 24px 22px", borderBottom:`1px solid ${T.rule}` }}>
           <BackBtn onBack={onClose}/>
-          <p style={{ fontFamily:sans, fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 6px" }}>Community</p>
+          <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 6px" }}>Community</p>
           <h2 style={{ fontFamily:serif, fontSize:"clamp(30px, 3vw, 46px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:0, paddingRight:40 }}>{kind==="store"?"Add a store":kind==="event"?"Add an event or business":"Suggest a fragrance"}</h2>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"16px 0 0"}}>
             {[["fragrance","A fragrance"],["store","A store"],["event","An event or business"]].map(([k,l])=>(
@@ -1693,7 +1693,7 @@ function BrandTypePill({ type, size = "normal" }) {
   return <span title="Brand type" style={{ display:"inline-flex", alignItems:"center", fontFamily:sans, fontSize:sm?10:12, fontWeight:600, letterSpacing:"0.04em", padding:sm?"2px 9px":"4px 12px", borderRadius:20, background:T.black, color:T.white, whiteSpace:"nowrap" }}>{label}</span>;
 }
 function Lbl({ children, mb=10 }) {
-  return <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.12em",color:T.mid,margin:`0 0 ${mb}px`}}>{children}</p>;
+  return <p style={{fontFamily:sans,fontSize:12,textTransform:"uppercase",letterSpacing:"0.12em",color:T.mid,margin:`0 0 ${mb}px`}}>{children}</p>;
 }
 // No-photo placeholder: a soft wash built from the fragrance's own accords (top accord colours as overlapping circles,
 // initials in the middle, top two accords as chips on bigger tiles). No accords yet = dashed circle.
@@ -2082,7 +2082,7 @@ function OtherVersions({ frag, onOpenFrag }) {
   if (list.length < 2) return null;
   return (
     <div style={{ margin:"12px 0 0" }}>
-      <p style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 8px" }}>Versions · each has its own notes</p>
+      <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 8px" }}>Versions · each has its own notes</p>
       <div style={{ display:"flex", flexWrap:"wrap", gap:7 }}>
         {list.map(v => { const on = v.id === frag.id; const lab = v.concentration || "Standard";
           return <button key={v.id} onClick={() => !on && onOpenFrag(v.id, "version")} aria-pressed={on} style={{ minHeight:38, padding:"0 14px", borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, fontFamily:sans, fontSize:14, fontWeight:on ? 600 : 400, cursor:on ? "default" : "pointer" }}>{lab}</button>; })}
@@ -2097,7 +2097,7 @@ function HouseStrip({ currentFrag, onOpenFrag, onOpenBrand }) {
     <div style={{ background: T.lift, borderRadius: 16, border: `1px solid ${T.rule}`, overflow: "hidden", marginTop: 4 }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "14px 16px 10px", borderBottom: `1px solid ${T.rule}` }}>
         <div>
-          <p style={{ fontFamily: sans, fontSize: 9, textTransform: "uppercase", letterSpacing: "0.12em", color: T.mid, margin: "0 0 2px" }}>From the same house</p>
+          <p style={{ fontFamily: sans, fontSize:11, textTransform: "uppercase", letterSpacing: "0.12em", color: T.mid, margin: "0 0 2px" }}>From the same house</p>
           <p style={{ fontFamily: serif, fontSize: 16, color: T.black, margin: 0 }}>{currentFrag.house}</p>
         </div>
         {onOpenBrand && <button onClick={() => onOpenBrand({ slug: currentFrag.houseSlug, name: currentFrag.house })} style={{ fontFamily: sans, fontSize: 12, color: T.ink, background: "none", border: "none", cursor: "pointer", minHeight: 32 }}>View brand →</button>}
@@ -2112,10 +2112,10 @@ function HouseStrip({ currentFrag, onOpenFrag, onOpenBrand }) {
               <Thumb frag={f} w={72}/>
               <div>
                 <p style={{ fontFamily: serif, fontSize: 13, color: T.black, margin: 0, lineHeight: 1.2 }}>{f.name}</p>
-                <p style={{ fontFamily: sans, fontSize: 10, color: T.mid, margin: "1px 0 0" }}>{f.year}</p>
+                <p style={{ fontFamily: sans, fontSize:11, color: T.mid, margin: "1px 0 0" }}>{f.year}</p>
               </div>
             </div>
-            <p style={{ fontFamily: sans, fontSize: 10, color: T.mid, margin: "0 0 5px" }}>{f.family}</p>
+            <p style={{ fontFamily: sans, fontSize:11, color: T.mid, margin: "0 0 5px" }}>{f.family}</p>
           </div>
         ))}
       </div>
@@ -2217,7 +2217,7 @@ function BrandsDirectory({ onOpenBrand }) {
       {spot && !needle && group === "all" && (
         <button onClick={() => onOpenBrand({ slug: spot.slug, name: spot.name })} aria-label={`Brand spotlight: ${spot.name}`} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:20, width:"100%", textAlign:"left", cursor:"pointer", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:18, padding:"22px 22px", margin:"4px 0 22px", fontFamily:sans }}>
           <span style={{ minWidth:0 }}>
-            <span style={{ display:"block", fontSize:10, fontWeight:600, letterSpacing:"0.18em", textTransform:"uppercase", color:T.accent, marginBottom:10 }}>Brand spotlight</span>
+            <span style={{ display:"block", fontSize:12, fontWeight:600, letterSpacing:"0.18em", textTransform:"uppercase", color:T.accent, marginBottom:10 }}>Brand spotlight</span>
             <span style={{ display:"block", fontFamily:serif, fontSize:"clamp(32px, 4.4vw, 60px)", letterSpacing:-1, lineHeight:1, color:T.black, overflowWrap:"anywhere" }}>{String(spot.name).replace(/\s*\(now .*\)$/, "")}</span>
             <span style={{ display:"block", fontSize:13, color:T.mid, margin:"12px 0 0" }}>{[spot.country, brandOriginLabel(spot)].filter(Boolean).join(" · ")}{spot.country || brandOriginLabel(spot) ? " · " : ""}{spot.frag_count} fragrances &rsaquo;</span>
           </span>
@@ -2341,7 +2341,7 @@ function BrandsToTry({ onOpenBrand }) {
         {err && <p role="alert" style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"8px 0 0" }}>{err}</p>}
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(140px, 1fr))", gap:12, marginTop:14 }}>
           {rows === null && <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>Loading</span>}
-          {rows !== null && list.length === 0 && <span style={{ gridColumn:"1 / -1", fontFamily:sans, fontSize:13, color:T.faint, lineHeight:1.6 }}>Nothing here yet. Add a house you are curious about and come back when you find a sample.</span>}
+          {rows !== null && list.length === 0 && <span style={{ gridColumn:"1 / -1", fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6 }}>Nothing here yet. Add a house you are curious about and come back when you find a sample.</span>}
           {list.map(r => { const inf = (r.house_id && info[r.house_id]) || {}; const h = inf.house || {}; const th = inf.thumbs || []; const meta = [h.country, h.brand_origin ? brandOriginLabel(h) : ""].filter(Boolean).join(" · "); const n = h.frag_count; return (
             <div key={r.id} style={{ position:"relative", display:"flex", flexDirection:"column", minHeight:190, borderRadius:16, border:`1px solid ${T.rule}`, background:T.white, overflow:"hidden" }}>
               <button onClick={() => openIt(r)} aria-label={"Open " + r.name + " brand page"} style={{ display:"flex", flexDirection:"column", flex:1, textAlign:"left", background:"none", border:"none", padding:"14px 14px 12px", cursor:"pointer", fontFamily:sans }}>
@@ -2430,7 +2430,7 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
       <div className="mos-sheet" onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"93vh", overflowY:"auto" }}>
         <div className="mos-pad" style={{ position:"relative", padding:"34px 24px 30px", borderBottom:`1px solid ${T.rule}`, background:T.lift }}>
           <BackBtn onBack={onBack||onClose}/>
-          <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 8px" }}>Brand</p>
+          <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 8px" }}>Brand</p>
           <h2 style={{ fontFamily:serif, fontSize:"clamp(36px, 4.4vw, 64px)", color:T.black, margin:"0 0 10px", letterSpacing:-1, fontWeight:400, lineHeight:1.05, paddingRight:44 }}>{house === undefined ? (brand.name || "Loading") : (h.name || brand.name || "Brand")}</h2>
           {house && (
             <>
@@ -2453,7 +2453,7 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
                 <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))", gap:"22px 28px", paddingBottom:30, marginBottom:30, borderBottom:`1px solid ${T.rule}` }}>
                   {facts.map(f => (
                     <div key={f[0]}>
-                      <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.16em", color:T.mid, margin:"0 0 6px" }}>{f[0]}</p>
+                      <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.16em", color:T.mid, margin:"0 0 6px" }}>{f[0]}</p>
                       <p style={{ fontFamily:serif, fontSize:"clamp(20px, 1.8vw, 26px)", color:T.black, margin:0, lineHeight:1.2, letterSpacing:-0.3 }}>{f[1]}</p>
                     </div>
                   ))}
@@ -2639,7 +2639,7 @@ function PerfumersDirectory({ onOpenPerfumer }) {
       {spot && !needle && (
         <button onClick={() => onOpenPerfumer(spot.name)} style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:20, width:"100%", textAlign:"left", cursor:"pointer", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:18, padding:"22px 22px", margin:"4px 0 22px", fontFamily:sans }}>
           <span style={{ minWidth:0 }}>
-            <span style={{ display:"block", fontSize:10, fontWeight:600, letterSpacing:"0.18em", textTransform:"uppercase", color:T.accent, marginBottom:10 }}>Perfumer spotlight</span>
+            <span style={{ display:"block", fontSize:12, fontWeight:600, letterSpacing:"0.18em", textTransform:"uppercase", color:T.accent, marginBottom:10 }}>Perfumer spotlight</span>
             <span style={{ display:"block", fontFamily:serif, fontSize:"clamp(32px, 4.4vw, 60px)", letterSpacing:-1, lineHeight:1, color:T.black }}>{spot.name}</span>
             <span style={{ display:"block", fontSize:13, color:T.mid, margin:"12px 0 0" }}>{spot.frag_count} fragrances{spot.house_count != null ? ` across ${spot.house_count} ${Number(spot.house_count) === 1 ? "house" : "houses"}` : ""} &rsaquo;</span>
           </span>
@@ -2726,7 +2726,7 @@ function PerfumerPage({ name, onClose, onBack, onOpenFrag, onOpenBrand }) {
       <div className="mos-sheet" onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"93vh", overflowY:"auto" }}>
         <div className="mos-pad" style={{ position:"relative", padding:"26px 24px 22px", borderBottom:`1px solid ${T.rule}`, background:T.lift }}>
           <BackBtn onBack={onBack||onClose}/>
-          <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 14px" }}>Perfumer</p>
+          <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"0 0 14px" }}>Perfumer</p>
           <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:20, paddingRight:44 }}>
             <h2 style={{ fontFamily:serif, fontSize:"clamp(40px, 6vw, 84px)", color:T.black, margin:0, letterSpacing:-1.5, fontWeight:400, lineHeight:0.98, minWidth:0, overflowWrap:"anywhere" }}>{name}</h2>
             <span className="mos-portrait"><PerfumerPortrait name={name} photo={info && info.photo} size={150}/></span>
@@ -2735,12 +2735,12 @@ function PerfumerPage({ name, onClose, onBack, onOpenFrag, onOpenBrand }) {
         </div>
         <div className="mos-pad" style={{ padding:"24px 24px 64px" }}>
           {info && info.bio && <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 17px)", color:T.mid, lineHeight:1.75, margin:"0 0 30px", maxWidth:760 }}>{info.bio}</p>}
-          {!(info && info.bio) && <p style={{ fontFamily:sans, fontSize:14, color:T.faint, lineHeight:1.7, margin:"0 0 30px", maxWidth:620 }}>No biography on file for this perfumer yet. If you know their work well, use Suggest to contribute.</p>}
+          {!(info && info.bio) && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.7, margin:"0 0 30px", maxWidth:620 }}>No biography on file for this perfumer yet. If you know their work well, use Suggest to contribute.</p>}
           {facts.length > 0 && (
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))", gap:"22px 28px", paddingBottom:30, marginBottom:30, borderBottom:`1px solid ${T.rule}` }}>
               {facts.map(f => (
                 <div key={f[0]}>
-                  <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.16em", color:T.mid, margin:"0 0 6px" }}>{f[0]}</p>
+                  <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.16em", color:T.mid, margin:"0 0 6px" }}>{f[0]}</p>
                   <p style={{ fontFamily:serif, fontSize:"clamp(20px, 1.8vw, 26px)", color:T.black, margin:0, lineHeight:1.2, letterSpacing:-0.3 }}>{f[1]}</p>
                 </div>
               ))}
@@ -2786,20 +2786,20 @@ function PerfumerModal({ name, onClose }) {
       <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"88vh", overflowY:"auto" }}>
         <div style={{ position:"sticky", top:0, background:T.white, borderBottom:`1px solid ${T.rule}`, padding:"20px 24px 16px", display:"flex", alignItems:"flex-start", justifyContent:"space-between" }}>
           <div>
-            <p style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 3px" }}>Perfumer</p>
+            <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 3px" }}>Perfumer</p>
             <h2 style={{ fontFamily:serif, fontSize:24, color:T.black, margin:0, letterSpacing:-0.3 }}>{name}</h2>
-            {info && <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"4px 0 0" }}>{info.nationality} · {info.active}</p>}
+            {info && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"4px 0 0" }}>{info.nationality} · {info.active}</p>}
           </div>
           <button onClick={onClose} style={{ width:30, height:30, borderRadius:"50%", border:`1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, color:T.mid, flexShrink:0 }}>✕</button>
         </div>
         <div style={{ padding:"20px 24px 48px" }}>
           {info?.bio
             ? <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.8, margin:"0 0 28px" }}>{info.bio}</p>
-            : <p style={{ fontFamily:sans, fontSize:13, color:T.faint, lineHeight:1.7, margin:"0 0 28px" }}>No biography on file for this perfumer yet. If you know this work well, use the Suggest feature to contribute.</p>
+            : <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.7, margin:"0 0 28px" }}>No biography on file for this perfumer yet. If you know this work well, use the Suggest feature to contribute.</p>
           }
           {fragrances.length > 0 && (
             <>
-              <p style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 12px" }}>In the Memoir on Skin database, {fragrances.length}</p>
+              <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 12px" }}>In the Memoir on Skin database, {fragrances.length}</p>
               <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
                 {fragrances.map(f => (
                   <div key={f.id} style={{ display:"flex", alignItems:"center", gap:14, padding:"12px 14px", background:T.lift, borderRadius:12, border:`1px solid ${T.rule}` }}>
@@ -2808,13 +2808,13 @@ function PerfumerModal({ name, onClose }) {
                       <p style={{ fontFamily:serif, fontSize:14, color:T.black, margin:0 }}>{f.name}</p>
                       <p style={{ fontFamily:sans, fontSize:11, color:T.mid, margin:"2px 0 0" }}>{f.house} · {f.year}</p>
                     </div>
-                    <span style={{ fontFamily:sans, fontSize:10, color:T.faint }}>{f.family}</span>
+                    <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>{f.family}</span>
                   </div>
                 ))}
               </div>
             </>
           )}
-          {fragrances.length === 0 && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, lineHeight:1.6 }}>No fragrances by this perfumer are currently in the database.</p>}
+          {fragrances.length === 0 && <p style={{ fontFamily:sans, fontSize:12, color:T.mid, lineHeight:1.6 }}>No fragrances by this perfumer are currently in the database.</p>}
         </div>
       </div>
     </div>
@@ -2891,19 +2891,19 @@ function FragCard({ frag, onClick, userStatus, reaction, onReaction, onOpenFrag,
             {userStatus && <StatusBadge statusKey={userStatus}/>}
           </div>
           <div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:6}}>
-            {frag.occasions.slice(0,2).map(o=><span key={o} style={{fontFamily:sans,fontSize:10,padding:"2px 8px",borderRadius:20,background:T.lift,color:T.mid,border:`1px solid ${T.rule}`}}>{o}</span>)}
+            {frag.occasions.slice(0,2).map(o=><span key={o} style={{fontFamily:sans,fontSize:11,padding:"2px 8px",borderRadius:20,background:T.lift,color:T.mid,border:`1px solid ${T.rule}`}}>{o}</span>)}
           </div>
         </div>
       </div>
       <div style={{padding:"10px 16px 12px",borderTop:`1px solid ${T.lift}`,display:"flex",alignItems:"center",justifyContent:"space-between"}}>
         <ReactionBar value={reaction} onChange={onReaction} compact/>
-        <span style={{fontFamily:sans,fontSize:10,color:T.mid,cursor:"pointer"}} onClick={()=>onClick(frag.id)}>Details →</span>
+        <span style={{fontFamily:sans,fontSize:11,color:T.mid,cursor:"pointer"}} onClick={()=>onClick(frag.id)}>Details →</span>
       </div>
       {!!frag.houseSlug&&(
         <div style={{borderTop:`1px solid ${T.lift}`}}>
           <button onClick={()=>setShowHouse(!showHouse)} style={{width:"100%",padding:"9px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",background:"none",border:"none",cursor:"pointer"}}>
-            <span style={{fontFamily:sans,fontSize:10,color:T.mid}}>More from {frag.house}</span>
-            <span style={{fontFamily:sans,fontSize:10,color:T.faint,transition:"transform 0.2s",display:"inline-block",transform:showHouse?"rotate(180deg)":"none"}}>▾</span>
+            <span style={{fontFamily:sans,fontSize:11,color:T.mid}}>More from {frag.house}</span>
+            <span style={{fontFamily:sans,fontSize:12,color:T.faint,transition:"transform 0.2s",display:"inline-block",transform:showHouse?"rotate(180deg)":"none"}}>▾</span>
           </button>
           {showHouse&&(
             <div style={{display:"flex",overflowX:"auto",gap:0,borderTop:`1px solid ${T.lift}`}}>
@@ -2912,7 +2912,7 @@ function FragCard({ frag, onClick, userStatus, reaction, onReaction, onOpenFrag,
               {siblings.map((s,i)=>(
                 <div key={s.id} onClick={()=>onOpenFrag&&onOpenFrag(s.id)} style={{flexShrink:0,padding:"10px 14px",borderRight:i<siblings.length-1?`1px solid ${T.lift}`:"none",cursor:"pointer",minWidth:120}} onMouseEnter={e=>e.currentTarget.style.background=T.lift} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
                   <p style={{fontFamily:serif,fontSize:12,color:T.black,margin:0}}>{s.name}</p>
-                  <p style={{fontFamily:sans,fontSize:10,color:T.mid,margin:"2px 0 0"}}>{s.year}</p>
+                  <p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"2px 0 0"}}>{s.year}</p>
                 </div>
               ))}
             </div>
@@ -2985,7 +2985,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
       <Lbl>Where to find samples</Lbl>
       {site ? (
         <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:18, padding:"18px 18px 16px", marginBottom:26 }}>
-          <p style={{ fontFamily:sans, fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", margin:"0 0 6px" }}>Start with the brand</p>
+          <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", margin:"0 0 6px" }}>Start with the brand</p>
           <p style={{ fontFamily:serif, fontSize:24, lineHeight:1.15, color:T.black, margin:"0 0 6px" }}>{houseName}</p>
           <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.65, margin:"0 0 14px" }}>Buying direct builds a relationship with the people who make it. Look for a discovery set, samples or travel sizes before you consider a full bottle.</p>
           {offers.length > 0 ? (
@@ -2994,7 +2994,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
                 <a key={of.k} href={of.url} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("brand_site_click", { fragrance: frag.id, houseSlug: frag.houseSlug, source:"samples_" + of.k })}
                   style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 14px", borderRadius:12, background:T.lift, border:`1px solid ${T.rule}`, textDecoration:"none", color:T.black, minHeight:48, boxSizing:"border-box" }}>
                   <span style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
-                    <span style={{ fontFamily:sans, fontSize:10, fontWeight:600, letterSpacing:"0.1em", textTransform:"uppercase", color:"#fff", background:"var(--teal)", borderRadius:20, padding:"3px 9px", flexShrink:0 }}>Available</span>
+                    <span style={{ fontFamily:sans, fontSize:12, fontWeight:600, letterSpacing:"0.1em", textTransform:"uppercase", color:"#fff", background:"var(--teal)", borderRadius:20, padding:"3px 9px", flexShrink:0 }}>Available</span>
                     <span style={{ fontFamily:sans, fontSize:14, fontWeight:500 }}>{of.label}{of.sub ? <span style={{ color:T.mid, fontWeight:400 }}> · {of.sub}</span> : null}</span>
                   </span>
                   <ExtArrow size={13} color={T.mid}/>
@@ -3008,7 +3008,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
             style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, minHeight:52, borderRadius:14, background:"var(--accent)", color:"#fff", fontFamily:sans, fontSize:16, fontWeight:600, textDecoration:"none" }}>Visit {houseName}<ExtArrow size={14} color="#fff"/></a>
         </div>
       ) : null}
-      <p style={{ fontFamily:sans, fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px" }}>{site ? "If the brand can't help" : "Retailers and decanters"}</p>
+      <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px" }}>{site ? "If the brand can't help" : "Retailers and decanters"}</p>
       <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 14px" }}>Sold out, won't ship to you, or no samples? These decanters and retailers can fill the gap. Not every one carries every house.</p>
       <div role="tablist" aria-label="Region" style={{ display:"flex", border:`1px solid ${T.rule}`, borderRadius:10, overflow:"hidden", marginBottom:12 }}>
         {REGION_ORDER.map((r, i) => {
@@ -3023,7 +3023,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
         {list.map((r, i) => (
           <a key={r.name} href={r.url} target="_blank" rel={r.affiliate ? "sponsored nofollow noopener noreferrer" : "noopener noreferrer"} onClick={() => onVisit && onVisit(r.name, region)}
             style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"15px 16px", border:`1px solid ${T.rule}`, borderRadius:12, textDecoration:"none", color:T.black, background:T.white, minHeight:52, boxSizing:"border-box" }}>
-            <span style={{ display:"inline-flex", alignItems:"center", gap:8, minWidth:0 }}><span style={{ fontFamily:serif, fontSize:17 }}>{r.name}</span>{r.affiliate && <span title="Affiliate link: we may earn a commission" style={{ fontFamily:sans, fontSize:10, fontWeight:600, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid, border:`1px solid ${T.rule}`, borderRadius:6, padding:"2px 6px", flexShrink:0 }}>Ad</span>}</span>
+            <span style={{ display:"inline-flex", alignItems:"center", gap:8, minWidth:0 }}><span style={{ fontFamily:serif, fontSize:17 }}>{r.name}</span>{r.affiliate && <span title="Affiliate link: we may earn a commission" style={{ fontFamily:sans, fontSize:12, fontWeight:600, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid, border:`1px solid ${T.rule}`, borderRadius:6, padding:"2px 6px", flexShrink:0 }}>Ad</span>}</span>
             <span style={{ display:"inline-flex", alignItems:"center", gap:6, fontFamily:sans, fontSize:12, color:T.mid }}>Visit<ExtArrow/></span>
           </a>
         ))}
@@ -3307,14 +3307,14 @@ function NotesPyramid({ notes, onOpenNote }) {
               ]).map(({tier,label,time,notes:ns,desc},si,arr)=>(
                 <div key={tier} style={{marginBottom:si<arr.length-1?28:0}}>
                   <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:14,padding:"10px 14px",borderRadius:10,background:T.lift,border:`1px solid ${T.rule}`}}>
-                    <div style={{width:22,height:22,borderRadius:6,fontSize:10,fontWeight:700,fontFamily:sans,display:"flex",alignItems:"center",justifyContent:"center",background:tier==="top"?"#F2883A":tier==="mid"?"#E2639B":tier==="all"?"#17788F":"#8E52D6",color:"#FFFFFF"}}>
+                    <div style={{width:22,height:22,borderRadius:6,fontSize:11,fontWeight:700,fontFamily:sans,display:"flex",alignItems:"center",justifyContent:"center",background:tier==="top"?"#F2883A":tier==="mid"?"#E2639B":tier==="all"?"#17788F":"#8E52D6",color:"#FFFFFF"}}>
                       {tier==="top"?"T":tier==="mid"?"H":tier==="all"?"N":"B"}
                     </div>
                     <div style={{flex:1}}>
                       <span style={{fontFamily:sans,fontSize:12,fontWeight:600,color:T.ink}}>{label}</span>
                       <span style={{fontFamily:sans,fontSize:11,color:T.mid,marginLeft:8}}>{desc}</span>
                     </div>
-                    <span style={{fontFamily:sans,fontSize:9,color:T.faint}}>{time}</span>
+                    <span style={{fontFamily:sans,fontSize:12,color:T.faint}}>{time}</span>
                   </div>
                   <div style={{display:"flex",flexWrap:"wrap",gap:"18px 14px"}}>
                     {ns.map(note=><button key={note.n} onClick={()=>onOpenNote&&onOpenNote(note.n,label)} aria-label={`About ${note.n}`} style={{background:"none",border:"none",padding:0,flex:"none",width:TILE_W,cursor:onOpenNote?"pointer":"default",textAlign:"left",font:"inherit",color:"inherit"}}><NoteIllustration name={note.n} tile/></button>)}
@@ -3365,8 +3365,8 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
   return (
     <div style={first ? {} : { marginTop: 36, paddingTop: 28, borderTop: `1px solid ${T.rule}` }}>
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 12, margin: "0 0 16px" }}>
-        <p style={{ fontFamily: sans, fontSize: 10, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.16em", color: T.mid, margin: 0 }}>Wear log</p>
-        {mine.length > 0 && <span style={{ fontFamily: sans, fontSize: 11, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""} · last {fmtWearDate(mine[0].date)}</span>}
+        <p style={{ fontFamily: sans, fontSize:11, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.16em", color: T.mid, margin: 0 }}>Wear log</p>
+        {mine.length > 0 && <span style={{ fontFamily: sans, fontSize:12, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""} · last {fmtWearDate(mine[0].date)}</span>}
       </div>
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center", margin:"0 0 14px" }}>
         <button onClick={quick} disabled={busy || wornToday} style={{ ...ctaBtn(!wornToday), flex:"1 1 200px", width:"auto", opacity: busy ? 0.6 : 1 }}>{wornToday ? "Worn today ✓" : "Wore this today"}</button>
@@ -3398,7 +3398,7 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
             <div key={w.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, padding: "10px 0", borderBottom: `1px solid ${T.lift}` }}>
               <div style={{ minWidth: 0 }}>
                 <span style={{ fontFamily: sans, fontSize: 13, color: T.ink }}>{fmtWearDate(w.date)}</span>
-                <span style={{ fontFamily: sans, fontSize: 11, color: T.faint, marginLeft: 8, textTransform: "capitalize" }}>{[...(w.occasions && w.occasions.length ? w.occasions : [w.occasion]), ...(w.weathers && w.weathers.length ? w.weathers : [w.weather]), ...(w.moods || [])].filter(Boolean).join(" · ")}</span>
+                <span style={{ fontFamily: sans, fontSize:12, color: T.faint, marginLeft: 8, textTransform: "capitalize" }}>{[...(w.occasions && w.occasions.length ? w.occasions : [w.occasion]), ...(w.weathers && w.weathers.length ? w.weathers : [w.weather]), ...(w.moods || [])].filter(Boolean).join(" · ")}</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
                 {w.rating ? <span style={{ fontFamily: sans, fontSize: 12, color: T.mid }}>{"★".repeat(w.rating)}</span> : null}
@@ -3406,10 +3406,10 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
               </div>
             </div>
           ))}
-          {mine.length > 8 && <p style={{ fontFamily: sans, fontSize: 11, color: T.faint, margin: "10px 0 0" }}>And {mine.length - 8} earlier.</p>}
+          {mine.length > 8 && <p style={{ fontFamily: sans, fontSize:12, color: T.faint, margin: "10px 0 0" }}>And {mine.length - 8} earlier.</p>}
         </div>
       )}
-      {mine.length === 0 && <p style={{ fontFamily: sans, fontSize: 11, color: T.faint, margin: "12px 0 0", lineHeight: 1.6 }}>One tap logs a wear. Writing about it is always optional. Over time you will see what you reach for, and when.</p>}
+      {mine.length === 0 && <p style={{ fontFamily: sans, fontSize:12, color: T.faint, margin: "12px 0 0", lineHeight: 1.6 }}>One tap logs a wear. Writing about it is always optional. Over time you will see what you reach for, and when.</p>}
     </div>
   );
 }
@@ -3426,7 +3426,7 @@ function NoteSheet({ name, tier, house, onClose }) {
             <div style={{ display:"flex", gap:18, alignItems:"center", margin:"4px 0 18px" }}>
               <div style={{ background:T.lift, borderRadius:14, padding:12, flexShrink:0 }}><NoteIllustration name={name} size={96}/></div>
               <div>
-                <p style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.18em", textTransform:"uppercase", color:T.accent, fontWeight:600, margin:"0 0 6px" }}>{tier || "Note"}</p>
+                <p style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.18em", textTransform:"uppercase", color:T.accent, fontWeight:600, margin:"0 0 6px" }}>{tier || "Note"}</p>
                 <h3 style={{ fontFamily:serif, fontSize:"clamp(28px, 4vw, 40px)", fontWeight:400, color:T.black, margin:0, lineHeight:1.1 }}>{name}</h3>
               </div>
             </div>
@@ -3523,13 +3523,13 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
             </div>
           </div>
           <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/></div>
-          {frag.image&&frag.imageCredit&&<p style={{fontFamily:sans,fontSize:10,color:T.faint,margin:"10px 0 0"}}>{frag.imageCredit}</p>}
+          {frag.image&&frag.imageCredit&&<p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:"10px 0 0"}}>{frag.imageCredit}</p>}
         </div>
 
         
         <div className="mos-pad mos-dtabs" style={{display:"flex",borderBottom:`1px solid ${T.rule}`,padding:"0 24px",overflowX:"auto"}}>
           {["overview","tracker","journal","community"].map(t=>(
-            <button key={t} onClick={()=>setTab(t)} style={{marginRight:16,padding:"11px 0",whiteSpace:"nowrap",fontSize:10,textTransform:"uppercase",letterSpacing:"0.08em",color:tab===t?T.black:T.mid,background:"none",border:"none",borderBottom:tab===t?`2px solid ${T.black}`:"2px solid transparent",marginBottom:-1,cursor:"pointer",fontFamily:sans}}>{t}</button>
+            <button key={t} onClick={()=>setTab(t)} style={{marginRight:16,padding:"11px 0",whiteSpace:"nowrap",fontSize:12,textTransform:"uppercase",letterSpacing:"0.08em",color:tab===t?T.black:T.mid,background:"none",border:"none",borderBottom:tab===t?`2px solid ${T.black}`:"2px solid transparent",marginBottom:-1,cursor:"pointer",fontFamily:sans}}>{t}</button>
           ))}
         </div>
 
@@ -3603,7 +3603,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
               <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.65,margin:"0 0 18px"}}>The feelings: how this fragrance moves you, in your own words.</p>
               {privateNote?.text&&(
                 <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,padding:16,marginBottom:16}}>
-                  <p style={{fontFamily:sans,fontSize:10,textTransform:"uppercase",letterSpacing:"0.12em",color:T.faint,margin:"0 0 6px"}}>Earlier note{privateNote.date?` · ${privateNote.date}`:""}</p>
+                  <p style={{fontFamily:sans,fontSize:12,textTransform:"uppercase",letterSpacing:"0.12em",color:T.faint,margin:"0 0 6px"}}>Earlier note{privateNote.date?` · ${privateNote.date}`:""}</p>
                   {privateNote.where&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"0 0 6px"}}>{privateNote.where}</p>}
                   <p style={{fontFamily:sans,fontSize:13,color:T.ink,lineHeight:1.7,margin:0}}>{privateNote.text}</p>
                 </div>
@@ -3611,7 +3611,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
               <JournalComposer frag={frag} entries={entries} onAddJournalEntry={onAddJournalEntry}/>
               {(entries||[]).filter(e=>String(e.fragId)===String(frag.id)).length>0&&(
                 <div style={{marginTop:28}}>
-                  <p style={{fontFamily:sans,fontSize:10,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.16em",color:T.mid,margin:"0 0 14px"}}>Your pages for this fragrance</p>
+                  <p style={{fontFamily:sans,fontSize:12,fontWeight:600,textTransform:"uppercase",letterSpacing:"0.16em",color:T.mid,margin:"0 0 14px"}}>Your pages for this fragrance</p>
                   <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap:14 }}>
                     {(entries||[]).filter(e=>String(e.fragId)===String(frag.id)).map(e=><DiaryCard key={e.id} e={e} frag={frag} worn={false} onOpenFrag={null} onDelete={onDeleteJournalEntry} onUpdate={onUpdateJournalEntry}/>)}
                   </div>
@@ -3650,7 +3650,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                     <div key={i} style={{marginTop:12,paddingLeft:14,borderLeft:`2px solid ${T.rule}`,marginLeft:8}}>
                       <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:4}}>
                         <span style={{fontFamily:sans,fontSize:13,color:T.ink,fontWeight:500}}>{rep.user}</span>
-                        <span style={{fontFamily:sans,fontSize:11,color:T.faint,marginLeft:"auto"}}>{rep.date}</span>
+                        <span style={{fontFamily:sans,fontSize:12,color:T.faint,marginLeft:"auto"}}>{rep.date}</span>
                       </div>
                       <p style={{fontFamily:sans,fontSize:14,color:T.mid,lineHeight:1.6,margin:0}}>{rep.text}</p>
                     </div>
@@ -3697,7 +3697,7 @@ function InsightCard({ label, headline, sub, hint, more, children }) {
       <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"0 0 10px" }}>{sub}</p>
       <div style={{ display:"flex", flexWrap:"wrap", gap:7 }}>
         <span style={{ ...chip, cursor:"default", border:"1px solid transparent", background:"var(--accent)", color:"#fff", fontWeight:600 }}>{typeof headline === "string" ? headline.charAt(0).toUpperCase() + headline.slice(1) : headline}</span>
-        {has && <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={(open ? "Hide " : "Show ") + (more || "details")} style={{ ...chip, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, fontWeight:400 }}>{open ? "Hide" : (more || "Details")}&nbsp;<span style={{ display:"inline-block", transform:open ? "rotate(180deg)" : "none", fontSize:10 }}>▾</span></button>}
+        {has && <button onClick={() => setOpen(o => !o)} aria-expanded={open} aria-label={(open ? "Hide " : "Show ") + (more || "details")} style={{ ...chip, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, fontWeight:400 }}>{open ? "Hide" : (more || "Details")}&nbsp;<span style={{ display:"inline-block", transform:open ? "rotate(180deg)" : "none", fontSize:11 }}>▾</span></button>}
       </div>
       {has && open && <div style={{ marginTop:16 }}>{children}</div>}
       {hint && <div style={{ marginTop:14, background:T.white, borderRadius:12, padding:"12px 14px" }}>
@@ -3726,13 +3726,13 @@ function StreakCalendar({ entries, yearSel }) {
         {MN.map((m, i) => <button key={m} onClick={() => setMonth(i)} style={{ fontFamily:sans, fontSize:13, fontWeight:month === i ? 600 : 500, padding:"8px 16px", borderRadius:20, border:"none", background:month === i ? "var(--accent)" : T.white, color:month === i ? "#fff" : T.mid, cursor:"pointer", flexShrink:0 }}>{m}</button>)}
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(7, 1fr)", gap:5 }}>
-        {["S","M","T","W","T","F","S"].map((d, i) => <span key={i} style={{ fontFamily:sans, fontSize:11, color:T.faint, textAlign:"center", padding:"2px 0 4px" }}>{d}</span>)}
+        {["S","M","T","W","T","F","S"].map((d, i) => <span key={i} style={{ fontFamily:sans, fontSize:12, color:T.faint, textAlign:"center", padding:"2px 0 4px" }}>{d}</span>)}
         {cells.map((d, i) => {
           if (d === null) return <span key={i}/>;
           const n = Math.round(new Date(year, month, d).getTime() / 86400000);
           const logged = st.daySet.has(n);
           const best = logged && st.longest > 1 && st.longestStart !== null && n >= st.longestStart && n <= st.longestEnd;
-          return <span key={i} style={{ aspectRatio:"1", borderRadius:8, display:"flex", alignItems:"flex-start", padding:"4px 6px", fontFamily:sans, fontSize:11, color:logged ? "#fff" : T.faint, background:logged ? (best ? "var(--accent)" : "color-mix(in srgb, var(--accent) 55%, transparent)") : T.white, boxSizing:"border-box" }}>{d}</span>;
+          return <span key={i} style={{ aspectRatio:"1", borderRadius:8, display:"flex", alignItems:"flex-start", padding:"4px 6px", fontFamily:sans, fontSize:12, color:logged ? "#fff" : T.faint, background:logged ? (best ? "var(--accent)" : "color-mix(in srgb, var(--accent) 55%, transparent)") : T.white, boxSizing:"border-box" }}>{d}</span>;
         })}
       </div>
       <div style={{ display:"flex", gap:16, flexWrap:"wrap", marginTop:12, fontFamily:sans, fontSize:11, color:T.mid }}>
@@ -3820,14 +3820,14 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
       <InsightCard label="Most loved notes" more="All notes" headline={notes[0] ? notes[0][0] : "None yet"} sub={notes[0] ? `across the ${loved} fragrances you love` : "from the fragrances you love"}
         hint={notes.length === 0 ? "Mark 2 or more fragrances as Love, and we'll highlight the notes they share." : null}>
         {notes.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
-          {notes.map(([n, c]) => <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}><NoteIllustration name={n} size={84}/><span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>{c} fragrance{c !== 1 ? "s" : ""}</span></div>)}
+          {notes.map(([n, c]) => <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}><NoteIllustration name={n} size={84}/><span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>{c} fragrance{c !== 1 ? "s" : ""}</span></div>)}
         </div>}
       </InsightCard>
 
       <InsightCard label="Notes I avoid" more="All notes" headline={avoid[0] ? avoid[0][0] : "None yet"} sub={avoid[0] ? `across the ${disliked} fragrances that were not for you` : "from the fragrances that were not for you"}
         hint={avoid.length === 0 ? "Mark 2 or more fragrances as Dislike, and we'll show the notes they share, so you can spot what to skip." : null}>
         {avoid.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
-          {avoid.map(([n, c]) => <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}><NoteIllustration name={n} size={84}/><span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>{c} fragrance{c !== 1 ? "s" : ""}</span></div>)}
+          {avoid.map(([n, c]) => <div key={n} style={{ display:"flex", flexDirection:"column", alignItems:"center", gap:2 }}><NoteIllustration name={n} size={84}/><span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>{c} fragrance{c !== 1 ? "s" : ""}</span></div>)}
         </div>}
       </InsightCard>
 
@@ -3856,12 +3856,12 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
           <div style={{ display:"flex", alignItems:"flex-end", gap:10, height:110 }}>
             {[1,2,3,4,5].map(r => <div key={r} style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"flex-end", height:"100%" }}><div style={{ height:`${((ratings[r] || 0) / rMax) * 100}%`, minHeight:ratings[r] ? 6 : 0, background:"var(--accent)", borderRadius:8 }}/></div>)}
           </div>
-          <div style={{ display:"flex", gap:10, marginTop:6 }}>{[1,2,3,4,5].map(r => <span key={r} style={{ flex:1, textAlign:"center", fontFamily:sans, fontSize:11, color:T.faint }}>{r}★</span>)}</div>
+          <div style={{ display:"flex", gap:10, marginTop:6 }}>{[1,2,3,4,5].map(r => <span key={r} style={{ flex:1, textAlign:"center", fontFamily:sans, fontSize:12, color:T.faint }}>{r}★</span>)}</div>
         </div>}
         {worn.length > 0 && <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${T.lift}` }}>
-          <p style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em", color:T.mid, margin:"0 0 10px" }}>Most worn</p>
-          {worn.map(({ f, n }) => <div key={f.id} onClick={() => onOpenFrag && onOpenFrag(f.id)} style={{ display:"flex", justifyContent:"space-between", gap:10, marginBottom:8, cursor:"pointer" }}><span style={{ fontFamily:sans, fontSize:13, color:T.ink }}>{f.name} <span style={{ fontSize:11, color:T.faint }}>{f.house}</span></span><span style={{ fontFamily:sans, fontSize:11, color:T.faint, flexShrink:0 }}>{n}×</span></div>)}
-          {(topOcc || topWx) && <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"6px 0 0", lineHeight:1.6 }}>You wear most when it is {[topWx && topWx[0], topOcc && topOcc[0] && `for ${topOcc[0]}`].filter(Boolean).join(" ")}.</p>}
+          <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.1em", color:T.mid, margin:"0 0 10px" }}>Most worn</p>
+          {worn.map(({ f, n }) => <div key={f.id} onClick={() => onOpenFrag && onOpenFrag(f.id)} style={{ display:"flex", justifyContent:"space-between", gap:10, marginBottom:8, cursor:"pointer" }}><span style={{ fontFamily:sans, fontSize:13, color:T.ink }}>{f.name} <span style={{ fontSize:12, color:T.faint }}>{f.house}</span></span><span style={{ fontFamily:sans, fontSize:12, color:T.faint, flexShrink:0 }}>{n}×</span></div>)}
+          {(topOcc || topWx) && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"6px 0 0", lineHeight:1.6 }}>You wear most when it is {[topWx && topWx[0], topOcc && topOcc[0] && `for ${topOcc[0]}`].filter(Boolean).join(" ")}.</p>}
         </div>}
       </InsightCard>
     </div>
@@ -3889,8 +3889,8 @@ function CoverTile({ frag, onClick, userStatus, fit, noRibbon }) {
           </span>
         )}
       </span>
-      <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, minHeight:"2.4em", fontFamily:serif, fontSize:16, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{frag.name}</span>
-      <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{frag.house}</span>
+      <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, height:"2.4em", fontFamily:serif, fontSize:16, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{frag.name}</span>
+      <span style={{ display:"block", marginTop:3, fontSize:13, color:T.mid, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{frag.house}</span>
       {!noRibbon && <AccordRibbon accords={frag.accords} style={{ marginTop:8 }}/>}
     </button>
   );
@@ -4123,7 +4123,7 @@ function RequestForm({ onCancel, onDone }) {
       <input value={title} maxLength={160} onChange={e => setTitle(e.target.value)} placeholder="A wet stone courtyard after rain" style={FIELD}/>
       {JPROMPTS.filter(p => REQ_KEYS.includes(p.key)).map(p => (
         <div key={p.key} style={{ marginTop:14 }}>
-          <p style={{ fontFamily:sans, fontSize:10, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 6px" }}>{p.q}</p>
+          <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.faint, margin:"0 0 6px" }}>{p.q}</p>
           <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
             {p.chips.map(w => { const on = (answers[p.key] || []).includes(w); return (
               <button key={w} onClick={() => toggle(p.key, w)} aria-pressed={on} style={{ fontFamily:sans, fontSize:13, padding:"0 13px", minHeight:36, borderRadius:18, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" }}>{w}</button>
@@ -4382,7 +4382,7 @@ function PostThread({ postId, onClose, onChanged, onOpenProfile, onOpenFrag }) {
               <textarea value={text} onChange={e => setText(e.target.value.slice(0, 500))} rows={3} placeholder="Write a reply" aria-label="Write a reply" style={{ ...FIELD, padding:"12px 14px", lineHeight:1.5, resize:"vertical", marginTop:6 }}/>
               {msg && <p style={{ fontFamily:sans, fontSize:13, color:T.bad, margin:"8px 0 0" }}>{msg}</p>}
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginTop:10 }}>
-                <span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>{text.length} / 500</span>
+                <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>{text.length} / 500</span>
                 <button onClick={send} disabled={busy} style={{ ...communityCta(text.trim().length > 0), width:"auto", padding:"0 24px", minHeight:44, fontSize:14, opacity:busy ? 0.6 : 1 }}>{busy ? "Sending" : "Reply"}</button>
               </div>
             </div>
@@ -4417,7 +4417,7 @@ function NotificationsSheet({ onClose, onOpen, onRead }) {
           {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, padding:"16px 0", margin:0 }}>Loading</p>}
           {rows && rows.length === 0 && (
             <div style={{ textAlign:"center", padding:"40px 0" }}>
-              <p style={{ fontFamily:serif, fontSize:18, color:T.faint, margin:"0 0 8px" }}>Nothing yet</p>
+              <p style={{ fontFamily:serif, fontSize:18, color:T.mid, margin:"0 0 8px" }}>Nothing yet</p>
               <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Replies to your posts and requests, and new followers, show up here.</p>
             </div>
           )}
@@ -4427,7 +4427,7 @@ function NotificationsSheet({ onClose, onOpen, onRead }) {
               <span style={{ flex:1, minWidth:0 }}>
                 <span style={{ display:"block", fontFamily:sans, fontSize:14, color:T.ink, lineHeight:1.5 }}><strong style={{ fontWeight:600 }}>@{n.username || "someone"}</strong> {text(n)}</span>
                 {n.preview && <span style={{ display:"block", fontFamily:sans, fontSize:13, color:T.mid, marginTop:2, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>“{n.preview}”</span>}
-                <span style={{ display:"block", fontFamily:sans, fontSize:11, color:T.faint, marginTop:3 }}>{reqAgo(n.created_at)} ago</span>
+                <span style={{ display:"block", fontFamily:sans, fontSize:12, color:T.faint, marginTop:3 }}>{reqAgo(n.created_at)} ago</span>
               </span>
             </button>
           ))}
@@ -4526,7 +4526,7 @@ function PostComposer({ onClose, onPosted, onSearch }) {
             <button onClick={() => setAudience("followers")} aria-pressed={audience === "followers"} style={pill(audience === "followers")}>Followers</button>
           </div>
           <textarea value={body} onChange={e => setBody(e.target.value.slice(0, 750))} rows={5} autoFocus placeholder={kind === "share" ? "How does it wear on you?" : "What do you want to say?"} style={{ ...FIELD, padding:"12px 14px", lineHeight:1.5, resize:"vertical" }}/>
-          <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"4px 0 12px", textAlign:"right" }}>{body.length} / 750</p>
+          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"4px 0 12px", textAlign:"right" }}>{body.length} / 750</p>
           {pick
             ? <p style={{ fontFamily:sans, fontSize:13, color:T.ink, margin:"0 0 8px" }}>Attached: <strong style={{ fontWeight:600 }}>{pick.name}</strong> by {pick.house} <button onClick={() => setPick(null)} style={{ ...POST_BTN, display:"inline", padding:0, minHeight:0, marginLeft:6, textDecoration:"underline" }}>Remove</button></p>
             : onSearch && <input value={q} onChange={e => setQ(e.target.value)} placeholder={kind === "share" ? "Find the fragrance to share" : "Attach a fragrance (optional)"} aria-label="Find a fragrance" style={FIELD}/>}
@@ -4627,7 +4627,7 @@ const KIT_STATES = [["own","Own"],["wishlist","Wishlist"],["finished","Finished"
 function KitChips({ status, onSet }) {
   return (
     <div role="group" aria-label="Track this discovery kit" style={{ marginTop:12 }}>
-      <p style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.12em", color:T.mid, margin:"0 0 6px" }}>Track this kit</p>
+      <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.12em", color:T.ink, margin:"0 0 6px" }}>Track this kit</p>
       <div style={{ display:"flex", gap:6 }}>
         {KIT_STATES.map(([k, l]) => { const on = status === k; return <button key={k} onClick={() => onSet(on ? null : k)} aria-pressed={on} style={{ flex:1, minHeight:38, padding:"0 6px", borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, fontFamily:sans, fontSize:13, fontWeight:on ? 600 : 400, cursor:"pointer" }}>{l}</button>; })}
       </div>
@@ -4784,7 +4784,7 @@ function NotesFinder({ fragrances, onOpenFrag, userStatuses, onSearch, onBackSec
 
 // Discover category circles: same look as "Meet the perfumers", each one opens its section in place
 // Discover circle colours: lime, orange, lavender, gold, pink (same family as the shelf tiles)
-const CIRCLE_HUES = { coral:"#B4DE62", teal:"#DE622D", violet:"#B193EA", tangerine:"#DBB453", orchid:"#D07FC4", pink:"#E25498" };
+const CIRCLE_HUES = { coral:"#B4DE62", teal:"#DE622D", violet:"#B193EA", tangerine:"#DBB453", orchid:"#D07FC4", pink:"#E25498", aqua:"#3FB8AF" };
 function circleFace(hue, icon) {
   return (
     <span style={{ position:"relative", width:"100%", aspectRatio:"1 / 1", borderRadius:"50%", background:CIRCLE_HUES[hue] || `var(--${hue})`, display:"flex", alignItems:"center", justifyContent:"center", overflow:"hidden" }}>
@@ -4801,7 +4801,7 @@ function useCircleItems(nose) {
     { key:"colour", label:"Colour", visual: face("tangerine", "sliders") },
     { key:"brands", label:"Brands", visual: face("teal", "bottle") },
     { key:"perfumers", label:"Perfumers", visual: face("violet", "nose") },
-    { key:"diversity", label:"Diversity", visual: face("tangerine", "globe") },
+    { key:"diversity", label:"Diversity", visual: face("aqua", "globe") },
     ...(nose ? [{ key:"nose", label:"Nose", visual: face("orchid", "nose") }] : []),
     { key:"community", label:"Community", visual: face("pink", "people") },
   ];
@@ -5040,7 +5040,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
               {messages.map((m,i)=>(
                 <div key={i} style={{display:"flex",flexDirection:"column",alignItems:m.role==="user"?"flex-end":"flex-start"}}>
                   <div style={{maxWidth:"82%",padding:"10px 14px",borderRadius:16,borderTopRightRadius:m.role==="user"?4:16,borderTopLeftRadius:m.role==="ai"?4:16,background:m.role==="user"?T.black:T.lift,color:m.role==="user"?T.white:T.ink,fontSize:13,lineHeight:1.65,fontFamily:sans}}>{m.text}</div>
-                  {m.frag&&<div onClick={()=>onOpenFrag(m.frag.id)} style={{marginTop:8,maxWidth:"82%",background:T.white,border:`1px solid ${T.rule}`,borderRadius:12,padding:"10px 12px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}><Mono name={m.frag.name} size={36}/><div><p style={{fontFamily:serif,fontSize:13,color:T.black,margin:0}}>{m.frag.name}</p><p style={{fontFamily:sans,fontSize:10,color:T.mid,margin:"2px 0 0"}}>{m.frag.house}{m.frag.family?` · ${m.frag.family}`:""}</p></div></div>}
+                  {m.frag&&<div onClick={()=>onOpenFrag(m.frag.id)} style={{marginTop:8,maxWidth:"82%",background:T.white,border:`1px solid ${T.rule}`,borderRadius:12,padding:"10px 12px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}><Mono name={m.frag.name} size={36}/><div><p style={{fontFamily:serif,fontSize:13,color:T.black,margin:0}}>{m.frag.name}</p><p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"2px 0 0"}}>{m.frag.house}{m.frag.family?` · ${m.frag.family}`:""}</p></div></div>}
                 </div>
               ))}
               {typing&&<div style={{display:"flex"}}><div style={{background:T.lift,borderRadius:16,borderTopLeftRadius:4,padding:"12px 14px",display:"flex",gap:4}}>{[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:T.mid,animation:"bounce 1.2s infinite",animationDelay:`${i*150}ms`}}/>)}</div></div>}
@@ -5326,7 +5326,7 @@ function ImportSheet({ fragrances, existing, onApply, onClose, inline }) {
           <textarea value={paste} onChange={e => setPaste(e.target.value)} rows={5} placeholder={"Paste your list here\nCreed – Aventus\nByredo – Gypsy Water"} style={{ ...FIELD, width:"100%", boxSizing:"border-box", resize:"vertical", fontSize:14 }}/>
           <button onClick={() => paste.trim() ? load(impParseDelimited(paste)) : setErr("Paste your list first, or choose a file.")} style={{ ...ghostBtn, width:"100%", marginTop:10 }}>Use pasted list</button>
           {err && <p style={{ fontFamily:sans, fontSize:13, color:T.bad, margin:"12px 0 0" }}>{err}</p>}
-          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"16px 0 0", lineHeight:1.6 }}>Your file is read on your device. Nothing is uploaded except the fragrances we match, saved to your own collection. You'll see a preview before anything is added.</p>
+          <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"16px 0 0", lineHeight:1.6 }}>Your file is read on your device. Nothing is uploaded except the fragrances we match, saved to your own collection. You'll see a preview before anything is added.</p>
         </>}
         {step === "map" && <>
           <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 14px" }}>We found {bodyRows.length} row{bodyRows.length === 1 ? "" : "s"}. Check we've read the right columns.</p>
@@ -5773,7 +5773,7 @@ function EventsSheet({ uid, onClose, onSearch, onRate, onSmell }) {
               <button onClick={pasteBrands} disabled={!pasteText.trim() || !!pasteMsg} style={{ ...communityCta(!!pasteText.trim()), width:"100%", marginTop:8 }}>{pasteMsg || "Add these brands"}</button>
             </div>}
             {loadingEv && <p style={{ ...EV_SMALL, margin:"14px 0" }}>Loading…</p>}
-            {!loadingEv && !brands.length && <p style={{ fontFamily:sans, fontSize:14, color:T.faint, textAlign:"center", margin:"28px 0" }}>No brands yet. Search for the first one you visit.</p>}
+            {!loadingEv && !brands.length && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, textAlign:"center", margin:"28px 0" }}>No brands yet. Search for the first one you visit.</p>}
             <div style={{ marginTop:8 }}>
               {sortedBrands.map(b => {
                 const bf = brandFrags(b), r = bf.filter(f => f.rating).length, l = bf.filter(f => f.rating === "love").length;
@@ -5901,7 +5901,7 @@ function MyKits({ rows, setRows, onOpenBrand }) {
         {KIT_STATES.map(([k, l]) => { const on = sub === k; return <button key={k} onClick={() => setSub(on ? "" : k)} aria-pressed={on} style={{ fontFamily:sans, fontSize:12, padding:"0 14px", minHeight:36, borderRadius:20, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" }}>{l}<span style={{ opacity:0.65, marginLeft:6 }}>{cnt(k)}</span></button>; })}
       </div>
       {list.length === 0
-        ? <div style={{ textAlign:"center", padding:"40px 0", color:T.faint }}><p style={{ fontSize:13, lineHeight:1.6, margin:0 }}>{rows.length === 0 ? "No discovery kits yet. Open Discover, find the Discovery kits shelf and tap Own or Wishlist on a kit." : "Nothing in this list."}</p></div>
+        ? <div style={{ textAlign:"center", padding:"40px 0", color:T.mid }}><p style={{ fontSize:13, lineHeight:1.6, margin:0 }}>{rows.length === 0 ? "No discovery kits yet. Open Discover, find the Discovery kits shelf and tap Own or Wishlist on a kit." : "Nothing in this list."}</p></div>
         : <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
           {list.map(r => { const h = r.houses; return (
             <div key={r.house_id} style={{ flex:"1 1 240px", maxWidth:360, boxSizing:"border-box", background:T.white, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 16px 14px" }}>
@@ -6030,14 +6030,14 @@ function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
           )}
           <p style={{ ...FLABEL, margin:"18px 0 4px" }}>{day === todayISO() ? "Today" : when(day)}</p>
           {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>}
-          {rows !== null && !dayTests.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing on skin yet.</p>}
+          {rows !== null && !dayTests.length && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:0, lineHeight:1.6 }}>Nothing on skin yet.</p>}
           {dayTests.map(t => row(t, <div style={{ display:"flex", alignItems:"center", gap:8 }}><span aria-hidden="true" style={{ width:12, height:12, borderRadius:6, background:colorOf(t.fragrance_id) }}/><button onClick={() => del(t.id)} aria-label="Remove this test" style={{ background:"none", border:"none", color:T.faint, fontSize:14, cursor:"pointer", padding:6 }}>✕</button></div>))}
         </>
       )}
       {mode === "revisit" && (
         <>
           {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>}
-          {rows !== null && !revisit.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing waiting. Mark a test as Loved or Liked while you are out and it shows up here to try again at home.</p>}
+          {rows !== null && !revisit.length && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:0, lineHeight:1.6 }}>Nothing waiting. Mark a test as Loved or Liked while you are out and it shows up here to try again at home.</p>}
           {revisit.map(t => { const st = (statusSets && statusSets[t.fragrance_id]) || []; const listed = st.some(x => /^(bottle|travel|sample)_/.test(x)); const pill = { fontFamily:sans, fontSize:12, minHeight:36, padding:"0 12px", borderRadius:18, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer", whiteSpace:"nowrap" }; return row(t, <div style={{ display:"flex", flexDirection:"column", gap:6, flexShrink:0, alignItems:"stretch" }}>
             <button onClick={() => retest(t, true)} style={pill}>Tried at home ✓</button>
             {onWishlist && (listed ? <span style={{ fontFamily:sans, fontSize:11.5, color:T.faint, textAlign:"center", minHeight:30, lineHeight:"30px" }}>{st.some(x => /_wishlist$/.test(x)) ? "On your wishlist" : "In your collection"}</span> : <button onClick={() => onWishlist(t.fragrance_id)} style={pill}>Move to wishlist</button>)}
@@ -6086,7 +6086,7 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
     kitList.length ? <CollectionRow key="k" title="Discovery kits" count={kitList.length}>{kitList.map(kitTile)}</CollectionRow> : null,
     rest.length ? <CollectionRow key="r" title="Smelled & tried" count={rest.length}>{tiles(rest)}</CollectionRow> : null,
   ].filter(Boolean);
-  if (!rows.length) return <div style={{ textAlign:"center", padding:"48px 0", color:T.faint }}><p style={{ fontSize:28, marginBottom:8 }}>○</p><p style={{ fontSize:13, marginBottom:16 }}>Nothing found</p></div>;
+  if (!rows.length) return <div style={{ textAlign:"center", padding:"48px 0", color:T.mid }}><p style={{ fontSize:28, marginBottom:8 }}>○</p><p style={{ fontSize:13, marginBottom:16 }}>Nothing found</p></div>;
   return <div>{rows}</div>;
 }
 
@@ -6163,7 +6163,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
       {ctab==="all"&&allView==="rows"
         ? <CollectionCarousels items={filtered} mineSet={mineSet} PRE={PRE} kits={kitRows} search={search} userStatuses={userStatuses} onOpenFrag={onOpenFrag} onOpenBrand={onOpenBrand}/>
         : filtered.length===0
-        ? <div style={{textAlign:"center",padding:"48px 0",color:T.faint}}><p style={{fontSize:28,marginBottom:8}}>○</p><p style={{fontSize:13,marginBottom:16}}>Nothing found</p></div>
+        ? <div style={{textAlign:"center",padding:"48px 0",color:T.mid}}><p style={{fontSize:28,marginBottom:8}}>○</p><p style={{fontSize:13,marginBottom:16}}>Nothing found</p></div>
         : (ctab==="all"?allView:view)==="list"
           ? <div className="mos-grid">{filtered.map(f=><FragCard key={f.id} frag={f} onClick={onOpenFrag} userStatus={userStatuses[f.id]} reaction={reactions[f.id]} onReaction={v=>onReaction(f.id,v)} onOpenFrag={onOpenFrag}/>)}</div>
           : (ctab==="all"?allView:view)==="shelf"
@@ -6248,12 +6248,12 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
         <button onClick={() => go(-1)} aria-label="Previous month" style={nav}>‹</button>
         <div style={{ textAlign:"center" }}>
           <p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:0 }}>{MN[ym.m]} {ym.y}</p>
-          <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0" }}>{total ? `${total} day${total !== 1 ? "s" : ""} logged` : "What you wore and wrote, day by day"}</p>
+          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>{total ? `${total} day${total !== 1 ? "s" : ""} logged` : "What you wore and wrote, day by day"}</p>
         </div>
         <button onClick={() => go(1)} aria-label="Next month" style={nav}>›</button>
       </div>
       <div style={{ display:"grid", gridTemplateColumns:"repeat(7, minmax(0, 1fr))", gap:4 }}>
-        {["S","M","T","W","T","F","S"].map((d, i) => <span key={i} style={{ fontFamily:sans, fontSize:11, color:T.faint, textAlign:"center", padding:"2px 0 4px" }}>{d}</span>)}
+        {["S","M","T","W","T","F","S"].map((d, i) => <span key={i} style={{ fontFamily:sans, fontSize:12, color:T.faint, textAlign:"center", padding:"2px 0 4px" }}>{d}</span>)}
         {cells.map((d, i) => {
           if (d === null) return <span key={i}/>;
           const k = iso(ym.y, ym.m, d), e = byDay[k], on = sel === k, today = k === todayISO();
@@ -6263,20 +6263,20 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
           return (
             <button key={i} onClick={() => { setSel(k); const dd = byDay[k]; if (dd && (dd.w.length || dd.l.length || (dd.n && dd.n.length))) setOpenDay(k); }} aria-label={`${MN[ym.m]} ${d}${items.length ? `, ${items.length} logged` : ""}${nEnt.length ? ", diary entry" : ""}`} aria-pressed={on}
               style={{ position:"relative", minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:dayHex(e) ? `radial-gradient(110% 90% at 50% 30%, ${dayHex(e)}40 0%, transparent 75%), ${T.white}` : T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
-              <span style={{ fontFamily:sans, fontSize:11, color:today ? "var(--accent)" : T.faint, fontWeight:today ? 700 : 400, alignSelf:"flex-start", paddingLeft:4 }}>{d}</span>
+              <span style={{ fontFamily:sans, fontSize:12, color:today ? "var(--accent)" : T.faint, fontWeight:today ? 700 : 400, alignSelf:"flex-start", paddingLeft:4 }}>{d}</span>
               {nEnt.length > 0 && <span aria-hidden="true" style={{ position:"absolute", top:3, right:5, fontSize:13, lineHeight:1, color:"var(--accent)" }}>✎</span>}
               <span style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3 }}>
                 {items.slice(0, 2).map((it, j) => it.t === "l" ? <LayerMini key={j} frags={it.x.frags} fragrances={fragrances} w={38} h={items.length > 1 ? 30 : 40}/> : <span key={j}>{bottle(fragOf(it.x.fragId), items.length > 1 ? 28 : 44)}</span>)}
               </span>
-              {items.length > 2 && <span style={{ fontFamily:sans, fontSize:10, color:T.mid }}>+{items.length - 2}</span>}
+              {items.length > 2 && <span style={{ fontFamily:sans, fontSize:11, color:T.mid }}>+{items.length - 2}</span>}
             </button>
           );
         })}
       </div>
       <div style={{ marginTop:14, padding:"0 4px" }}>
-        <p style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 8px" }}>{new Date(sel + "T12:00:00").toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" })}</p>
+        <p style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 8px" }}>{new Date(sel + "T12:00:00").toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" })}</p>
         {(day.w.length || day.l.length || dayN.length) ? <button onClick={() => setOpenDay(sel)} style={{ ...ghostBtn, width:"100%", minHeight:46 }}>Open this day · {[day.w.length ? `${new Set(day.w.map(w => w.fragId)).size} worn` : "", day.l.length ? `${day.l.length} layered` : "", dayN.length ? `${dayN.length} diary page${dayN.length !== 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}</button>
-          : <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing logged. Log a wear on a fragrance page, or tap "I wore this" on a layering combo.</p>}
+          : <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:0, lineHeight:1.6 }}>Nothing logged. Log a wear on a fragrance page, or tap "I wore this" on a layering combo.</p>}
       </div>
       {openDay && <DaySheet iso={openDay} day={byDay[openDay] || { w:[], l:[] }} fragOf={fragOf} fragrances={fragrances} onClose={() => setOpenDay(null)} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear} onDeleteEntry={onDeleteEntry} onUpdateEntry={onUpdateEntry}/>}
     </div>
@@ -6362,7 +6362,7 @@ function DaySheet({ iso, day, fragOf, fragrances, onClose, onOpenFrag, onDeleteW
   if (wears.length) bits.push(`${distinct} fragrance${distinct !== 1 ? "s" : ""} worn`);
   if (layers.length) bits.push(`${layers.length} layered`);
   if (pages.length) bits.push(`${pages.length} diary page${pages.length !== 1 ? "s" : ""}`);
-  const head = t => <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"22px 0 12px 2px" }}><span>{t}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/></p>;
+  const head = t => <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:12, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"22px 0 12px 2px" }}><span>{t}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/></p>;
   const pill = t => <span key={t} style={{ fontFamily:sans, fontSize:11, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:12, padding:"2px 9px", background:"rgba(255,255,255,0.04)" }}>{t}</span>;
   const x = { all:"unset", cursor:"pointer", color:T.faint, fontSize:14, padding:8, lineHeight:1 };
   return createPortal(
@@ -6447,7 +6447,7 @@ function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate, compact, onO
       <span aria-hidden="true" style={{ position:"absolute", right:0, top:0, width:22, height:22, background:`linear-gradient(225deg, ${T.bg} 50%, ${T.rule} 50%)`, borderBottomLeftRadius:7 }}/>
       <div style={{ position:"absolute", left:0, top:compact ? 14 : 16, width:compact ? 54 : 60, textAlign:"center" }}>
         <b style={{ display:"block", fontFamily:serif, fontWeight:400, fontSize:32, lineHeight:1, color:"var(--accent)" }}>{d ? d.getDate() : ""}</b>
-        <span style={{ display:"block", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase", color:T.faint, marginTop:5 }}>{d ? d.toLocaleDateString("en-US", { month:"short" }) : ""}</span>
+        <span style={{ display:"block", fontFamily:sans, fontSize:12, letterSpacing:"0.14em", textTransform:"uppercase", color:T.faint, marginTop:5 }}>{d ? d.toLocaleDateString("en-US", { month:"short" }) : ""}</span>
         <span style={{ display:"block", fontFamily:hand, fontSize:15, color:T.faint, marginTop:1 }}>{d ? d.toLocaleDateString("en-US", { weekday:"short" }) : ""}</span>
       </div>
       {acc && acc.length > 0 && <div aria-hidden="true" style={{ float:"right", margin:"2px 2px 4px 10px", width:compact ? 54 : 72, background:"#f3ecf7", borderRadius:3, padding:"5px 4px 14px", transform:"rotate(4deg)", boxShadow:`0 0 0 1px ${T.rule}`, textAlign:"center" }}>
@@ -6464,20 +6464,20 @@ function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate, compact, onO
       </div>}
       {compact && ((e.images && e.images.length > 0) || e.audio) && <div style={{ display:"flex", alignItems:"center", gap:6, marginTop:8, clear:"both" }}>
         {(e.images || []).slice(0, 3).map(pth => <JournalThumb key={pth} path={pth}/>)}
-        {(e.images || []).length > 3 && <span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>+{e.images.length - 3}</span>}
+        {(e.images || []).length > 3 && <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>+{e.images.length - 3}</span>}
         {e.audio && <span style={{ fontFamily:hand, fontSize:17, color:T.mid, marginLeft:(e.images || []).length ? 6 : 0 }}>Voice memo</span>}
       </div>}
       {!compact && e.images && e.images.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:"18px 14px", margin:"16px 4px 6px", clear:"both" }}>{e.images.map((pth, i) => <JournalPhoto key={pth} path={pth} i={i} total={e.images.length} onOpen={setBig}/>)}</div>}
       {!compact && e.audio && <div style={{ clear:"both" }}><JournalAudio path={e.audio}/></div>}
       {big && createPortal(<div role="dialog" aria-modal="true" onClick={() => setBig("")} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, zIndex:3100, background:"rgba(10,8,14,0.92)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}><img src={big} alt="Your photo, full size" style={{ maxWidth:"100%", maxHeight:"100%", borderRadius:6 }}/></div>, document.body)}
       <div style={{ display:"flex", alignItems:"center", gap:"6px 14px", flexWrap:"wrap", marginTop:compact ? 6 : 10, clear:"both" }}>
-        {worn && <span style={{ border:"1.5px solid var(--accent)", color:"var(--accent)", borderRadius:4, padding:"2px 8px", transform:"rotate(-3deg)", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase" }}>Worn that day</span>}
-        {!compact && e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
-        {!compact && e.publishedAsReview && <span style={{ fontFamily:sans, fontSize:10, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:10, padding:"1px 8px" }}>Published as review</span>}
-        {!compact && e.shared && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="globe" size={10} color={T.faint}/>Shared</span>}
+        {worn && <span style={{ border:"1.5px solid var(--accent)", color:"var(--accent)", borderRadius:4, padding:"2px 8px", transform:"rotate(-3deg)", fontFamily:sans, fontSize:12, letterSpacing:"0.14em", textTransform:"uppercase" }}>Worn that day</span>}
+        {!compact && e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:12, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
+        {!compact && e.publishedAsReview && <span style={{ fontFamily:sans, fontSize:11, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:10, padding:"1px 8px" }}>Published as review</span>}
+        {!compact && e.shared && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:12, color:T.faint }}><Icon name="globe" size={10} color={T.faint}/>Shared</span>}
         {compact && <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:11, color:"var(--accent)" }}>Open page</span>}
         {!compact && onUpdate && !(typeof e.id === "number" && e.id > 1e12) && <button onClick={() => setEditing(true)} style={{ all:"unset", cursor:"pointer", marginLeft:"auto", fontFamily:sans, fontSize:11, color:T.mid, padding:"6px 2px" }}>Edit page</button>}
-        {!compact && onDelete && !ask && <button onClick={() => setAsk(true)} style={{ all:"unset", cursor:"pointer", marginLeft:onUpdate ? 8 : "auto", fontFamily:sans, fontSize:11, color:T.faint, padding:"6px 2px" }}>Remove page</button>}
+        {!compact && onDelete && !ask && <button onClick={() => setAsk(true)} style={{ all:"unset", cursor:"pointer", marginLeft:onUpdate ? 8 : "auto", fontFamily:sans, fontSize:12, color:T.faint, padding:"6px 2px" }}>Remove page</button>}
       </div>
       {ask && <div role="alert" style={{ marginTop:10, padding:"12px 14px", border:`1px solid ${T.rule}`, borderRadius:12, background:T.lift }}>
         <p style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.5, margin:"0 0 10px" }}>Remove this page? {(e.images && e.images.length) || e.audio ? "Its photos and voice memo go with it. " : ""}This can't be undone.</p>
@@ -6506,7 +6506,7 @@ function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userS
   return (
     <div>
       <div className="mos-pagehead">
-        <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.18em",color:T.mid,margin:"0 0 4px"}}>Personal record</p>
+        <p style={{fontFamily:sans,fontSize:12,textTransform:"uppercase",letterSpacing:"0.18em",color:T.mid,margin:"0 0 4px"}}>Personal record</p>
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>Scent Journal</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>What you reach for, and why. A record that becomes a mirror.</p>
       </div>
@@ -6523,7 +6523,7 @@ function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userS
         });
         return groups.map(g => (
           <section key={g.label} aria-label={g.label}>
-            <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 14px 4px" }}>
+            <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:12, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 14px 4px" }}>
               <span>{g.label} · {g.items.length} {g.items.length === 1 ? "page" : "pages"}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/>
             </p>
             <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill, minmax(min(100%, 300px), 1fr))", gap:14, marginBottom:22 }}>
@@ -6576,7 +6576,7 @@ function ComboPreview({ a, b, second }) {
   const shared = aa && ba ? aa.filter(x => ba.some(y => String(y.n).toLowerCase() === String(x.n).toLowerCase())).map(x => x.n) : [];
   const side = (f, acc, label) => (
     <div style={{ flex:"1 1 0", minWidth:0, textAlign:"center" }}>
-      <div style={{ display:"flex", justifyContent:"center" }}>{f ? <MiniBloom accords={acc || []} size={96}/> : <span aria-hidden="true" style={{ width:96, height:96, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:sans, fontSize:11, color:T.faint, textAlign:"center", padding:8, boxSizing:"border-box" }}>{label}</span>}</div>
+      <div style={{ display:"flex", justifyContent:"center" }}>{f ? <MiniBloom accords={acc || []} size={96}/> : <span aria-hidden="true" style={{ width:96, height:96, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:sans, fontSize:12, color:T.faint, textAlign:"center", padding:8, boxSizing:"border-box" }}>{label}</span>}</div>
       <p style={{ fontFamily:serif, fontSize:14, color:T.black, margin:"8px 0 0", lineHeight:1.2, overflowWrap:"anywhere" }}>{f ? f.name : ""}</p>
       {f && <p style={{ fontFamily:sans, fontSize:11.5, color:T.mid, margin:"2px 0 0" }}>{f.house}</p>}
     </div>
@@ -6769,7 +6769,7 @@ function PairDetail({ pair, saved, hideSave, busy, onClose, onSave, onImage, onO
       <div onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:24, padding:"22px 18px 20px", maxWidth:880, width:"100%", margin:"auto" }}>
         <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:6 }}>
           {day && <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{day.toUpperCase()}</span>}
-          <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
+          <span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
           <button onClick={onClose} aria-label="Close" style={{ marginLeft:"auto", ...ghostBtn, minHeight:36, padding:"0 14px" }}>Close</button>
         </div>
         <h2 style={{ fontFamily:serif, fontSize:"clamp(26px, 5vw, 38px)", fontWeight:400, color:T.black, margin:"6px 0 14px", lineHeight:1.2 }}>{p.a.name} <span style={{ color:"var(--accent)", fontStyle:"italic" }}>+</span> {p.b.name}</h2>
@@ -6847,7 +6847,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
                   style={{ position:"relative", overflow:"hidden", cursor:"pointer", flex:"0 0 min(86%, 340px)", scrollSnapAlign:"start", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:12 }}>
                     <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{(LAYER_DAYS[i] || "").toUpperCase()}</span>
-                    <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
+                    <span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
                   </div>
                   <div style={{ display:"flex", alignItems:"flex-start", justifyContent:"center", gap:6 }}>
                     {[p.a, p.b].map((f, j) => (
@@ -6856,7 +6856,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
                         <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center" }}>
                           <MiniBloom accords={f.accords} size={136}/>
                           <p style={{ fontFamily:serif, fontSize:19, color:T.ink, margin:"8px 0 0", textAlign:"center", lineHeight:1.25 }}>{f.name}</p>
-                          <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"3px 0 0", textAlign:"center", textTransform:"uppercase", letterSpacing:"0.06em" }}>{f.house}</p>
+                          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"3px 0 0", textAlign:"center", textTransform:"uppercase", letterSpacing:"0.06em" }}>{f.house}</p>
                           <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"4px 0 0", textAlign:"center", textTransform:"capitalize" }}>{nm(f)}</p>
                         </div>
                       </Fragment>
@@ -7016,7 +7016,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
           <div key={l.id} role="button" tabIndex={0} aria-label={`Open ${l.name}`} onClick={() => setPairView({ p:pairObj })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPairView({ p:pairObj }); } }}
             style={{ cursor:"pointer", overflow:"hidden", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
             <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
-              <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{l.date}</span>
+              <span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{l.date}</span>
               <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:11, padding:"3px 10px", borderRadius:12, background:l.isPublic ? "var(--accent)" : T.lift, color:l.isPublic ? "#fff" : T.mid, border:`1px solid ${l.isPublic ? "transparent" : T.rule}` }}>{l.isPublic ? "Public" : "Private"}</span>
             </div>
             <h3 style={{ fontFamily:serif, fontSize:24, fontWeight:400, color:T.black, margin:"0 0 12px", textAlign:"center", lineHeight:1.2 }}>{l.name}</h3>
@@ -7027,7 +7027,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
                   <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", alignItems:"center" }}>
                     {f.custom ? <div style={{ width:136, height:136, borderRadius:"50%", border:`1px dashed ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center" }}><Icon name={l.layerWith === "lotion" ? "lotion" : l.layerWith === "oil" ? "droplet" : "spray"} size={34} color={T.mid}/></div> : <MiniBloom accords={f.accords} size={136}/>}
                     <p style={{ fontFamily:serif, fontSize:18, color:T.ink, margin:"8px 0 0", textAlign:"center", lineHeight:1.25 }}>{f.name}</p>
-                    {f.house && <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"3px 0 0", textAlign:"center", textTransform:"uppercase", letterSpacing:"0.06em" }}>{f.house}</p>}
+                    {f.house && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"3px 0 0", textAlign:"center", textTransform:"uppercase", letterSpacing:"0.06em" }}>{f.house}</p>}
                   </div>
                 </Fragment>
               ))}
@@ -7135,11 +7135,11 @@ function IngredientGuide({ name, onBack, fragrances, onOpenFrag, backLabel = "Ba
   const noteRe = new RegExp("(^|[^a-z])(?:" + words + ")([^a-z]|$)");
   const lib = (fragrances || []).filter(f => f.notes && allNoteList(f.notes).some(n => noteRe.test(String(n.n).toLowerCase()))).slice(0, 12);
   const eyebrow = (num, text) => (
-    <p style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.2em", textTransform:"uppercase", color:T.mid, margin:"0 0 14px" }}><span style={{ color:T.accent, fontWeight:600 }}>{num}</span>&nbsp;&nbsp;{text}</p>
+    <p style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.2em", textTransform:"uppercase", color:T.mid, margin:"0 0 14px" }}><span style={{ color:T.accent, fontWeight:600 }}>{num}</span>&nbsp;&nbsp;{text}</p>
   );
   const fact = (label, value, wide) => (
     <div key={label} style={{ gridColumn:wide?"1 / -1":"auto", background:T.white, border:`1px solid ${T.rule}`, borderRadius:12, padding:"14px 16px" }}>
-      <p style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 5px" }}>{label}</p>
+      <p style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 5px" }}>{label}</p>
       <p style={{ fontFamily:serif, fontSize:"clamp(17px, 1.4vw, 20px)", color:T.black, margin:0, lineHeight:1.3 }}>{value}</p>
     </div>
   );
@@ -7188,7 +7188,7 @@ function IngredientGuide({ name, onBack, fragrances, onOpenFrag, backLabel = "Ba
             </div>
           : <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:0, lineHeight:1.6 }}>No fragrances in the library list {title.toLowerCase()} yet. As we add more, they will appear here.</p>}
       </div>}
-      <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"30px 0 0", lineHeight:1.6 }}>General reference. Sourcing and quality vary by producer and by year.</p>
+      <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"30px 0 0", lineHeight:1.6 }}>General reference. Sourcing and quality vary by producer and by year.</p>
     </div>
   );
 }
@@ -7282,7 +7282,7 @@ function StoreFinder({ onBack, onOpenBrand }) {
                     <div style={{ padding:"0 2px 18px" }}>
                       {cities.map(city => (
                         <div key={city} style={{ marginBottom:14 }}>
-                          {city && <p style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 8px" }}>{city}</p>}
+                          {city && <p style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"6px 0 8px" }}>{city}</p>}
                           <div className="mos-samples">
                             {items.filter(r => (r.city || "") === city).map(r => {
                               const site = safeUrl(r.website);
@@ -7293,7 +7293,7 @@ function StoreFinder({ onBack, onOpenBrand }) {
                                   <p style={{ fontFamily:sans, fontSize:11, color:T.accent, margin:"4px 0 0", letterSpacing:"0.04em" }}>{onOpenBrand && r.category === "House boutique" && r.house ? <button onClick={() => onOpenBrand({ name: r.house })} style={{ font:"inherit", letterSpacing:"inherit", color:"inherit", background:"none", border:"none", padding:0, cursor:"pointer", textDecoration:"underline", textUnderlineOffset:3 }}>{tag(r)}</button> : tag(r)}</p>
                                   {r.address && <p style={{ fontFamily:sans, fontSize:12, color:T.mid, lineHeight:1.5, margin:"8px 0 0" }}>{r.address}</p>}
                                   {r.notes && <p style={{ fontFamily:sans, fontSize:12, color:T.mid, lineHeight:1.5, margin:"6px 0 0", fontStyle:"italic" }}>{r.notes}</p>}
-                                  {r.needs_check && <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"6px 0 0" }}>Details not yet confirmed</p>}
+                                  {r.needs_check && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"6px 0 0" }}>Details not yet confirmed</p>}
                                   <div style={{ display:"flex", gap:16, marginTop:12 }}>
                                     {site && <a href={site} target="_blank" rel="noopener noreferrer" style={{ fontFamily:sans, fontSize:13, color:T.ink, textDecoration:"none", display:"inline-flex", alignItems:"center", gap:5, minHeight:32 }}>Website<ExtArrow size={11}/></a>}
                                     <a href={maps} target="_blank" rel="noopener noreferrer" style={{ fontFamily:sans, fontSize:13, color:T.ink, textDecoration:"none", display:"inline-flex", alignItems:"center", gap:5, minHeight:32 }}>Map<ExtArrow size={11}/></a>
@@ -7353,7 +7353,7 @@ function NotesBrowser({ onOpen, onTile, only, reverse }) {
   const tile = k => {
     const guide = INGREDIENTS[cap(k)] ? cap(k) : null;
     if (onTile) return <button key={k} onClick={() => onTile(k)} aria-label={`Fragrances with ${k}`} style={{ flex:"none", width:TILE_W, background:"none", border:"none", padding:0, cursor:"pointer", textAlign:"left", fontFamily:sans, scrollSnapAlign:"start" }}><NoteIllustration name={k} tile/></button>;
-    const inner = (<><NoteIllustration name={k} tile/><span style={{ display:"block", height:16, fontFamily:sans, fontSize:11, fontWeight:600, letterSpacing:"0.14em", textTransform:"uppercase", color:T.accent }}>{guide ? "Guide" : ""}</span></>);
+    const inner = (<><NoteIllustration name={k} tile/><span style={{ display:"block", height:16, fontFamily:sans, fontSize:12, fontWeight:600, letterSpacing:"0.14em", textTransform:"uppercase", color:T.accent }}>{guide ? "Guide" : ""}</span></>);
     const st = { flex:"none", width:TILE_W, textAlign:"left", fontFamily:sans, scrollSnapAlign:"start" };
     return guide
       ? <button key={k} onClick={() => onOpen(guide)} aria-label={`Open the ${guide} guide`} style={{ ...st, background:"none", border:"none", padding:0, cursor:"pointer" }}>{inner}</button>
@@ -7409,7 +7409,7 @@ function HowToUse({ onGo }) {
       </div>
       <p style={{ fontFamily:hand, fontSize:26, lineHeight:1.3, color:T.black, margin:"30px 0 6px" }}>We are not here to influence you. Trust your own nose.</p>
       <div style={{ margin:"22px 0 6px" }}>
-        <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px 2px" }}><span>Good to know</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/></p>
+        <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:12, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px 2px" }}><span>Good to know</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/></p>
         {HOWTO_QA.map(([q, a]) => (
           <details key={q} style={{ borderBottom:`1px solid ${T.rule}`, padding:"14px 2px" }}>
             <summary style={{ cursor:"pointer", fontFamily:serif, fontSize:18, color:T.black, listStyle:"none", display:"flex", justifyContent:"space-between", gap:12 }}>{q}<span aria-hidden="true" style={{ color:"var(--accent)", fontFamily:sans }}>+</span></summary>
@@ -7433,7 +7433,7 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand, onGo }) {
   return (
     <div>
       <div className="mos-pagehead">
-        <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.18em",color:T.mid,margin:"0 0 4px"}}>Education</p>
+        <p style={{fontFamily:sans,fontSize:12,textTransform:"uppercase",letterSpacing:"0.18em",color:T.mid,margin:"0 0 4px"}}>Education</p>
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>Learn</h2>
       </div>
       <DiscoverCircles items={LEARN_TABS.map(([k,l])=>({key:k,label:l,visual:circleFace(LEARN_HUE[k]||"pink",LEARN_ICON[k]||"book")}))} mode={tab} setMode={k=>{if(k!=="browse")setTab(k);}}/>
@@ -7493,9 +7493,9 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand, onGo }) {
             </div>
             <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,overflow:"hidden"}}>{g.items.map(card)}</div>
           </div>))}
-          <p style={{fontFamily:sans,fontSize:11,letterSpacing:"0.12em",textTransform:"uppercase",color:T.mid,margin:"0 0 8px"}}>Dates to be announced</p>
+          <p style={{fontFamily:sans,fontSize:12,letterSpacing:"0.12em",textTransform:"uppercase",color:T.mid,margin:"0 0 8px"}}>Dates to be announced</p>
           <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:14,overflow:"hidden"}}>{undated.map(card)}</div>
-          <p style={{fontFamily:sans,fontSize:10,color:T.faint,margin:"12px 0 0",lineHeight:1.5}}>Dates and places can change. Check each event's website before you plan a trip.</p>
+          <p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:"12px 0 0",lineHeight:1.5}}>Dates and places can change. Check each event's website before you plan a trip.</p>
         </div>;
       })()}
 
@@ -7521,7 +7521,7 @@ function LearnTab({ fragrances, onOpenFrag, onOpenBrand, onGo }) {
             <p style={{fontFamily:sans,fontSize:12,color:T.mid,lineHeight:1.65,margin:0}}>Ownership is one signal, not a verdict. Some conglomerate-owned houses have maintained exceptional quality. Others have drifted. The acquisition date is often the more telling data point, a house acquired recently may not yet show the effects, while one acquired a decade ago has a longer track record to judge.</p>
           </div>
         </div>
-        <p style={{fontFamily:sans,fontSize:11,color:T.faint,margin:0,lineHeight:1.6}}>Ownership data is maintained by the Memoir on Skin community and updated when changes occur. If you notice an error, use the Suggest feature to flag it.</p>
+        <p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:0,lineHeight:1.6}}>Ownership data is maintained by the Memoir on Skin community and updated when changes occur. If you notice an error, use the Suggest feature to flag it.</p>
       </div>}
       </div>
     </div>
@@ -7746,7 +7746,7 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
         {!submitted ? (
           <>
             <div style={{ marginBottom:32 }}>
-              <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, color:T.accent, textTransform:"uppercase", letterSpacing:"0.18em", margin:"0 0 12px" }}>Early access</p>
+              <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, color:T.accent, textTransform:"uppercase", letterSpacing:"0.18em", margin:"0 0 12px" }}>Early access</p>
               <h2 style={{ fontFamily:serif, fontSize:28, color:T.black, margin:"0 0 14px", letterSpacing:-0.6, lineHeight:1.2, fontWeight:400 }}>
                 Sample first. Remember always.
               </h2>
@@ -7782,7 +7782,7 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
               We'll reach out to <span style={{ color:T.black, fontWeight:500 }}>{email}</span> when your early access opens. We're releasing in small cohorts, expect to hear from us soon.
             </p>
             <div style={{ background:T.glass, backdropFilter:"blur(12px)", WebkitBackdropFilter:"blur(12px)", borderRadius:14, border:`1px solid ${T.rule}`, padding:"16px 20px", marginBottom:32, textAlign:"left" }}>
-              <p style={{ fontFamily:sans, fontSize:10, fontWeight:600, color:T.accent, textTransform:"uppercase", letterSpacing:"0.14em", margin:"0 0 6px" }}>While you wait</p>
+              <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, color:T.accent, textTransform:"uppercase", letterSpacing:"0.14em", margin:"0 0 6px" }}>While you wait</p>
               <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.65, margin:0 }}>Start thinking about which fragrances you own, which you've tried, and which you've been meaning to sample. You'll be able to log everything the moment you get in.</p>
             </div>
             <button onClick={onJoin} style={{ width:"100%", padding:"15px 0", borderRadius:14, background:T.glass, backdropFilter:"blur(12px)", WebkitBackdropFilter:"blur(12px)", border:`1px solid ${T.rule}`, color:T.black, fontSize:14, fontFamily:sans, fontWeight:500, cursor:"pointer" }}>I already have access, sign in</button>
@@ -7855,7 +7855,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
 
       <main>
         <section style={{ maxWidth:640, margin:"0 auto", padding:"36px 20px 56px", textAlign:"center" }}>
-          <p style={{ display:"inline-block", fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 22px" }}>Beta opening soon</p>
+          <p style={{ display:"inline-block", fontSize:12, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 22px" }}>Beta opening soon</p>
           <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(40px, 9vw, 68px)", lineHeight:1.05, letterSpacing:-1.4, color:T.black, margin:"0 0 18px" }}>Sample first. Remember always.</h1>
           <p style={{ fontSize:"clamp(16px, 2.4vw, 19px)", lineHeight:1.65, color:T.mid, margin:"0 auto 30px", maxWidth:480 }}>Try fragrances on your skin before you buy, and keep a record of what you wear. We are opening the beta to small groups, and we would love you to be one of them.</p>
 
@@ -7869,7 +7869,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
               </div>
               {error && <p role="alert" style={{ fontSize:13, color:T.bad, margin:"0 0 10px" }}>{error}</p>}
               <button onClick={submit} disabled={loading} style={ctaBtn(!loading)}>{loading ? "Joining…" : "Save my spot"}</button>
-              <p style={{ fontSize:12, color:T.faint, lineHeight:1.6, margin:"12px 0 0", textAlign:"center" }}>One email when your spot opens. Nothing else, and we never share it.</p>
+              <p style={{ fontSize:12, color:T.mid, lineHeight:1.6, margin:"12px 0 0", textAlign:"center" }}>One email when your spot opens. Nothing else, and we never share it.</p>
             </>) : (
               <div style={{ textAlign:"center", padding:"8px 0" }}>
                 <div style={{ width:52, height:52, borderRadius:"50%", background:"var(--accent)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
@@ -7908,7 +7908,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(230px, 1fr))", gap:14 }}>
             {STEPS.map(st => (
               <div key={st.n} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:20, padding:"22px 20px" }}>
-                <p style={{ fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:st.c, margin:"0 0 10px" }}>{st.n}</p>
+                <p style={{ fontSize:12, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:st.c, margin:"0 0 10px" }}>{st.n}</p>
                 <p style={{ fontFamily:serif, fontSize:22, lineHeight:1.2, color:T.black, margin:"0 0 8px" }}>{st.h}</p>
                 <p style={{ fontSize:14, color:T.mid, lineHeight:1.65, margin:0 }}>{st.b}</p>
               </div>
@@ -7943,7 +7943,7 @@ function AboutPage() {
         <a href="/?join=1" style={{ ...ghostBtn, minHeight:40, padding:"0 18px", fontSize:14, display:"inline-flex", alignItems:"center", textDecoration:"none" }}>Sign in</a>
       </header>
       <main style={{ maxWidth:680, margin:"0 auto", padding:"36px 20px 24px" }}>
-        <p style={{ fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:T.accent, margin:"0 0 14px" }}>A note from the founder</p>
+        <p style={{ fontSize:12, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:T.accent, margin:"0 0 14px" }}>A note from the founder</p>
         <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(34px, 6.5vw, 52px)", lineHeight:1.1, letterSpacing:-1, color:T.black, margin:"0 0 32px" }}>Why I built Memoir on Skin</h1>
         <img src="/about/sisi.jpg" alt="Sisi, founder of Memoir on Skin" onError={e => { e.currentTarget.style.display = "none"; }}
           style={{ display:"block", width:"100%", maxWidth:420, borderRadius:20, margin:"0 0 32px", border:`1px solid ${T.rule}` }}/>
@@ -8021,7 +8021,7 @@ function BetaSignupCard({ heading = "Join the beta list", note = "Just your firs
         </div>
         {error && <p role="alert" style={{ fontSize:13, color:T.bad, margin:"0 0 10px" }}>{error}</p>}
         <button onClick={submit} disabled={loading} style={ctaBtn(!loading)}>{loading ? "Joining…" : cta}</button>
-        <p style={{ fontSize:12, color:T.faint, lineHeight:1.6, margin:"12px 0 0", textAlign:"center" }}>One email when your spot opens. Nothing else, and we never share it.</p>
+        <p style={{ fontSize:12, color:T.mid, lineHeight:1.6, margin:"12px 0 0", textAlign:"center" }}>One email when your spot opens. Nothing else, and we never share it.</p>
       </>) : (
         <div style={{ textAlign:"center", padding:"8px 0" }}>
           <div style={{ width:52, height:52, borderRadius:"50%", background:"var(--accent)", display:"flex", alignItems:"center", justifyContent:"center", margin:"0 auto 14px" }}>
@@ -8159,12 +8159,12 @@ function BlackFridayGuide({ embedded = false }) {
     return (
             <article key={o.id} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:20, padding:"20px 18px", opacity:ended ? 0.7 : 1 }}>
               <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, margin:"0 0 10px", flexWrap:"wrap" }}>
-                <span style={{ fontSize:11, fontWeight:600, letterSpacing:"0.12em", textTransform:"uppercase", color:c.color, background:c.bg, borderRadius:20, padding:"5px 12px" }}>{st === "soon" && o.startsLabel ? `Starts ${o.startsLabel}` : c.label}</span>
+                <span style={{ fontSize:12, fontWeight:600, letterSpacing:"0.12em", textTransform:"uppercase", color:c.color, background:c.bg, borderRadius:20, padding:"5px 12px" }}>{st === "soon" && o.startsLabel ? `Starts ${o.startsLabel}` : c.label}</span>
                 <span style={{ fontSize:12, color:T.mid }}>{o.dates}</span>
               </div>
               <h2 style={{ fontFamily:serif, fontWeight:400, fontSize:28, letterSpacing:-0.5, color:T.black, margin:"0 0 2px" }}>{o.name}</h2>
               <p style={{ fontSize:13, color:T.mid, margin:"0 0 12px" }}>{o.tier ? o.tier + " · " : ""}{o.kind}</p>
-              {o.blackOwned && <p style={{ margin:"-4px 0 12px" }}><span style={{ display:"inline-block", fontSize:11, fontWeight:600, letterSpacing:"0.12em", textTransform:"uppercase", color:"var(--accent)", border:"1px solid var(--accent)", borderRadius:20, padding:"4px 11px" }}>Black-owned</span></p>}
+              {o.blackOwned && <p style={{ margin:"-4px 0 12px" }}><span style={{ display:"inline-block", fontSize:12, fontWeight:600, letterSpacing:"0.12em", textTransform:"uppercase", color:"var(--accent)", border:"1px solid var(--accent)", borderRadius:20, padding:"4px 11px" }}>Black-owned</span></p>}
               <p style={{ fontFamily:serif, fontSize:22, lineHeight:1.25, color:T.black, margin:"0 0 6px" }}>{o.deal}</p>
               <p style={{ fontSize:14, color:T.mid, lineHeight:1.65, margin:"0 0 12px" }}>{o.terms}</p>
               <p style={{ fontSize:12, color:T.faint, margin:"0 0 12px" }}>Source: {o.via}</p>
@@ -8203,7 +8203,7 @@ function BlackFridayGuide({ embedded = false }) {
   return (
     <div>
       <div style={{ textAlign:embedded ? "left" : "center", margin:embedded ? "0 0 22px" : "0 0 26px" }}>
-        <p style={{ display:"inline-block", fontSize:11, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 18px" }}>Black Friday 2026</p>
+        <p style={{ display:"inline-block", fontSize:12, fontWeight:600, letterSpacing:"0.16em", textTransform:"uppercase", color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 18px" }}>Black Friday 2026</p>
         <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(38px, 8vw, 60px)", lineHeight:1.05, letterSpacing:-1.2, color:T.black, margin:"0 0 14px" }}>Black Friday sales.</h1>
         <p style={{ fontSize:"clamp(15px, 2.2vw, 18px)", lineHeight:1.65, color:T.mid, margin:embedded ? "0 0 4px" : "0 auto", maxWidth:520 }}>Niche &amp; indie sales, each with a link straight to the brand.</p>
       </div>
@@ -8379,7 +8379,7 @@ function BrandSubmitPage() {
   return (
     <div style={wrap}>
       <a href="/" aria-label="Memoir on Skin home" style={{ textDecoration:"none" }}><Wordmark size={26}/></a>
-      <p style={{ fontFamily:sans, fontSize:11, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"34px 0 6px" }}>For brands</p>
+      <p style={{ fontFamily:sans, fontSize:12, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.18em", color:T.accent, margin:"34px 0 6px" }}>For brands</p>
       <h1 style={{ fontFamily:serif, fontSize:"clamp(32px, 4.4vw, 52px)", fontWeight:400, letterSpacing:-0.8, color:T.black, margin:"0 0 12px", lineHeight:1.1 }}>Add your house to Memoir on Skin</h1>
       <p style={{ fontFamily:sans, fontSize:15, color:T.mid, lineHeight:1.7, margin:"0 0 10px" }}>Memoir on Skin is a scent journal and sample-first guide to niche and indie fragrance. Members are sent to your website first for discovery sets and samples. Tell us about your house and every fragrance, and upload your own bottle images. No account needed.</p>
       <p style={{ fontFamily:sans, fontSize:13, color:T.faint, lineHeight:1.6, margin:"0 0 36px" }}>A person reviews every submission before anything is published. Some links on our site may be affiliate links; it never affects what we feature.</p>
@@ -8434,7 +8434,7 @@ function BrandSubmitPage() {
         {fr.map((f, i) => (
           <div key={f.k} style={{ background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:18, marginBottom:16 }}>
             <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:14 }}>
-              <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", textTransform:"uppercase", color:T.mid, fontWeight:600 }}>Fragrance {i + 1}</span>
+              <span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.14em", textTransform:"uppercase", color:T.mid, fontWeight:600 }}>Fragrance {i + 1}</span>
               {fr.length > 1 && <button type="button" onClick={() => setFr(p => p.filter((_, j) => j !== i))} style={{ background:"none", border:"none", color:T.mid, fontFamily:sans, fontSize:13, cursor:"pointer", textDecoration:"underline" }}>Remove</button>}
             </div>
             <FormField label="Fragrance name" req>{inp(f, (k, v) => setF(i, k, v), "name", "e.g. Tobacco Oud")}</FormField>
@@ -8567,7 +8567,7 @@ function ModerationAdmin() {
       {(rows || []).map(f => (
         <div key={f.id} style={{ background:T.white, border:`1px solid ${f.action === "block" ? T.rule : "var(--accent)"}`, borderRadius:14, padding:16, marginBottom:10 }}>
           <div style={{ display:"flex", gap:8, alignItems:"center", flexWrap:"wrap", marginBottom:8 }}>
-            <span style={{ fontSize:11, fontWeight:700, letterSpacing:"0.08em", textTransform:"uppercase", padding:"3px 9px", borderRadius:10, background:f.action === "block" ? T.lift : "var(--accent)", color:f.action === "block" ? T.mid : "#fff" }}>{f.action === "block" ? "Blocked" : "Flagged"}</span>
+            <span style={{ fontSize:12, fontWeight:700, letterSpacing:"0.08em", textTransform:"uppercase", padding:"3px 9px", borderRadius:10, background:f.action === "block" ? T.lift : "var(--accent)", color:f.action === "block" ? T.mid : "#fff" }}>{f.action === "block" ? "Blocked" : "Flagged"}</span>
             <span style={{ fontSize:13, color:T.ink }}>{kindLabel[f.kind] || f.kind}{f.username ? " · @" + f.username : ""} · {new Date(f.created_at).toLocaleString()}</span>
             {Number(f.strikes) > 1 && <span style={{ fontSize:12, color:T.mid }}>{Number(f.strikes)} in 30 days</span>}
             {f.muted && <span style={{ fontSize:12, color:T.bad }}>Muted</span>}
@@ -8624,7 +8624,7 @@ function BrandSubmissionsAdmin() {
         <div key={s.id} style={row}>
           <div style={{ display:"flex", justifyContent:"space-between", gap:10, alignItems:"baseline", flexWrap:"wrap" }}>
             <p style={{ fontFamily:serif, fontSize:18, color:T.ink, margin:0 }}>{s.house.name}</p>
-            <span style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:s.status === "new" ? "var(--accent)" : T.mid, fontWeight:600 }}>{s.status}</span>
+            <span style={{ fontSize:12, letterSpacing:"0.12em", textTransform:"uppercase", color:s.status === "new" ? "var(--accent)" : T.mid, fontWeight:600 }}>{s.status}</span>
           </div>
           <p style={{ fontSize:12, color:T.mid, margin:"4px 0 10px" }}>{new Date(s.created_at).toLocaleString()} · {(s.fragrances || []).length} fragrance{(s.fragrances || []).length === 1 ? "" : "s"} · {s.contact.name} · <a href={`mailto:${s.contact.email}`} style={{ color:T.mid }}>{s.contact.email}</a></p>
           <button onClick={() => expand(s)} style={{ ...ghostBtn, minHeight:38, fontSize:13, padding:"0 16px" }}>{open === s.id ? "Hide details" : "View details"}</button>
@@ -8658,7 +8658,7 @@ function BrandSubmissionsAdmin() {
         <div key={g.id} style={row}>
           <div style={{ display:"flex", justifyContent:"space-between", gap:10, alignItems:"baseline", flexWrap:"wrap" }}>
             <p style={{ fontFamily:serif, fontSize:18, color:T.ink, margin:0 }}>{sugTitle(g)}</p>
-            <span style={{ fontSize:11, letterSpacing:"0.12em", textTransform:"uppercase", color:g.status === "new" ? "var(--accent)" : T.mid, fontWeight:600 }}>{g.status}</span>
+            <span style={{ fontSize:12, letterSpacing:"0.12em", textTransform:"uppercase", color:g.status === "new" ? "var(--accent)" : T.mid, fontWeight:600 }}>{g.status}</span>
           </div>
           <p style={{ fontSize:12, color:T.mid, margin:"4px 0 10px" }}>{SUG_LABEL[g.kind] || g.kind}{g.payload && g.payload.entry ? " · " + g.payload.entry : ""} · {new Date(g.created_at).toLocaleString()}{g.username ? " · @" + g.username : ""}</p>
           <button onClick={() => setSugOpen(o => o === g.id ? null : g.id)} style={{ ...ghostBtn, minHeight:38, fontSize:13, padding:"0 16px" }}>{sugOpen === g.id ? "Hide details" : "View details"}</button>
@@ -8725,7 +8725,7 @@ function InviteAdmin() {
   return (
     <div style={{ maxWidth:560, margin:"0 auto", padding:"32px 20px 80px", fontFamily:sans, color:T.ink }}>
       <p style={{ margin:"0 0 14px" }}><a href="/" style={{ fontSize:14, color:T.mid }}>← Back to Admin</a></p>
-      <p style={{ fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px" }}>Owner</p>
+      <p style={{ fontSize:12, letterSpacing:"0.14em", textTransform:"uppercase", color:T.mid, margin:"0 0 6px" }}>Owner</p>
       <h1 style={{ fontFamily:serif, fontSize:32, fontWeight:400, margin:"0 0 20px", color:T.black }}>Invite codes</h1>
       <div style={{ border:`1px solid ${T.rule}`, borderRadius:12, padding:"14px 16px", marginBottom:18, display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, background:isOpen ? T.lift : "transparent" }}>
         <div>
@@ -8968,7 +8968,7 @@ function LoginScreen({ onWaitlist }) {
       <div style={{ width:"100%", maxWidth:400 }}>
         <div style={{ textAlign:"center", marginBottom:40 }}>
           <Logo stacked size={17} align="center"/>
-          <p style={{ fontFamily:sans, fontSize:9, color:T.faint, textTransform:"uppercase", letterSpacing:"0.18em", margin:0 }}>Fragrance Journal</p>
+          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, textTransform:"uppercase", letterSpacing:"0.18em", margin:0 }}>Fragrance Journal</p>
         </div>
 
         <div style={{ background:T.lift, borderRadius:12, padding:4, display:"flex", marginBottom:24 }}>
@@ -8990,7 +8990,7 @@ function LoginScreen({ onWaitlist }) {
 
         <div style={{ display:"flex", alignItems:"center", gap:12, marginBottom:20 }}>
           <div style={{ flex:1, height:1, background:T.rule }}/>
-          <span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>or</span>
+          <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>or</span>
           <div style={{ flex:1, height:1, background:T.rule }}/>
         </div>
         </>)}
@@ -9002,7 +9002,7 @@ function LoginScreen({ onWaitlist }) {
               <input value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="Your name" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
               <div>
                 <input value={username} onChange={e => { setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g,"")); setError(""); }} placeholder="Username (e.g. scenthunter_uk)" style={inp} maxLength={20} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
-                <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"5px 0 0" }}>Letters, numbers, underscores. 3–20 characters. Publicly visible.</p>
+                <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"5px 0 0" }}>Letters, numbers, underscores. 3–20 characters. Publicly visible.</p>
               </div>
               <CountryPicker value={country} onChange={setCountry}/>
             </>
@@ -9091,15 +9091,15 @@ function OnboardingScreen({ onComplete }) {
       <div style={{ width:"100%", maxWidth:400 }}>
         <div style={{ textAlign:"center", marginBottom:36 }}>
           <Logo stacked size={17} align="center"/>
-          <p style={{ fontFamily:sans, fontSize:9, color:T.faint, textTransform:"uppercase", letterSpacing:"0.18em", margin:0 }}>Fragrance Journal</p>
+          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, textTransform:"uppercase", letterSpacing:"0.18em", margin:0 }}>Fragrance Journal</p>
         </div>
-        <p style={{ fontFamily:sans, fontSize:9, color:T.mid, textTransform:"uppercase", letterSpacing:"0.14em", margin:"0 0 10px" }}>One last step</p>
+        <p style={{ fontFamily:sans, fontSize:12, color:T.mid, textTransform:"uppercase", letterSpacing:"0.14em", margin:"0 0 10px" }}>One last step</p>
         <h2 style={{ fontFamily:serif, fontSize:24, color:T.black, margin:"0 0 6px", fontWeight:"normal" }}>Set up your profile</h2>
         <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.65, margin:"0 0 28px" }}>Your username is how the community will know you. Choose carefully, it's how your reviews and layering combos are credited.</p>
         <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:14 }}>
           <div>
             <input value={username} onChange={e => { setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, "")); setError(""); }} placeholder="Username (e.g. scenthunter_uk)" style={inp} maxLength={20}/>
-            <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"5px 0 0" }}>Letters, numbers, underscores. 3–20 characters.</p>
+            <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"5px 0 0" }}>Letters, numbers, underscores. 3–20 characters.</p>
           </div>
           <CountryPicker value={country} onChange={setCountry}/>
         </div>
@@ -9108,7 +9108,7 @@ function OnboardingScreen({ onComplete }) {
         <button onClick={handleDone} disabled={loading} style={{ width:"100%", padding:"15px 0", borderRadius:12, background:loading?T.faint:T.black, border:"none", color:T.white, fontSize:14, fontFamily:sans, fontWeight:600, cursor:loading?"not-allowed":"pointer", marginBottom:12 }}>
           {loading ? "Saving…" : "Complete setup"}
         </button>
-        <p style={{ fontFamily:sans, fontSize:11, color:T.faint, textAlign:"center", margin:0 }}>You can update this anytime from your profile.</p>
+        <p style={{ fontFamily:sans, fontSize:12, color:T.faint, textAlign:"center", margin:0 }}>You can update this anytime from your profile.</p>
       </div>
     </div>
   );
@@ -9199,7 +9199,7 @@ function ProfileEditor({ user, onCancel, onSaved }) {
     <div>
       <p style={{ ...FLABEL, margin:"0 0 6px" }}>Bio</p>
       <textarea value={bio} onChange={e => setBio(e.target.value.slice(0, 280))} rows={4} placeholder="A line or two about your nose." style={{ ...FIELD, padding:"12px 14px", lineHeight:1.5, resize:"vertical" }}/>
-      <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"4px 0 18px", textAlign:"right" }}>{bio.length} / 280</p>
+      <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"4px 0 18px", textAlign:"right" }}>{bio.length} / 280</p>
       <p style={{ ...FLABEL, margin:"0 0 6px" }}>Country</p>
       <CountryPicker value={country} onChange={setCountry} style={{ marginBottom:18 }}/>
       <label style={{ display:"flex", alignItems:"flex-start", gap:12, padding:"12px 14px", border:`1px solid ${T.rule}`, borderRadius:12, cursor:"pointer", marginBottom:6 }}>
@@ -9303,7 +9303,7 @@ function ProfilePosts({ username, isSelf, onSearch, onOpenProfile, onOpenFrag })
       {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, padding:"16px 0", margin:0 }}>Loading…</p>}
       {rows && rows.length === 0 && (
         <div style={{ textAlign:"center", padding:"32px 0" }}>
-          <p style={{ fontFamily:serif, fontSize:18, color:T.faint, margin:"0 0 8px" }}>Nothing shared yet</p>
+          <p style={{ fontFamily:serif, fontSize:18, color:T.mid, margin:"0 0 8px" }}>Nothing shared yet</p>
           <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0 }}>Posts will appear here.</p>
         </div>
       )}
@@ -9484,7 +9484,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
             <div style={{ minWidth:0, flex:1 }}>
               <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:4 }}>
                 <span style={{ fontFamily:sans, fontWeight:700, fontSize:"clamp(26px, 7vw, 36px)", color:T.black, letterSpacing:-0.8, lineHeight:1.1, overflowWrap:"anywhere" }}>{member.name || "@" + member.username}</span>
-                {isSillage && <span style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"2px 7px", borderRadius:10, border:`1px solid ${T.rule}` }}>Official</span>}
+                {isSillage && <span style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"2px 7px", borderRadius:10, border:`1px solid ${T.rule}` }}>Official</span>}
               </div>
               {(member.name || (!isSillage && member.country && !(member.isFounder || member.isTopContributor))) && (
                 <div style={{ fontFamily:sans, fontSize:16, color:T.mid }}>
@@ -9640,7 +9640,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
               {(SILLAGE_ACCOUNT.posts || []).map((p, i) => (
                 <div key={i} style={{ paddingBottom:20, marginBottom:20, borderBottom:i < SILLAGE_ACCOUNT.posts.length-1 ? `1px solid ${T.lift}` : "none" }}>
                   <p style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.75, margin:"0 0 6px" }}>{p.text}</p>
-                  <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:0 }}>{p.date}</p>
+                  <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:0 }}>{p.date}</p>
                 </div>
               ))}
             </div>
@@ -9654,11 +9654,11 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:6 }}>
                       <span style={{ fontFamily:serif, fontSize:14, color:T.black }}>Memoir on Skin</span>
-                      <span style={{ fontFamily:sans, fontSize:9, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"1px 6px", borderRadius:8, border:`1px solid ${T.rule}` }}>Official</span>
+                      <span style={{ fontFamily:sans, fontSize:12, textTransform:"uppercase", letterSpacing:"0.1em", color:T.faint, background:T.lift, padding:"1px 6px", borderRadius:8, border:`1px solid ${T.rule}` }}>Official</span>
                     </div>
-                    <span style={{ fontFamily:sans, fontSize:11, color:T.faint }}>@memoir</span>
+                    <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>@memoir</span>
                   </div>
-                  <span style={{ fontFamily:sans, fontSize:10, color:T.faint }}>Always following</span>
+                  <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>Always following</span>
                 </div>
               )}
               {list === null && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, padding:"16px 0", margin:0 }}>Loading…</p>}
@@ -9674,7 +9674,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                   <div style={{ width:40, height:40, borderRadius:"50%", background:T.black, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:600, color:T.white, fontFamily:sans, flexShrink:0 }}>{(m.username||"?").slice(0,2).toUpperCase()}</div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <span style={{ fontFamily:serif, fontSize:14, color:T.black }}>@{m.username}</span>{m.country && <span style={{ marginLeft:6, fontSize:13 }}>{countryFlag(m.country)}</span>}
-                    {m.bio && <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{m.bio}</p>}
+                    {m.bio && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{m.bio}</p>}
                   </div>
                 </div>
               ))}
@@ -9710,13 +9710,13 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                   <div key={i} style={{ marginBottom:12, padding:16, background:T.lift, borderRadius:14, border:`1px solid ${T.rule}` }}>
                     <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:10 }}>
                       <p style={{ fontFamily:serif, fontSize:16, color:T.black, margin:0 }}>{l.name}</p>
-                      <span style={{ fontFamily:sans, fontSize:10, color:T.mid }}>{l.ratio}</span>
+                      <span style={{ fontFamily:sans, fontSize:11, color:T.mid }}>{l.ratio}</span>
                     </div>
                     <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:10, flexWrap:"wrap" }}>
                       {l.frags.map((frag, fi) => (
                         <span key={fi} style={{ display:"flex", alignItems:"center", gap:4 }}>
                           <span style={{ fontFamily:sans, fontSize:12, padding:"4px 10px", borderRadius:20, background:fi===0?T.black:T.white, color:fi===0?T.white:T.ink, border:`1px solid ${fi===0?T.black:T.rule}` }}>{frag}</span>
-                          {fi < l.frags.length - 1 && <span style={{ color:T.faint, fontSize:11 }}>+</span>}
+                          {fi < l.frags.length - 1 && <span style={{ color:T.faint, fontSize:12 }}>+</span>}
                         </span>
                       ))}
                     </div>
@@ -9741,19 +9741,19 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                   return (
                     <div key={f.id} onClick={() => { onOpenFrag && onOpenFrag(f.id); }} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.rule}`, cursor:"pointer" }}>
                       <div style={{ width:38, height:38, borderRadius:9, background:T.lift, border:`1px solid ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                        <span style={{ fontFamily:serif, fontSize:10, color:T.ink }}>{f.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
+                        <span style={{ fontFamily:serif, fontSize:11, color:T.ink }}>{f.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
                       </div>
                       <div style={{ flex:1, minWidth:0 }}>
                         <div style={{ display:"flex", alignItems:"center", gap:6 }}>
                           <p style={{ fontFamily:serif, fontSize:14, color:T.black, margin:0 }}>{f.name}</p>
                           {isShared && (
-                            <span style={{ fontFamily:sans, fontSize:9, padding:"1px 6px", borderRadius:10, background:T.press, color:T.mid }}>you both</span>
+                            <span style={{ fontFamily:sans, fontSize:11, padding:"1px 6px", borderRadius:10, background:T.press, color:T.mid }}>you both</span>
                           )}
                         </div>
                         <p style={{ fontFamily:sans, fontSize:11, color:T.mid, margin:"2px 0 0" }}>{f.house}</p>
                       </div>
                       {st && (
-                        <span style={{ fontFamily:sans, fontSize:9, color:T.mid, textAlign:"right", flexShrink:0 }}>{st.label.split("—")[0].trim()}</span>
+                        <span style={{ fontFamily:sans, fontSize:11, color:T.mid, textAlign:"right", flexShrink:0 }}>{st.label.split("—")[0].trim()}</span>
                       )}
                     </div>
                   );
@@ -9786,15 +9786,15 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                     return (
                       <div key={f.id} onClick={() => { onOpenFrag && onOpenFrag(f.id); }} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.rule}`, cursor:"pointer" }}>
                         <div style={{ width:38, height:38, borderRadius:9, background:T.lift, border:`1px solid ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
-                          <span style={{ fontFamily:serif, fontSize:10, color:T.ink }}>{f.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
+                          <span style={{ fontFamily:serif, fontSize:11, color:T.ink }}>{f.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
                         </div>
                         <div style={{ flex:1 }}>
                           <p style={{ fontFamily:serif, fontSize:14, color:T.black, margin:"0 0 2px" }}>{f.name}</p>
                           <p style={{ fontFamily:sans, fontSize:11, color:T.mid, margin:0 }}>{f.house}</p>
                         </div>
                         <div style={{ display:"flex", flexDirection:"column", alignItems:"flex-end", gap:3 }}>
-                          {myReaction && <span style={{ fontFamily:sans, fontSize:9, color:T.mid }}>You: {myReaction}</span>}
-                          {theirReaction && <span style={{ fontFamily:sans, fontSize:9, color:T.mid }}>They: {theirReaction}</span>}
+                          {myReaction && <span style={{ fontFamily:sans, fontSize:11, color:T.mid }}>You: {myReaction}</span>}
+                          {theirReaction && <span style={{ fontFamily:sans, fontSize:11, color:T.mid }}>They: {theirReaction}</span>}
                         </div>
                       </div>
                     );
@@ -10409,7 +10409,7 @@ export default function SillageApp() {
               </button>
               <button onClick={() => setNotifOpen(true)} title="Notifications" aria-label={bellCount > 0 ? "Notifications, " + bellCount + " new" : "Notifications"} style={{ position:"relative", width:"var(--ctl)", height:"var(--ctl)", borderRadius:"50%", padding:0, background:T.white, border:`1px solid ${T.rule}`, cursor:"pointer", flexShrink:0, display:"flex", alignItems:"center", justifyContent:"center" }}>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ color:T.ink, display:"block" }}><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
-                {bellCount > 0 && <span aria-hidden="true" style={{ position:"absolute", top:-3, right:-3, minWidth:17, height:17, padding:"0 4px", boxSizing:"border-box", borderRadius:9, background:"var(--tangerine)", color:"var(--on-tang)", fontFamily:sans, fontSize:10, fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", lineHeight:1 }}>{bellCount > 9 ? "9+" : bellCount}</span>}
+                {bellCount > 0 && <span aria-hidden="true" style={{ position:"absolute", top:-3, right:-3, minWidth:17, height:17, padding:"0 4px", boxSizing:"border-box", borderRadius:9, background:"var(--tangerine)", color:"var(--on-tang)", fontFamily:sans, fontSize:11, fontWeight:700, display:"flex", alignItems:"center", justifyContent:"center", lineHeight:1 }}>{bellCount > 9 ? "9+" : bellCount}</span>}
               </button>
               <button
                 onClick={() => currentUser && openProfile(currentUser.username)}
@@ -10449,7 +10449,7 @@ export default function SillageApp() {
         {NAV.map(({ tab, icon }) => {
           const on = activeTab === tab;
           return (
-            <button key={tab} onClick={() => setActiveTab(tab)} aria-current={on ? "page" : undefined} style={{ flex:1, position:"relative", display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"7px 0 1px", background:"none", border:"none", cursor:"pointer", fontFamily:sans, fontSize:10, fontWeight:on?600:500, color:on?T.accent:T.mid }}>
+            <button key={tab} onClick={() => setActiveTab(tab)} aria-current={on ? "page" : undefined} style={{ flex:1, position:"relative", display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"7px 0 1px", background:"none", border:"none", cursor:"pointer", fontFamily:sans, fontSize:11, fontWeight:on?600:500, color:on?T.accent:T.mid }}>
               {on && <span style={{ position:"absolute", top:-9, width:26, height:2, background:T.accent }}/>}
               <Icon name={icon} size={22} color={on?T.accent:T.mid}/>
               <span>{tab}</span>
