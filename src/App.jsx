@@ -6217,10 +6217,11 @@ function LayerMini({ frags, fragrances, w = 46, h = 46 }) {
   );
 }
 // Month calendar of what you wore: the bottle for a wear, the layering card for a layering combo.
-function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDeleteWear, onDeleteLayerWear }) {
+function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDeleteWear, onDeleteLayerWear, onDeleteEntry, onUpdateEntry }) {
   const now = new Date();
   const [ym, setYm] = useState({ y:now.getFullYear(), m:now.getMonth() });
   const [sel, setSel] = useState(todayISO());
+  const [openDay, setOpenDay] = useState(null);
   const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const iso = (y, m, d) => `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
   const byDay = {};
@@ -6260,7 +6261,7 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
           const nEnt = e && e.n ? e.n : [];
           if (!items.length && nEnt.length) items.push({ t:"w", x:{ fragId:nEnt[0].fragId } });
           return (
-            <button key={i} onClick={() => setSel(k)} aria-label={`${MN[ym.m]} ${d}${items.length ? `, ${items.length} logged` : ""}${nEnt.length ? ", diary entry" : ""}`} aria-pressed={on}
+            <button key={i} onClick={() => { setSel(k); const dd = byDay[k]; if (dd && (dd.w.length || dd.l.length || (dd.n && dd.n.length))) setOpenDay(k); }} aria-label={`${MN[ym.m]} ${d}${items.length ? `, ${items.length} logged` : ""}${nEnt.length ? ", diary entry" : ""}`} aria-pressed={on}
               style={{ position:"relative", minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:dayHex(e) ? `radial-gradient(110% 90% at 50% 30%, ${dayHex(e)}40 0%, transparent 75%), ${T.white}` : T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
               <span style={{ fontFamily:sans, fontSize:11, color:today ? "var(--accent)" : T.faint, fontWeight:today ? 700 : 400, alignSelf:"flex-start", paddingLeft:4 }}>{d}</span>
               {nEnt.length > 0 && <span aria-hidden="true" style={{ position:"absolute", top:3, right:5, fontSize:13, lineHeight:1, color:"var(--accent)" }}>✎</span>}
@@ -6274,35 +6275,10 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
       </div>
       <div style={{ marginTop:14, padding:"0 4px" }}>
         <p style={{ fontFamily:sans, fontSize:11, textTransform:"uppercase", letterSpacing:"0.14em", color:T.mid, margin:"0 0 8px" }}>{new Date(sel + "T12:00:00").toLocaleDateString("en-US", { weekday:"long", month:"long", day:"numeric" })}</p>
-        {dayN.map(en => (
-          <div key={en.id} style={{ display:"flex", alignItems:"flex-start", gap:12, padding:"8px 0", borderBottom:`1px solid ${T.rule}` }}>
-            <span aria-hidden="true" style={{ width:52, textAlign:"center", fontSize:22, color:"var(--accent)", lineHeight:"30px" }}>✎</span>
-            <div style={{ flex:1, minWidth:0 }}>
-              <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0 }}>{en.fragName}</p>
-              <p style={{ fontFamily:hand, fontSize:19, lineHeight:1.3, color:T.mid, margin:"2px 0 0", overflowWrap:"anywhere" }}>{en.text || "Diary entry"}</p>
-            </div>
-          </div>))}
-        {!day.w.length && !day.l.length && !dayN.length && <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing logged. Log a wear on a fragrance page, or tap "I wore this" on a layering combo.</p>}
-        {day.l.map(l => (
-          <div key={l.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"8px 0", borderBottom:`1px solid ${T.rule}` }}>
-            <LayerMini frags={l.frags} fragrances={fragrances} w={64} h={52}/>
-            <div style={{ flex:1, minWidth:0 }}>
-              <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0 }}>{l.name || (l.frags || []).join(" + ")}</p>
-              <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0" }}>Layering combo</p>
-            </div>
-            <button onClick={() => onDeleteLayerWear && onDeleteLayerWear(l.id)} aria-label="Remove this layering wear" style={{ background:"none", border:"none", color:T.faint, fontSize:14, cursor:"pointer", padding:6 }}>✕</button>
-          </div>
-        ))}
-        {day.w.map(w => { const f = fragOf(w.fragId); return (
-          <div key={w.id} style={{ display:"flex", alignItems:"center", gap:12, padding:"8px 0", borderBottom:`1px solid ${T.rule}` }}>
-            <span style={{ width:52, display:"flex", justifyContent:"center" }}>{bottle(f, 44)}</span>
-            <button onClick={() => f && onOpenFrag && onOpenFrag(f.id)} style={{ all:"unset", cursor:f ? "pointer" : "default", flex:1, minWidth:0 }}>
-              <p style={{ fontFamily:serif, fontSize:16, color:T.ink, margin:0 }}>{f ? f.name : "A fragrance"}</p>
-              <p style={{ fontFamily:sans, fontSize:11, color:T.faint, margin:"2px 0 0" }}>{f ? f.house : ""}{w.rating ? ` · ${"★".repeat(w.rating)}` : ""}</p>
-            </button>
-            <button onClick={() => onDeleteWear && onDeleteWear(w.id)} aria-label="Remove this wear" style={{ background:"none", border:"none", color:T.faint, fontSize:14, cursor:"pointer", padding:6 }}>✕</button>
-          </div>); })}
+        {(day.w.length || day.l.length || dayN.length) ? <button onClick={() => setOpenDay(sel)} style={{ ...ghostBtn, width:"100%", minHeight:46 }}>Open this day · {[day.w.length ? `${new Set(day.w.map(w => w.fragId)).size} worn` : "", day.l.length ? `${day.l.length} layered` : "", dayN.length ? `${dayN.length} diary page${dayN.length !== 1 ? "s" : ""}` : ""].filter(Boolean).join(" · ")}</button>
+          : <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:0, lineHeight:1.6 }}>Nothing logged. Log a wear on a fragrance page, or tap "I wore this" on a layering combo.</p>}
       </div>
+      {openDay && <DaySheet iso={openDay} day={byDay[openDay] || { w:[], l:[] }} fragOf={fragOf} fragrances={fragrances} onClose={() => setOpenDay(null)} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear} onDeleteEntry={onDeleteEntry} onUpdateEntry={onUpdateEntry}/>}
     </div>
   );
 }
@@ -6375,6 +6351,69 @@ function JournalAudio({ path }) {
       {url ? <audio controls preload="metadata" src={url} style={{ width:"100%", height:38, colorScheme:"dark" }}/> : <span style={{ display:"block", height:38 }}/>}
     </div>
   );
+}
+// One day, laid out as a page: what you wore (as many fragrances as you tried), what you layered, and the diary pages you wrote.
+function DaySheet({ iso, day, fragOf, fragrances, onClose, onOpenFrag, onDeleteWear, onDeleteLayerWear, onDeleteEntry, onUpdateEntry }) {
+  useEffect(() => { const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; const k = ev => { if (ev.key === "Escape") onClose(); }; window.addEventListener("keydown", k); return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", k); }; }, []);
+  const d = diaryDate(iso);
+  const wears = day.w || [], layers = day.l || [], pages = day.n || [];
+  const distinct = new Set(wears.map(w => w.fragId)).size;
+  const bits = [];
+  if (wears.length) bits.push(`${distinct} fragrance${distinct !== 1 ? "s" : ""} worn`);
+  if (layers.length) bits.push(`${layers.length} layered`);
+  if (pages.length) bits.push(`${pages.length} diary page${pages.length !== 1 ? "s" : ""}`);
+  const head = t => <p style={{ display:"flex", alignItems:"center", gap:12, fontFamily:sans, fontSize:11, letterSpacing:"0.16em", textTransform:"uppercase", color:T.mid, margin:"22px 0 12px 2px" }}><span>{t}</span><span aria-hidden="true" style={{ flex:1, height:1, background:T.rule }}/></p>;
+  const pill = t => <span key={t} style={{ fontFamily:sans, fontSize:11, color:T.mid, border:`1px solid ${T.rule}`, borderRadius:12, padding:"2px 9px", background:"rgba(255,255,255,0.04)" }}>{t}</span>;
+  const x = { all:"unset", cursor:"pointer", color:T.faint, fontSize:14, padding:8, lineHeight:1 };
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Your day" onClick={onClose} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, zIndex:2900, background:"rgba(10,8,14,0.96)", overflowY:"auto", padding:"22px 14px 40px", boxSizing:"border-box" }}>
+      <div onClick={e => e.stopPropagation()} style={{ maxWidth:620, margin:"0 auto" }}>
+        <button onClick={onClose} style={{ ...ghostBtn, minHeight:38, padding:"0 16px", marginBottom:14 }}>Close</button>
+        <div style={{ display:"flex", alignItems:"flex-end", gap:16 }}>
+          <b style={{ fontFamily:serif, fontWeight:400, fontSize:64, lineHeight:0.9, color:"var(--accent)" }}>{d ? d.getDate() : ""}</b>
+          <div style={{ paddingBottom:4 }}>
+            <p style={{ fontFamily:serif, fontSize:26, lineHeight:1.1, color:T.black, margin:0 }}>{d ? d.toLocaleDateString("en-US", { weekday:"long" }) : ""}</p>
+            <p style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.14em", textTransform:"uppercase", color:T.mid, margin:"4px 0 0" }}>{d ? d.toLocaleDateString("en-US", { month:"long", year:"numeric" }) : ""}</p>
+          </div>
+        </div>
+        {bits.length > 0 && <p style={{ fontFamily:hand, fontSize:24, color:T.mid, margin:"10px 0 0" }}>{bits.join(" · ")}</p>}
+
+        {wears.length > 0 && <>{head(wears.length > 1 ? "What you wore" : "What you wore")}
+          <div style={{ display:"grid", gap:12 }}>
+            {wears.map(w => { const f = fragOf(w.fragId); const hx = accordHexes(f && f.accords); const tags = [...(w.occasions || []), ...(w.weathers || []), ...(w.moods || [])].filter(Boolean); return (
+              <div key={w.id} style={{ display:"flex", alignItems:"center", gap:14, padding:14, borderRadius:16, border:`1px solid ${T.rule}`, background:glowBg(hx[0] || "#E2639B", hx[1] || "#B193EA", T.white, "4D"), boxShadow:"0 10px 30px rgba(0,0,0,0.22)" }}>
+                <button onClick={() => f && onOpenFrag && (onClose(), onOpenFrag(f.id))} aria-label={f ? "Open " + f.name : undefined} style={{ all:"unset", cursor:f ? "pointer" : "default", display:"block", width:62, flexShrink:0 }}>{f ? <Thumb frag={f} w={62}/> : <span style={{ display:"block", width:62, height:78, borderRadius:12, background:T.lift }}/>}</button>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <p style={{ fontFamily:serif, fontSize:19, lineHeight:1.2, color:T.black, margin:0 }}>{f ? f.name : "A fragrance"}</p>
+                  <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:"3px 0 0" }}>{f ? f.house : ""}</p>
+                  {tags.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginTop:9 }}>{tags.map(pill)}</div>}
+                </div>
+                {f && f.accords && f.accords.length > 0 && <div aria-hidden="true" style={{ flexShrink:0 }}><MiniBloom accords={f.accords} size={58}/></div>}
+                <button onClick={() => onDeleteWear && onDeleteWear(w.id)} aria-label="Remove this wear" style={x}>✕</button>
+              </div>); })}
+          </div></>}
+
+        {layers.length > 0 && <>{head("What you layered")}
+          <div style={{ display:"grid", gap:12 }}>
+            {layers.map(l => (
+              <div key={l.id} style={{ display:"flex", alignItems:"center", gap:14, padding:14, borderRadius:16, border:`1px solid ${T.rule}`, background:glowBg("#E2639B", "#B193EA", T.white, "4D"), boxShadow:"0 10px 30px rgba(0,0,0,0.22)" }}>
+                <LayerMini frags={l.frags} fragrances={fragrances} w={76} h={60}/>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <p style={{ fontFamily:serif, fontSize:19, lineHeight:1.2, color:T.black, margin:0 }}>{l.name || (l.frags || []).join(" + ")}</p>
+                  <p style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:"3px 0 0" }}>Layering combo</p>
+                </div>
+                <button onClick={() => onDeleteLayerWear && onDeleteLayerWear(l.id)} aria-label="Remove this layering wear" style={x}>✕</button>
+              </div>))}
+          </div></>}
+
+        {pages.length > 0 && <>{head(pages.length > 1 ? "Diary pages" : "Diary page")}
+          <div style={{ display:"grid", gap:14 }}>
+            {pages.map(e => <DiaryCard key={e.id} e={e} frag={fragOf(e.fragId)} worn={wears.some(w => w.fragId === e.fragId)} onOpenFrag={onOpenFrag ? id => { onClose(); onOpenFrag(id); } : null} onDelete={onDeleteEntry} onUpdate={onUpdateEntry}/>)}
+          </div></>}
+
+        {!wears.length && !layers.length && !pages.length && <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:"24px 0 0" }}>Nothing logged on this day.</p>}
+      </div>
+    </div>, document.body);
 }
 // A short card in the grid; opens the whole page (with edit and remove) in a sheet.
 function DiaryCard(props) {
@@ -6500,7 +6539,7 @@ function JournalTab({ onDeleteJournalEntry, onUpdateJournalEntry, entries, userS
         </div>}
 
 
-      {view==="calendar"&&<WearCalendar wears={wears} layerWears={layerWears} entries={entries} fragrances={FR} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear}/>}
+      {view==="calendar"&&<WearCalendar wears={wears} layerWears={layerWears} entries={entries} fragrances={FR} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear} onDeleteEntry={onDeleteJournalEntry} onUpdateEntry={onUpdateJournalEntry}/>}
 
 
       {view==="diary"&&all.length===0&&(
