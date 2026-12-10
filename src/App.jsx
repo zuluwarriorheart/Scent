@@ -969,8 +969,9 @@ function AnswerChips({ answers }) {
   );
 }
 // Soft two-corner colour glow (same look as the combo cards) for forms that would otherwise read flat.
-const glowBg = (ca, cb, base) => `radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb}33 0%, transparent 58%), ${base}`;
+const glowBg = (ca, cb, base, a = "33") => `radial-gradient(120% 90% at 0% 0%, ${ca}${a} 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb}${a} 0%, transparent 58%), ${base}`;
 const topAccordHex = f => { const l = f && f.accords ? [...f.accords].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)) : []; return l[0] ? accordColor(l[0].n) : null; };
+const accordHexes = list => [...(list || [])].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)).map(a => accordColor(a.n));
 function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker, edit, onUpdateJournalEntry, onCancelEdit }) {
   const [keepImgs, setKeepImgs] = useState(edit ? (edit.images || []) : []);
   const [keepAud, setKeepAud] = useState(edit ? (edit.audio || null) : null);
@@ -6236,10 +6237,16 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
   const go = n => setYm(p => { const t = new Date(p.y, p.m + n, 1); return { y:t.getFullYear(), m:t.getMonth() }; });
   const bottle = (f, size) => f && f.image ? <img src={f.image} alt="" loading="lazy" draggable={false} style={{ width:size, height:size, objectFit:"contain", background:"#fff", borderRadius:8, display:"block" }}/> : <span style={{ width:size, height:size, display:"inline-flex", alignItems:"center", justifyContent:"center" }}><BottleDrawing size={size * 1.15}/></span>;
   const day = byDay[sel] || { w:[], l:[] }; const dayN = day.n || [];
+  // the month takes its colours from what you wore most, a day from what you wore that day
+  const monthPrefix = iso(ym.y, ym.m, 1).slice(0, 7);
+  const monthCount = {};
+  Object.keys(byDay).filter(k => k.startsWith(monthPrefix)).forEach(k => { const e = byDay[k]; e.w.forEach(x => { monthCount[x.fragId] = (monthCount[x.fragId] || 0) + 1; }); (e.n || []).forEach(x => { monthCount[x.fragId] = (monthCount[x.fragId] || 0) + 1; }); });
+  const monthHex = Object.entries(monthCount).sort((a, b) => b[1] - a[1]).map(([id]) => topAccordHex(fragOf(id))).filter(Boolean).slice(0, 2);
+  const dayHex = e => { if (!e) return null; const f = e.w[0] ? fragOf(e.w[0].fragId) : (e.n && e.n[0] ? fragOf(e.n[0].fragId) : null); return topAccordHex(f); };
   const total = Object.keys(byDay).filter(k => k.startsWith(iso(ym.y, ym.m, 1).slice(0, 7))).length;
   const nav = { fontFamily:sans, fontSize:18, width:40, height:40, borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer" };
   return (
-    <div style={{ background:T.lift, border:`1px solid ${T.rule}`, borderRadius:18, padding:"16px 12px", marginBottom:22 }}>
+    <div style={{ background:glowBg(monthHex[0] || "#E2639B", monthHex[1] || monthHex[0] || "#B193EA", T.lift, "4D"), border:`1px solid ${T.rule}`, borderRadius:18, padding:"16px 12px", marginBottom:22, boxShadow:"0 10px 30px rgba(0,0,0,0.22)" }}>
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"0 4px", marginBottom:12 }}>
         <button onClick={() => go(-1)} aria-label="Previous month" style={nav}>‹</button>
         <div style={{ textAlign:"center" }}>
@@ -6258,7 +6265,7 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
           if (!items.length && nEnt.length) items.push({ t:"w", x:{ fragId:nEnt[0].fragId } });
           return (
             <button key={i} onClick={() => setSel(k)} aria-label={`${MN[ym.m]} ${d}${items.length ? `, ${items.length} logged` : ""}${nEnt.length ? ", diary entry" : ""}`} aria-pressed={on}
-              style={{ position:"relative", minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
+              style={{ position:"relative", minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:dayHex(e) ? `radial-gradient(110% 90% at 50% 30%, ${dayHex(e)}40 0%, transparent 75%), ${T.white}` : T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
               <span style={{ fontFamily:sans, fontSize:11, color:today ? "var(--accent)" : T.faint, fontWeight:today ? 700 : 400, alignSelf:"flex-start", paddingLeft:4 }}>{d}</span>
               {nEnt.length > 0 && <span aria-hidden="true" style={{ position:"absolute", top:3, right:5, fontSize:13, lineHeight:1, color:"var(--accent)" }}>✎</span>}
               <span style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3 }}>
@@ -6381,7 +6388,7 @@ function DiaryPage({ e, frag, worn, onOpenFrag, onDelete, onUpdate }) {
   if (editing) return <div style={{ marginBottom:18 }}><JournalComposer edit={e} frag={frag || { id:e.fragId, name:e.fragName, house:e.house, family:e.family }} entries={[]} onUpdateJournalEntry={onUpdate} onCancelEdit={() => setEditing(false)}/></div>;
   const ink = { fontFamily:hand, fontSize:24, lineHeight:"34px", color:T.black, margin:0, overflowWrap:"anywhere" };
   return (
-    <article className="mos-diary" style={{ position:"relative", background:T.white, border:`1px solid ${T.rule}`, borderRadius:"6px 16px 16px 6px", padding:"18px 16px 16px 72px", marginBottom:18, overflow:"hidden" }}>
+    <article className="mos-diary" style={{ position:"relative", background:glowBg((accordHexes(acc || (frag && frag.accords))[0]) || "#E2639B", (accordHexes(acc || (frag && frag.accords))[1]) || "#B193EA", T.white, "4D"), boxShadow:"0 10px 30px rgba(0,0,0,0.22)", border:`1px solid ${T.rule}`, borderRadius:"6px 16px 16px 6px", padding:"18px 16px 16px 72px", marginBottom:18, overflow:"hidden" }}>
       <span aria-hidden="true" style={{ position:"absolute", left:60, top:0, bottom:0, width:1, background:"var(--accent)", opacity:0.35 }}/>
       <span aria-hidden="true" style={{ position:"absolute", right:0, top:0, width:22, height:22, background:`linear-gradient(225deg, ${T.bg} 50%, ${T.rule} 50%)`, borderBottomLeftRadius:7 }}/>
       <div style={{ position:"absolute", left:0, top:16, width:60, textAlign:"center" }}>
