@@ -972,6 +972,38 @@ function AnswerChips({ answers }) {
 const glowBg = (ca, cb, base) => `radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb}33 0%, transparent 58%), ${base}`;
 const topAccordHex = f => { const l = f && f.accords ? [...f.accords].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)) : []; return l[0] ? accordColor(l[0].n) : null; };
 function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker }) {
+  const [photos, setPhotos] = useState([]);      // [{ file, url }]
+  const [audio, setAudio] = useState(null);      // { blob, url, type }
+  const [rec, setRec] = useState(false);
+  const [secs, setSecs] = useState(0);
+  const [mMsg, setMMsg] = useState("");
+  const [saving, setSaving] = useState(false);
+  const recRef = useRef(null);
+  const canRecord = typeof navigator !== "undefined" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && typeof window !== "undefined" && !!window.MediaRecorder;
+  useEffect(() => { if (!rec) return; const h = setInterval(() => setSecs(x => x + 1), 1000); return () => clearInterval(h); }, [rec]);
+  useEffect(() => { if (rec && secs >= 120 && recRef.current) recRef.current.stop(); }, [secs, rec]);
+  useEffect(() => () => { try { if (recRef.current && recRef.current.state === "recording") recRef.current.stop(); } catch (e) {} }, []);
+  function addPhotos(list) {
+    const room = 4 - photos.length; const files = Array.from(list || []).filter(f => /^image\//.test(f.type)).slice(0, Math.max(0, room));
+    setMMsg(list && list.length > room ? "Four photos fit on a page." : "");
+    setPhotos(p => [...p, ...files.map(f => ({ file:f, url:URL.createObjectURL(f) }))]);
+  }
+  function dropPhoto(i) { setPhotos(p => { try { URL.revokeObjectURL(p[i].url); } catch (e) {} return p.filter((_, j) => j !== i); }); }
+  async function startRec() {
+    setMMsg("");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+      const types = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg"];
+      const mt = MediaRecorder.isTypeSupported ? (types.find(t => MediaRecorder.isTypeSupported(t)) || "") : "";
+      const mr = new MediaRecorder(stream, mt ? { mimeType:mt } : undefined);
+      const chunks = [];
+      mr.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      mr.onstop = () => { stream.getTracks().forEach(t => t.stop()); const type = String(mr.mimeType || mt || "audio/webm").split(";")[0]; const blob = new Blob(chunks, { type }); if (blob.size) setAudio(a => { if (a) { try { URL.revokeObjectURL(a.url); } catch (e) {} } return { blob, url:URL.createObjectURL(blob), type }; }); setRec(false); };
+      recRef.current = mr; setSecs(0); mr.start(); setRec(true);
+    } catch (e) { setMMsg("We couldn't reach your microphone. Check that your browser is allowed to use it."); }
+  }
+  function stopRec() { try { recRef.current && recRef.current.stop(); } catch (e) { setRec(false); } }
+  function dropAudio() { setAudio(a => { if (a) { try { URL.revokeObjectURL(a.url); } catch (e) {} } return null; }); }
   const [ans, setAns] = useState({});
   const [mine, setMine] = useState({});
   const [saved, setSaved] = useState(false);
@@ -983,11 +1015,40 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker 
   const addOwn = k => { const w = (mine[k] || "").trim().toLowerCase(); if (!w) return; setAns(p => { const cur = p[k] || []; return cur.includes(w) ? p : { ...p, [k]: [...cur, w] }; }); setMine(p => ({ ...p, [k]: "" })); };
   const picked = ["where","fabric","colour","sound","feel"].flatMap(k => ans[k] || []);
   const fresh = [...new Set(picked)].filter(w => VOCAB[w] && !known.has(w));
-  function save() {
-    if (!any || !frag || !onAddJournalEntry) return;
+  const hasMedia = photos.length > 0 || !!audio;
+  const canSave = (any || hasMedia) && !!frag && !saving && !rec;
+  async function save() {
+    if (!canSave || !onAddJournalEntry) return;
+    setSaving(true); setMMsg("");
+    const up = [];
+    let images = [], audioPath = null;
+    try {
+      if (hasMedia) {
+        const { data: sess } = await supabase.auth.getSession();
+        const uid = sess && sess.session && sess.session.user && sess.session.user.id;
+        if (!uid) throw new Error("no session");
+        const id = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+        for (const ph of photos) {
+          const blob = await shrinkImage(ph.file); const path = uid + "/" + id() + ".jpg";
+          const r = await supabase.storage.from("journal-media").upload(path, blob, { contentType:"image/jpeg" });
+          if (r.error) throw r.error; up.push(path); images.push(path);
+        }
+        if (audio) {
+          const ext = /mp4|m4a|aac/.test(audio.type) ? "m4a" : /ogg/.test(audio.type) ? "ogg" : /mpeg/.test(audio.type) ? "mp3" : /wav/.test(audio.type) ? "wav" : "webm";
+          const path = uid + "/" + id() + "." + ext;
+          const r = await supabase.storage.from("journal-media").upload(path, audio.blob, { contentType:audio.type });
+          if (r.error) throw r.error; up.push(path); audioPath = path;
+        }
+      }
+    } catch (e) {
+      console.error(e);
+      if (up.length) { try { await supabase.storage.from("journal-media").remove(up); } catch (x) {} }
+      setSaving(false); setMMsg("Your photos or voice memo didn't upload. Try again, or save without them."); return;
+    }
     const clean = {}; JKEYS.forEach(k => { if (has(k)) clean[k] = ans[k]; });
-    onAddJournalEntry({ fragId:frag.id, fragName:frag.name, house:frag.house, family:frag.family, text:(clean.other && clean.other[0]) || "", prompt:null, where:(clean.where || []).join(", "), date, answers:clean, publishedAsReview:false, reviewRating:null, shared:false, id:Date.now() });
-    setAns({}); setMine({}); setSaved(true); setTimeout(() => setSaved(false), 2200);
+    onAddJournalEntry({ fragId:frag.id, fragName:frag.name, house:frag.house, family:frag.family, text:(clean.other && clean.other[0]) || "", prompt:null, where:(clean.where || []).join(", "), date, answers:clean, publishedAsReview:false, reviewRating:null, shared:false, images, audio:audioPath, id:Date.now() });
+    photos.forEach(ph => { try { URL.revokeObjectURL(ph.url); } catch (e) {} }); setPhotos([]); dropAudio();
+    setAns({}); setMine({}); setSaving(false); setSaved(true); setTimeout(() => setSaved(false), 2200);
   }
   return (
     <div style={{ background:glowBg(topAccordHex(frag) || "#E2639B", "#B193EA", T.lift), borderRadius:16, border:`1px solid ${T.rule}`, padding:18, boxShadow:"0 10px 30px rgba(0,0,0,0.22)" }}>
@@ -1023,7 +1084,28 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker 
           {fresh.map(w => <p key={w} style={{ fontFamily:sans, fontSize:13, color:T.ink, lineHeight:1.55, margin:"0 0 6px" }}><span style={{ fontSize:10, fontWeight:600, textTransform:"uppercase", letterSpacing:"0.1em", color:"var(--accent)", marginRight:8 }}>New word</span><strong style={{ fontWeight:600 }}>{w}</strong>: {VOCAB[w]}</p>)}
         </div>
       )}
-      <button onClick={save} disabled={!any || !frag} style={ctaBtn(any && !!frag)}>{saved ? "Saved to your journal ✓" : (any && !frag ? "Choose a fragrance to save" : "Save to journal")}</button>
+      <div style={{ marginBottom:20 }}>
+        <p style={{ fontFamily:serif, fontSize:18, color:T.black, margin:"0 0 2px" }}>Keep something with this page</p>
+        <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"0 0 10px" }}>Photos of the bottle, the day or the moment, or a short voice memo. Only you can see them.</p>
+        <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
+          {photos.length < 4 && <label style={{ ...ghostBtn, minHeight:42, padding:"0 16px", display:"inline-flex", alignItems:"center", cursor:"pointer" }}>Add photos<input type="file" accept="image/*" multiple onChange={e => { addPhotos(e.target.files); e.target.value = ""; }} style={{ display:"none" }}/></label>}
+          {canRecord && !rec && !audio && <button onClick={startRec} style={{ ...ghostBtn, minHeight:42, padding:"0 16px" }}>Record a voice memo</button>}
+          {rec && <button onClick={stopRec} style={{ ...ctaBtn(true), width:"auto", minHeight:42, padding:"0 18px" }}>Stop · {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, "0")}</button>}
+        </div>
+        {photos.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:10, marginTop:12 }}>
+          {photos.map((ph, i) => <div key={ph.url} style={{ position:"relative", width:72, height:72 }}>
+            <img src={ph.url} alt="A photo you added" style={{ width:72, height:72, objectFit:"cover", borderRadius:8, display:"block" }}/>
+            <button onClick={() => dropPhoto(i)} aria-label="Remove this photo" style={{ position:"absolute", top:-7, right:-7, width:24, height:24, borderRadius:12, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, cursor:"pointer", fontSize:12, lineHeight:1, padding:0 }}>✕</button>
+          </div>)}
+        </div>}
+        {audio && <div style={{ display:"flex", alignItems:"center", gap:8, marginTop:12 }}>
+          <audio controls src={audio.url} style={{ flex:1, minWidth:0, height:38, colorScheme:"dark" }}/>
+          <button onClick={dropAudio} aria-label="Remove the voice memo" style={{ ...ghostBtn, minHeight:38, padding:"0 12px" }}>Remove</button>
+        </div>}
+        {mMsg && <p role="status" style={{ fontFamily:sans, fontSize:12.5, color:T.mid, margin:"10px 0 0" }}>{mMsg}</p>}
+      </div>
+      <button onClick={save} disabled={!canSave} style={ctaBtn(canSave)}>{saving ? "Saving…" : saved ? "Saved to your journal ✓" : ((any || hasMedia) && !frag ? "Choose a fragrance to save" : "Save to journal")}</button>
+
     </div>
   );
 }
@@ -6225,7 +6307,42 @@ function diaryLines(a) {
   const rem = Array.isArray(a.reminds) ? a.reminds[0] : a.reminds; if (rem) L.push([T_("Reminded me of "), H_(String(rem)), T_(".")]);
   return L;
 }
+// Journal photos and voice memos live in the private journal-media bucket (only the author can read them), shown through short-lived signed links.
+const _jmCache = new Map();
+function useJournalUrl(path) {
+  const [url, setUrl] = useState(_jmCache.get(path) || "");
+  useEffect(() => {
+    if (!path || _jmCache.get(path)) return;
+    let off = false;
+    supabase.storage.from("journal-media").createSignedUrl(path, 3600).then(({ data }) => {
+      if (data && data.signedUrl) { _jmCache.set(path, data.signedUrl); if (!off) setUrl(data.signedUrl); }
+    }).catch(() => {});
+    return () => { off = true; };
+  }, [path]);
+  return url;
+}
+function JournalPhoto({ path, i, total, onOpen }) {
+  const url = useJournalUrl(path);
+  const w = total === 1 ? 190 : "calc(50% - 10px)";
+  if (!url) return <span style={{ width:w, height:150, background:T.lift, borderRadius:3 }}/>;
+  return (
+    <button onClick={() => onOpen(url)} aria-label="Open this photo" style={{ all:"unset", cursor:"pointer", position:"relative", display:"block", width:w, boxSizing:"border-box", background:"#f3ecf7", padding:"7px 7px 22px", borderRadius:3, transform:`rotate(${[-2.2, 1.8, 1.2, -1.6][i % 4]}deg)`, boxShadow:`0 0 0 1px ${T.rule}` }}>
+      <span aria-hidden="true" style={{ position:"absolute", top:-9, left:"50%", width:46, height:16, marginLeft:-23, background:"rgba(255,95,162,0.55)", transform:"rotate(-3deg)" }}/>
+      <img src={url} alt="A photo kept with this page" loading="lazy" style={{ display:"block", width:"100%", aspectRatio:"1 / 1", objectFit:"cover", borderRadius:2 }}/>
+    </button>
+  );
+}
+function JournalAudio({ path }) {
+  const url = useJournalUrl(path);
+  return (
+    <div style={{ marginTop:12 }}>
+      <p style={{ fontFamily:hand, fontSize:19, color:T.faint, margin:"0 0 2px" }}>Voice memo</p>
+      {url ? <audio controls preload="metadata" src={url} style={{ width:"100%", height:38, colorScheme:"dark" }}/> : <span style={{ display:"block", height:38 }}/>}
+    </div>
+  );
+}
 function DiaryPage({ e, frag, worn, onOpenFrag }) {
+  const [big, setBig] = useState("");
   const d = diaryDate(e.date);
   const acc = useAccordsOf(frag || (e.fragId ? { id:e.fragId } : null));
   const lines = diaryLines(e.answers);
@@ -6253,6 +6370,9 @@ function DiaryPage({ e, frag, worn, onOpenFrag }) {
         {lines.map((segs, i) => <p key={i} style={ink}>{segs.map((sg, j) => <span key={j} style={sg.hl ? pink : null}>{sg.t}</span>)}</p>)}
         {e.text && <p style={ink}>{e.text}</p>}
       </div>}
+      {e.images && e.images.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:"18px 14px", margin:"16px 4px 6px", clear:"both" }}>{e.images.map((pth, i) => <JournalPhoto key={pth} path={pth} i={i} total={e.images.length} onOpen={setBig}/>)}</div>}
+      {e.audio && <div style={{ clear:"both" }}><JournalAudio path={e.audio}/></div>}
+      {big && createPortal(<div role="dialog" aria-modal="true" onClick={() => setBig("")} style={{ position:"fixed", top:0, left:0, right:0, bottom:0, zIndex:3100, background:"rgba(10,8,14,0.92)", display:"flex", alignItems:"center", justifyContent:"center", padding:16 }}><img src={big} alt="Your photo, full size" style={{ maxWidth:"100%", maxHeight:"100%", borderRadius:6 }}/></div>, document.body)}
       <div style={{ display:"flex", alignItems:"center", gap:"6px 14px", flexWrap:"wrap", marginTop:10, clear:"both" }}>
         {worn && <span style={{ border:"1.5px solid var(--accent)", color:"var(--accent)", borderRadius:4, padding:"2px 8px", transform:"rotate(-3deg)", fontFamily:sans, fontSize:10, letterSpacing:"0.14em", textTransform:"uppercase" }}>Worn that day</span>}
         {e.where && !(e.answers && e.answers.where) && <span style={{ display:"inline-flex", alignItems:"center", gap:4, fontFamily:sans, fontSize:11, color:T.faint }}><Icon name="pin" size={10} color={T.faint}/>{e.where}</span>}
@@ -6274,7 +6394,6 @@ function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layer
   const dominant = topFamilies[0]?.[0] || "";
   const previous = topFamilies.length > 1 ? topFamilies[topFamilies.length-1]?.[0] : "";
 
-  const MONTHLY_PROMPT = "Has anything surprised you about what you've been reaching for lately?";
 
   return (
     <div>
@@ -6312,10 +6431,6 @@ function JournalTab({ entries, userStatuses, reactions, fragrances, wears, layer
 
       <WearCalendar wears={wears} layerWears={layerWears} entries={entries} fragrances={FR} onOpenFrag={onOpenFrag} onDeleteWear={onDeleteWear} onDeleteLayerWear={onDeleteLayerWear}/>
 
-      <div style={{background:T.white,border:`1px solid ${T.rule}`,borderRadius:12,padding:"13px 16px",marginBottom:22}}>
-        <p style={{fontFamily:sans,fontSize:9,textTransform:"uppercase",letterSpacing:"0.1em",color:T.faint,margin:"0 0 4px"}}>This month</p>
-        <p style={{fontFamily:serif,fontSize:14,color:T.mid,fontStyle:"italic",margin:0,lineHeight:1.6}}>{MONTHLY_PROMPT}</p>
-      </div>
 
       {all.length===0&&(
         <p style={{fontFamily:sans,fontSize:11,color:T.faint,textAlign:"center",marginTop:4,lineHeight:1.6}}>Nothing here yet. Wear something today and write down how it feels. Open any fragrance, choose its Journal tab and answer one prompt.</p>
@@ -9843,7 +9958,7 @@ export default function SillageApp() {
         setUserStatuses(st); setStatusSets(sets); setFinishes(fin); setSizes(szs); setReactions(rx); setPrivateNotes(nt);
         if (!lw.error) setLayerWears((lw.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], layerWith: r.layer_with, date: r.worn_on })));
         if (!wr.error) setWears((wr.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, date: r.worn_on, occasion: r.occasion, weather: r.weather, occasions: (r.occasions && r.occasions.length) ? r.occasions : (r.occasion ? [r.occasion] : []), weathers: (r.weathers && r.weathers.length) ? r.weathers : (r.weather ? [r.weather] : []), rating: r.rating, moods: r.moods || [] })));
-        setJournalEntries((je.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, fragName: r.frag_name, house: r.house, family: r.family, prompt: r.prompt, text: r.body, where: r.where_text, date: r.entry_date, shared: r.shared, publishedAsReview: r.published_as_review, reviewRating: r.review_rating, answers: r.answers || {} })));
+        setJournalEntries((je.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, fragName: r.frag_name, house: r.house, family: r.family, prompt: r.prompt, text: r.body, where: r.where_text, date: r.entry_date, shared: r.shared, publishedAsReview: r.published_as_review, reviewRating: r.review_rating, answers: r.answers || {}, images: r.image_paths || [], audio: r.audio_path || null })));
         setLayers((ly.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], ratio: r.ratio, layerWith: r.layer_with, note: r.note, rating: r.rating, isPublic: r.is_public, date: new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) })));
         // Make sure every fragrance in the collection is loaded so the Collection tab can show it.
         const ids = [...new Set((uf.data || []).filter(r => r.status || r.reaction).map(r => r.fragrance_id).concat((wr.data || []).map(r => r.fragrance_id)))];
@@ -9865,6 +9980,7 @@ export default function SillageApp() {
       user_id: uid, fragrance_id: isUuid(entry.fragId) ? entry.fragId : null, frag_name: entry.fragName, house: entry.house, family: entry.family || null,
       prompt: entry.prompt || null, answers: entry.answers || {}, body: entry.text || "", where_text: entry.where || null, entry_date: entry.date || null,
       shared: !!entry.shared, published_as_review: !!entry.publishedAsReview, review_rating: entry.reviewRating || null,
+      image_paths: entry.images || [], audio_path: entry.audio || null,
     }).select("id").single();
     if (error) { flagSave(error); return; }
     if (data) setJournalEntries(p => p.map(e => e.id === tempId ? { ...e, id: data.id } : e));
