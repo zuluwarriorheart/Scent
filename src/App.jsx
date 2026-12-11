@@ -6133,6 +6133,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
       {importOpen&&importNode}
       {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
       {!(showSkin||showBrands||importOpen)&&<>
+      <CollectionReminders statusSets={sets} wears={wears} fragrances={fragrances} onOpenFrag={onOpenFrag}/>
       <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
         {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:600,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
       </div>
@@ -6177,6 +6178,99 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
 }
 
 // ─── JOURNAL ──────────────────────────────────────────────────────────────────
+// ─── GENTLE REMINDERS ───────────────────────────────────────────────────────
+// 1) Samples and travel sizes you have not tried on skin. 2) Every 90 days, what has sat unworn.
+const REVIEW_DAYS = 90, WAIT_DAYS = 14;
+const mosGet = k => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+const mosSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+function useCollectionReminders(statusSets, wears, fragrances) {
+  const [since, setSince] = useState(null);
+  const sig = Object.keys(statusSets || {}).map(k => k + ":" + (statusSets[k] || []).join("+")).join("|");
+  useEffect(() => {
+    let off = false;
+    const t = setTimeout(async () => {
+      try {
+        const { data, error } = await supabase.rpc("my_collection_since");
+        if (!off && !error && Array.isArray(data)) { const m = {}; data.forEach(r => { m[r.fragrance_id + ":" + r.status] = r; }); setSince(m); }
+      } catch (e) {}
+    }, 1200);
+    return () => { off = true; clearTimeout(t); };
+  }, [sig]);
+  return useMemo(() => {
+    const now = Date.now(), DAY = 86400000;
+    const byId = {}; (fragrances || []).forEach(f => { byId[f.id] = f; });
+    const lastWear = {}; (wears || []).forEach(w => { const t = diaryDate(w.date).getTime(); if (!(lastWear[w.fragId] >= t)) lastWear[w.fragId] = t; });
+    const age = (id, st) => { const r = since && since[id + ":" + st]; if (!r || r.backfilled || !r.since) return null; const d = Math.floor((now - new Date(r.since).getTime()) / DAY); return isNaN(d) ? null : d; };
+    const waiting = [], idle = [];
+    Object.keys(statusSets || {}).forEach(id => {
+      const st = statusSets[id] || [], f = byId[id];
+      if (!f) return;
+      const small = st.includes("sample_have") ? "sample_have" : st.includes("travel_have") ? "travel_have" : null;
+      if (small && !st.includes("tried_skin") && !lastWear[id]) {
+        const d = age(id, small);
+        if (d === null || d >= WAIT_DAYS) waiting.push({ f, kind: small === "sample_have" ? "sample" : "travel size", days: d });
+      }
+      const own = ["bottle_owned", "travel_have", "sample_have"].find(x => st.includes(x));
+      const untried = small && !st.includes("tried_skin") && !lastWear[id];
+      if (own && !untried) {
+        const d = age(id, own), lw = lastWear[id] || 0;
+        const quiet = lw ? Math.floor((now - lw) / DAY) : null;
+        if ((d === null || d >= REVIEW_DAYS) && (quiet === null || quiet >= REVIEW_DAYS)) idle.push({ f, quiet, days: d });
+      }
+    });
+    idle.sort((a, b) => (b.quiet === null ? 1e6 : b.quiet) - (a.quiet === null ? 1e6 : a.quiet));
+    return { waiting, idle: (wears || []).length >= 3 ? idle : [] };
+  }, [since, statusSets, wears, fragrances]);
+}
+function ReminderRow({ f, note, onOpenFrag }) {
+  return (
+    <button onClick={() => onOpenFrag(f.id)} style={{ display:"flex", width:"100%", alignItems:"center", justifyContent:"space-between", gap:12, textAlign:"left", background:"none", border:"none", borderTop:`1px solid ${T.rule}`, padding:"10px 0", cursor:"pointer", minHeight:44 }}>
+      <span style={{ minWidth:0 }}>
+        <span style={{ display:"block", fontFamily:serif, fontSize:16, color:T.black, lineHeight:1.2 }}>{f.name}</span>
+        <span style={{ display:"block", fontFamily:sans, fontSize:13, color:T.mid, marginTop:2 }}>{f.house}</span>
+      </span>
+      <span style={{ fontFamily:sans, fontSize:13, color:T.mid, flexShrink:0 }}>{note}</span>
+    </button>
+  );
+}
+const weeksTxt = d => d === null ? "" : d >= 60 ? `${Math.round(d / 30)} months` : `${Math.max(2, Math.round(d / 7))} weeks`;
+function CollectionReminders({ statusSets, wears, fragrances, onOpenFrag }) {
+  const { waiting, idle } = useCollectionReminders(statusSets, wears, fragrances);
+  const [tick, setTick] = useState(0);
+  const snz = mosGet("mos_nudge_untried"), seen = mosGet("mos_review_seen");
+  const hideWait = snz && snz.until > Date.now() && waiting.length <= snz.count;
+  const showReview = idle.length > 0 && !(seen && Date.now() - seen < REVIEW_DAYS * 86400000);
+  const card = { background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 18px", marginBottom:14 };
+  const ghost = { background:"none", border:"none", padding:"10px 0", minHeight:44, cursor:"pointer", fontFamily:sans, fontSize:14, color:T.mid };
+  void tick;
+  return (<>
+    {waiting.length > 0 && !hideWait && (
+      <div style={card} role="region" aria-label="Waiting for your skin">
+        <p style={{ fontFamily:serif, fontSize:18, color:T.black, margin:"0 0 2px" }}>{waiting.length} {waiting.length === 1 ? "sample or travel size is" : "samples and travel sizes are"} still waiting for your skin</p>
+        <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 6px" }}>Spray one on today and log how it wears. No pressure.</p>
+        {waiting.slice(0, 3).map(w => <ReminderRow key={w.f.id} f={w.f} note={w.days === null ? w.kind : `${w.kind}, ${weeksTxt(w.days)}`} onOpenFrag={onOpenFrag}/>)}
+        <button onClick={() => { mosSet("mos_nudge_untried", { until: Date.now() + REVIEW_DAYS * 86400000, count: waiting.length }); setTick(t => t + 1); }} style={ghost}>Remind me in 90 days</button>
+      </div>)}
+    {showReview && (
+      <div style={card} role="region" aria-label="Your 90-day look back">
+        <p style={{ fontFamily:serif, fontSize:18, color:T.black, margin:"0 0 2px" }}>Your 90-day look back</p>
+        <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 6px" }}>{idle.length} {idle.length === 1 ? "fragrance has" : "fragrances have"} not been worn in three months. Maybe give {idle.length === 1 ? "it" : "a few"} another turn.</p>
+        {idle.slice(0, 4).map(w => <ReminderRow key={w.f.id} f={w.f} note={w.quiet === null ? "never logged" : `${weeksTxt(w.quiet)} ago`} onOpenFrag={onOpenFrag}/>)}
+        <button onClick={() => { mosSet("mos_review_seen", Date.now()); setTick(t => t + 1); }} style={ghost}>Not now</button>
+      </div>)}
+  </>);
+}
+function IdleCard({ statusSets, wears, fragrances, onOpenFrag }) {
+  const { idle } = useCollectionReminders(statusSets, wears, fragrances);
+  const n = idle.length;
+  return (
+    <InsightCard label="Waiting for another turn" more="Details" headline={n > 0 ? `${n} unworn for 90 days` : "Nothing sitting idle"}
+      sub={n > 0 ? "Bottles, travel sizes and samples with no wear in three months" : "Everything you own has been worn lately"}
+      hint={(wears || []).length < 3 ? "Log a few wears and this will show what has been sitting on the shelf." : null}>
+      {n > 0 && <div>{idle.slice(0, 8).map(w => <ReminderRow key={w.f.id} f={w.f} note={w.quiet === null ? "never logged" : `${weeksTxt(w.quiet)} ago`} onOpenFrag={onOpenFrag}/>)}</div>}
+    </InsightCard>
+  );
+}
 // Taste profile (moved from the Journal to the Stats tab of your profile)
 function SampleBottleCard({ statusSets }) {
   const [data, setData] = useState(null);
@@ -9621,6 +9715,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                 </div>))}
             </div>
             <SampleBottleCard statusSets={statusSets || {}}/>
+            <IdleCard statusSets={statusSets || {}} wears={wears} fragrances={fragrances} onOpenFrag={onOpenFrag}/>
             <TasteProfile entries={journalEntries || []} userStatuses={userStatuses || {}} reactions={reactions || {}} fragrances={fragrances} wears={wears} onOpenFrag={onOpenFrag}/>
           </>)}
 
