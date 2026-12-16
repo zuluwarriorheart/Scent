@@ -967,7 +967,8 @@ function AnswerChips({ answers }) {
   );
 }
 // Soft two-corner colour glow (same look as the combo cards) for forms that would otherwise read flat.
-const glowBg = (ca, cb, base, a = "33") => `radial-gradient(120% 90% at 0% 0%, ${ca}${a} 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb}${a} 0%, transparent 58%), ${base}`;
+// Flat surface with a thin two-colour strip along the top (the scent's accord colours). No glow.
+const glowBg = (ca, cb, base) => `linear-gradient(90deg, ${ca} 0 50%, ${cb} 50% 100%) top / 100% 3px no-repeat, ${base}`;
 const topAccordHex = f => { const l = f && f.accords ? [...f.accords].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)) : []; return l[0] ? accordColor(l[0].n) : null; };
 const accordHexes = list => [...(list || [])].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)).map(a => accordColor(a.n));
 function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker, edit, onUpdateJournalEntry, onCancelEdit }) {
@@ -3481,7 +3482,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
         {noteSheet && <NoteSheet name={noteSheet.name} tier={noteSheet.tier} house={frag.house} onClose={()=>setNoteSheet(null)}/>}
 
         
-        <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?`radial-gradient(ellipse 70% 90% at 12% 0%, ${accA}55, transparent 70%), radial-gradient(ellipse 60% 80% at 88% 10%, ${accB}44, transparent 70%), ${accA}14`:"transparent"}}>
+        <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?`linear-gradient(90deg, ${accA} 0 50%, ${accB || accA} 50% 100%) top / 100% 3px no-repeat`:"transparent"}}>
           <BackBtn onBack={onBack||onClose}/>
           <div style={{display:"flex",alignItems:"center",gap:"clamp(16px, 3vw, 56px)"}}>
             <div style={{flex:1,minWidth:0}}>
@@ -6328,7 +6329,7 @@ function LayerMini({ frags, fragrances, w = 46, h = 46 }) {
   const tint = f => { const c = accordColor(((f && f.accords && f.accords[0]) || {}).n); return /^#[0-9a-f]{6}$/i.test(c) ? c : "#E2639B"; };
   const ca = tint(fs[0]), cb = tint(fs[1] || fs[0]), bl = Math.floor(Math.min(h - 8, (w - 10) / 2));
   return (
-    <span aria-hidden="true" style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:1, width:w, height:h, borderRadius:10, border:`1px solid ${T.rule}`, background:`radial-gradient(120% 90% at 0% 0%, ${ca}55 0%, transparent 60%), radial-gradient(120% 90% at 100% 100%, ${cb}55 0%, transparent 60%), ${T.white}`, boxSizing:"border-box", overflow:"hidden" }}>
+    <span aria-hidden="true" style={{ display:"inline-flex", alignItems:"center", justifyContent:"center", gap:1, width:w, height:h, borderRadius:10, border:`1px solid ${T.rule}`, background:`linear-gradient(135deg, ${ca}55 0 50%, ${cb}55 50% 100%), ${T.white}`, boxSizing:"border-box", overflow:"hidden" }}>
       {(fs.length ? fs : [null]).map((f, i) => f && f.accords && f.accords.length ? <MiniBloom key={i} accords={f.accords} size={bl}/> : <span key={i} style={{ width:bl*0.55, height:bl*0.55, borderRadius:"50%", background:"var(--accent)", opacity:0.7 }}/>)}
     </span>
   );
@@ -6379,7 +6380,7 @@ function WearCalendar({ wears, layerWears, entries, fragrances, onOpenFrag, onDe
           if (!items.length && nEnt.length) items.push({ t:"w", x:{ fragId:nEnt[0].fragId } });
           return (
             <button key={i} onClick={() => { setSel(k); const dd = byDay[k]; if (dd && (dd.w.length || dd.l.length || (dd.n && dd.n.length))) setOpenDay(k); }} aria-label={`${MN[ym.m]} ${d}${items.length ? `, ${items.length} logged` : ""}${nEnt.length ? ", diary entry" : ""}`} aria-pressed={on}
-              style={{ position:"relative", minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:dayHex(e) ? `radial-gradient(110% 90% at 50% 30%, ${dayHex(e)}40 0%, transparent 75%), ${T.white}` : T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
+              style={{ position:"relative", minHeight:96, padding:"4px 2px 5px", borderRadius:10, border:on ? "2px solid var(--accent)" : `1px solid ${T.rule}`, background:dayHex(e) ? `linear-gradient(${dayHex(e)}26, ${dayHex(e)}26), ${T.white}` : T.white, cursor:"pointer", display:"flex", flexDirection:"column", alignItems:"center", gap:3, boxSizing:"border-box" }}>
               <span style={{ fontFamily:sans, fontSize:12, color:today ? "var(--accent)" : T.faint, fontWeight:today ? 700 : 400, alignSelf:"flex-start", paddingLeft:4 }}>{d}</span>
               {nEnt.length > 0 && <span aria-hidden="true" style={{ position:"absolute", top:3, right:5, fontSize:13, lineHeight:1, color:"var(--accent)" }}>✎</span>}
               <span style={{ display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", gap:3 }}>
@@ -6961,7 +6962,7 @@ function LayeringPlanner({ fragrances, statusSets, onSaveLayer, onOpenFrag, onLo
                 const nm = f => (f.accords || []).slice(0, 2).map(x => x.n).join(" · ");
                 return (
                 <div key={k} role="button" tabIndex={0} aria-label={`Open ${p.a.name} + ${p.b.name}`} onClick={() => setPair({ p, day:LAYER_DAYS[i] })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPair({ p, day:LAYER_DAYS[i] }); } }}
-                  style={{ position:"relative", overflow:"hidden", cursor:"pointer", flex:"0 0 min(86%, 340px)", scrollSnapAlign:"start", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
+                  style={{ position:"relative", overflow:"hidden", cursor:"pointer", flex:"0 0 min(86%, 340px)", scrollSnapAlign:"start", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:glowBg(ca, cb2, T.white), boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
                   <div style={{ display:"flex", alignItems:"center", gap:8, flexWrap:"wrap", marginBottom:12 }}>
                     <span style={{ fontFamily:sans, fontSize:11, letterSpacing:"0.14em", fontWeight:700, color:"#fff", background:"var(--accent)", borderRadius:12, padding:"4px 10px" }}>{(LAYER_DAYS[i] || "").toUpperCase()}</span>
                     <span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{p.vibe} · {p.kind}</span>
@@ -7131,7 +7132,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
         const ca = tint(accordColor(((frs[0].accords || [])[0] || {}).n)), cb2 = tint(accordColor((((frs[1] || frs[0]).accords || [])[0] || {}).n));
         return (
           <div key={l.id} role="button" tabIndex={0} aria-label={`Open ${l.name}`} onClick={() => setPairView({ p:pairObj })} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPairView({ p:pairObj }); } }}
-            style={{ cursor:"pointer", overflow:"hidden", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:`radial-gradient(120% 90% at 0% 0%, ${ca}33 0%, transparent 58%), radial-gradient(120% 90% at 100% 100%, ${cb2}33 0%, transparent 58%), ${T.white}`, boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
+            style={{ cursor:"pointer", overflow:"hidden", border:`1px solid ${T.rule}`, borderRadius:22, padding:"18px 18px 16px", background:glowBg(ca, cb2, T.white), boxShadow:"0 10px 30px rgba(0,0,0,0.28)", display:"flex", flexDirection:"column" }}>
             <div style={{ display:"flex", alignItems:"center", gap:8, marginBottom:12 }}>
               <span style={{ fontFamily:sans, fontSize:12, letterSpacing:"0.08em", textTransform:"uppercase", color:T.mid }}>{l.date}</span>
               <span style={{ marginLeft:"auto", fontFamily:sans, fontSize:11, padding:"3px 10px", borderRadius:12, background:l.isPublic ? "var(--accent)" : T.lift, color:l.isPublic ? "#fff" : T.mid, border:`1px solid ${l.isPublic ? "transparent" : T.rule}` }}>{l.isPublic ? "Public" : "Private"}</span>
