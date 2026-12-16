@@ -20,7 +20,7 @@ const T = {
   mid:"var(--mid)", faint:"var(--faint)", rule:"var(--rule)", lift:"var(--lift)", press:"var(--press)",
   scrim:"var(--scrim)", glass:"var(--glass)",
   onInkDim:"var(--on-ink-dim)", track:"var(--track)", trackOn:"var(--track-on)",
-  accent:"var(--accent)", accentSoft:"var(--accent-soft)", cta:"var(--cta)", trail:"var(--trail)",
+  accent:"var(--accent)", accentSoft:"var(--accent-soft)",
   good:"var(--good)", bad:"var(--bad)",
   violet:"var(--violet)", teal:"var(--teal)", tangerine:"var(--tangerine)",
 };
@@ -51,10 +51,6 @@ const THEME_CSS = `
   --tint-orchid:rgba(154,63,142,0.12); --tint-violet:rgba(106,63,196,0.11); --tint-teal:rgba(23,120,143,0.12);
   --on-hue:#FFFFFF;
   --good:#2E7D32; --bad:#C0392B;
-  --cta:linear-gradient(100deg,#C94010 0%,#C9206B 52%,#6A3FC4 100%);
-  --trail:linear-gradient(90deg,#F2661C 0%,#F0476A 28%,#E6397F 50%,#8E52D6 78%,#1E9CC4 100%);
-  --glow:radial-gradient(70% 42% at 6% 0%,rgba(242,102,28,0.11),transparent 70%),radial-gradient(55% 40% at 100% 4%,rgba(230,57,127,0.08),transparent 70%),radial-gradient(70% 45% at 100% 100%,rgba(106,63,196,0.10),transparent 70%);
-  --blob-o:0.55;
 }
 html[data-theme="dark"] .note-photo { mix-blend-mode:normal !important; filter:none !important; border-radius:10px; }
 html[data-theme="dark"] {
@@ -69,8 +65,6 @@ html[data-theme="dark"] {
   --tint-orchid:rgba(208,127,196,0.17); --tint-violet:rgba(166,139,255,0.17); --tint-teal:rgba(76,195,227,0.16);
   --on-hue:#1A1220;
   --good:#5BC27C; --bad:#FF7A6B;
-  --glow:radial-gradient(70% 42% at 6% 0%,rgba(242,102,28,0.20),transparent 70%),radial-gradient(55% 40% at 100% 4%,rgba(230,57,127,0.14),transparent 70%),radial-gradient(70% 45% at 100% 100%,rgba(106,63,196,0.22),transparent 70%);
-  --blob-o:0.36;
 }
 html { background:var(--bg); }
 body { background:transparent; color:var(--ink); font-family:${sans}; }
@@ -148,12 +142,6 @@ button, a, summary, [role="tab"] { touch-action:manipulation; }
   .mos-main { padding-bottom:112px !important; }
 }
 
-.mos-blobs { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
-.mos-blobs i { position:absolute; border-radius:50%; filter:blur(64px); opacity:var(--blob-o); }
-.mos-blobs i:nth-child(1) { width:300px; height:300px; left:-90px; top:-70px; background:#F2661C; }
-.mos-blobs i:nth-child(2) { width:250px; height:250px; right:-80px; top:90px; background:var(--accent); }
-.mos-blobs i:nth-child(3) { width:280px; height:280px; left:-70px; bottom:-90px; background:#8E52D6; }
-.mos-blobs i:nth-child(4) { width:220px; height:220px; right:-50px; bottom:-40px; background:#1E9CC4; }
 
 @keyframes mosSpin { to { transform:rotate(360deg); } }
 .mos-spin { animation:mosSpin 3.2s linear infinite; }
@@ -510,7 +498,7 @@ function SeasonHeat({ seasons }) {
                   <div key={i} style={{
                     flex: 1, height: 22, borderRadius: 4,
                     background: filled ? sc.filled(i) : sc.empty,
-                    transition: "all 0.2s"
+                    transition: "background-color 0.2s"
                   }}/>
                 );
               })}
@@ -788,7 +776,7 @@ function ReactionBar({ value, onChange, compact }) {
         const iconColor = active ? ON_ACCENT : T.mid;
         return (
           <button key={key} onClick={e=>{e.stopPropagation();onChange(active?null:key);}}
-            style={{ display:"flex", alignItems:"center", gap: compact?3:5, padding: compact?"4px 9px":"7px 13px", borderRadius:20, cursor:"pointer", border:`1px solid ${active?REACTION_FILL[key]:T.rule}`, background:active?REACTION_FILL[key]:T.white, transition:"all 0.15s" }}>
+            style={{ display:"flex", alignItems:"center", gap: compact?3:5, padding: compact?"4px 9px":"7px 13px", borderRadius:20, cursor:"pointer", border:`1px solid ${active?REACTION_FILL[key]:T.rule}`, background:active?REACTION_FILL[key]:T.white, transition:"background-color .15s, border-color .15s, color .15s" }}>
             <Icon name={r.iconName} size={compact?13:15} color={iconColor}/>
             {!compact && <span style={{ fontFamily:sans, fontSize:11, fontWeight:500, color:active?ON_ACCENT:T.mid }}>{r.label}</span>}
           </button>
@@ -1677,9 +1665,6 @@ const GLOSSARY = [
 ];
 
 // ─── HELPERS ──────────────────────────────────────────────────────────────────
-function Stars({ rating, size=11 }) {
-  return <div style={{display:"flex",gap:1}}>{[1,2,3,4,5].map(i=><span key={i} style={{fontSize:size,color:i<=Math.round(rating)?T.black:T.faint}}>★</span>)}</div>;
-}
 function BackBtn({ onBack, label = "Back" }) {
   return (
     <button onClick={onBack} aria-label={label === "Back" ? "Go back" : label} style={{ display:"inline-flex", alignItems:"center", gap:4, minHeight:44, padding:"0 14px 0 6px", margin:"-8px 0 10px -6px", background:"none", border:"none", cursor:"pointer", fontFamily:sans, fontSize:15, fontWeight:500, color:T.ink }}>
@@ -1712,8 +1697,9 @@ function AccordWash({ frag, chips }) {
   const cols = list.map(a => accordColor(a.n));
   const bg = cols.length ? `color-mix(in srgb, ${cols[0]} 16%, #1B1626)` : "#241F2E";
   const pos = [[40, 42, 22], [28, 52, 15], [52, 54, 13]];
-  const top = list.slice(0, 2);
-  const w = a => 10 + String(a.n).length * 4.3;
+  const w = a => Math.min(72, 10 + String(a.n).length * 4.3);
+  // Chips must stay inside the 80-wide tile (4 units of margin each side): keep the second chip only if both fit.
+  const top = list.length > 1 && w(list[0]) + w(list[1]) + 4 <= 72 ? list.slice(0, 2) : list.slice(0, 1);
   const total = top.reduce((t, a) => t + w(a), 0) + (top.length - 1) * 4;
   let x0 = 40 - total / 2;
   return (
@@ -7891,7 +7877,7 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
               <input value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
             </div>
             {error && <p style={{ fontFamily:sans, fontSize:12, color:T.bad, margin:"0 0 12px" }}>{error}</p>}
-            <button onClick={handleSubmit} disabled={loading} style={{ width:"100%", padding:"16px 0", borderRadius:14, background:loading?T.faint:T.black, border:"none", color:T.white, fontSize:14, fontFamily:sans, fontWeight:600, cursor:loading?"not-allowed":"pointer", transition:"all 0.2s", boxShadow:loading?"none":"0 8px 24px rgba(201,32,107,0.28)" }}>
+            <button onClick={handleSubmit} disabled={loading} style={{ width:"100%", padding:"16px 0", borderRadius:14, background:loading?T.faint:T.black, border:"none", color:T.white, fontSize:14, fontFamily:sans, fontWeight:600, cursor:loading?"not-allowed":"pointer", transition:"background-color .2s, box-shadow .2s", boxShadow:loading?"none":"0 8px 24px rgba(201,32,107,0.28)" }}>
               {loading ? "Joining…" : "Request early access"}
             </button>
             <div style={{ display:"flex", alignItems:"center", gap:12, margin:"24px 0" }}>
@@ -9105,12 +9091,12 @@ function LoginScreen({ onWaitlist }) {
 
         <div style={{ background:T.lift, borderRadius:12, padding:4, display:"flex", marginBottom:24 }}>
           {[["signin","Sign in"],["signup","Create account"]].map(([m,label]) => (
-            <button key={m} onClick={() => { setMode(m); setError(""); }} style={{ flex:1, padding:"9px 0", borderRadius:9, background:mode===m?T.white:"transparent", border:mode===m?`1px solid ${T.rule}`:"none", color:mode===m?T.black:T.mid, fontSize:13, fontFamily:sans, cursor:"pointer", fontWeight:mode===m?500:400, transition:"all 0.15s" }}>{label}</button>
+            <button key={m} onClick={() => { setMode(m); setError(""); }} style={{ flex:1, padding:"9px 0", borderRadius:9, background:mode===m?T.white:"transparent", border:mode===m?`1px solid ${T.rule}`:"none", color:mode===m?T.black:T.mid, fontSize:13, fontFamily:sans, cursor:"pointer", fontWeight:mode===m?500:400, transition:"background-color .15s, border-color .15s, color .15s" }}>{label}</button>
           ))}
         </div>
 
         {mode === "signin" && (<>
-        <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", padding:"14px 0", borderRadius:12, background:T.white, border:`1px solid ${T.rule}`, color:T.ink, fontSize:14, fontFamily:sans, cursor:loading?"not-allowed":"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10, marginBottom:20, transition:"all 0.15s" }}>
+        <button onClick={handleGoogle} disabled={loading} style={{ width:"100%", padding:"14px 0", borderRadius:12, background:T.white, border:`1px solid ${T.rule}`, color:T.ink, fontSize:14, fontFamily:sans, cursor:loading?"not-allowed":"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:10, marginBottom:20, transition:"background-color .15s, border-color .15s" }}>
           <svg width="16" height="16" viewBox="0 0 24 24">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
             <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -9653,7 +9639,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
             <div style={{ display:"flex", gap:10, marginBottom:18 }}>
               <button
                 onClick={async () => { if (isSillage || !onToggleFollow) return; const n = await onToggleFollow(username); if (typeof n === "number" && !isNaN(n)) setReal(r => r ? { ...r, followers: n } : r); }}
-                style={{ flex:1, minHeight:46, padding:"0 0", borderRadius:14, background:isFollowing?T.lift:"var(--accent)", border:`1px solid ${isFollowing?T.rule:"var(--accent)"}`, color:isFollowing?T.ink:"#fff", fontSize:16, fontFamily:sans, fontWeight:600, cursor:isSillage?"default":"pointer", transition:"all 0.2s", opacity: isSillage ? 0.7 : 1 }}
+                style={{ flex:1, minHeight:46, padding:"0 0", borderRadius:14, background:isFollowing?T.lift:"var(--accent)", border:`1px solid ${isFollowing?T.rule:"var(--accent)"}`, color:isFollowing?T.ink:"#fff", fontSize:16, fontFamily:sans, fontWeight:600, cursor:isSillage?"default":"pointer", transition:"background-color .2s, border-color .2s, color .2s", opacity: isSillage ? 0.7 : 1 }}
               >
                 {isSillage ? "Following" : isFollowing ? "Following" : "Follow"}
               </button>
