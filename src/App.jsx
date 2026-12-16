@@ -967,8 +967,9 @@ function AnswerChips({ answers }) {
   );
 }
 // Soft two-corner colour glow (same look as the combo cards) for forms that would otherwise read flat.
-// Flat surface with a thin two-colour strip along the top (the scent's accord colours). No glow.
-const glowBg = (ca, cb, base) => `linear-gradient(90deg, ${ca} 0 50%, ${cb} 50% 100%) top / 100% 3px no-repeat, ${base}`;
+// Card depth without glow: a neutral surface a touch lighter at the top, a faint light edge, and (variant B) a very faint even wash of the scent's main colour.
+const DEPTH = (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("depth")) || "b";
+const glowBg = (ca, cb, base) => `linear-gradient(rgba(255,255,255,0.08), rgba(255,255,255,0.08)) top / 100% 1px no-repeat, linear-gradient(180deg, rgba(255,255,255,0.045), rgba(255,255,255,0) 55%)${DEPTH === "b" && ca ? `, linear-gradient(${ca}12, ${ca}12)` : ""}, ${base}`;
 const topAccordHex = f => { const l = f && f.accords ? [...f.accords].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)) : []; return l[0] ? accordColor(l[0].n) : null; };
 const accordHexes = list => [...(list || [])].filter(a => a && a.n).sort((x, y) => (y.v || 0) - (x.v || 0)).map(a => accordColor(a.n));
 function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker, edit, onUpdateJournalEntry, onCancelEdit }) {
@@ -3482,7 +3483,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
         {noteSheet && <NoteSheet name={noteSheet.name} tier={noteSheet.tier} house={frag.house} onClose={()=>setNoteSheet(null)}/>}
 
         
-        <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?`linear-gradient(90deg, ${accA} 0 50%, ${accB || accA} 50% 100%) top / 100% 3px no-repeat`:"transparent"}}>
+        <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?glowBg(accA, accB, "transparent"):"transparent"}}>
           <BackBtn onBack={onBack||onClose}/>
           <div style={{display:"flex",alignItems:"center",gap:"clamp(16px, 3vw, 56px)"}}>
             <div style={{flex:1,minWidth:0}}>
