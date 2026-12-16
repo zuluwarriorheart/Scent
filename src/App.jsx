@@ -7454,6 +7454,7 @@ const NOTE_FAMILIES = [
   ["Herbs and greens", "basil|carrot|carrot seeds|clary sage|fern|galbanum|herbal notes|lavender|oregano|rosemary|sage|shiso|spearmint|tomato leaf|truffle|bay leaf|fig leaf|wormwood|lemon verbena|hay|green leaves|tarragon|angelica|artemisia|davana|eucalyptus|balsam fir|grass|mate|papyrus|thyme"],
   ["Musk, leather and smoke", "animalic notes|cannabis|cashmere|leather|suede|tobacco"],
   ["Fresh and mineral", "cucumber|marine notes|mineral notes|salt|sand|seaweed|solar notes"],
+  ["Aroma chemicals", "cashmeran|iso e super|ambrox|hedione|coumarin|calone|georgywood|petalia|rose oxide|ambrettolide|ozone|vinyl"],
 ];
 const NOTE_FAMILY_OF = (() => { const m = {}; NOTE_FAMILIES.forEach(([f, ks]) => ks.split("|").forEach(k => { m[k] = f; })); return m; })();
 const LEARN_NOTE_FALLBACK = ["rose","jasmine","saffron","oud","vanilla","amber","bergamot","patchouli","vetiver","sandalwood","incense","musk","cardamom"];
