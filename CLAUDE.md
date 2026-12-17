@@ -37,7 +37,7 @@ Playwright chromium with the dev server and mocked Supabase routes:
 Stop it with `pkill -f "vite --port 5174"`. Mock login needs about 4 seconds. Real-device checks (iPhone, Android, wide screens) still need the owner.
 
 ## Voice and copy
-- Taglines in use: "Sample first. Remember always." (main line since Dec 4; "Where scent becomes memory." was retired because it reads like a template), "We are not here to influence you. Trust your own nose.". Added Dec 17 (owner): "Cutting through the noise, spotlight the art", "For the love of the craft", "More discovery, less distraction" (now the Discover and homepage heading; "Sample. Wear. Repeat." is gone), "Curated for curiosity", "Quality of quantity"
+- Taglines in use: "Sample first. Remember always." (main line since Dec 4; "Where scent becomes memory." was retired because it reads like a template), "We are not here to influence you. Trust your own nose.". Added Dec 17 (owner): "Cutting through the noise, spotlight the art", "For the love of the craft", "More discovery, less distraction" (now the Discover and homepage heading; "Sample. Wear. Repeat." is gone), "Curated for curiosity", "Quality over quantity"
 - Say "niche & indie", not "niche" alone. No star scores, no like counts, no gender tabs.
 - Do not name other fragrance databases or competing sites in app copy.
 - No Blush background on the notes share card.
