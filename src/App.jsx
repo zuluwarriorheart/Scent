@@ -2353,8 +2353,7 @@ function BrandsToTry({ onOpenBrand }) {
   const exact = res.some(h => h.name.toLowerCase() === typed.toLowerCase());
   return (
     <div style={{ background:T.lift, borderRadius:16, border:`1px solid ${T.rule}`, padding:18, margin:"0 0 18px" }}>
-      <span style={{ display:"block", fontFamily:serif, fontSize:20, color:T.black }}>Brands to try</span>
-      <span style={{ display:"block", fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>Houses you have never smelled or sampled{list.length ? ` · ${list.length}` : ""}</span>
+      <span style={{ display:"block", fontFamily:sans, fontSize:13, color:T.mid, margin:"2px 0 0" }}>Houses you have never smelled or sampled{list.length ? ` · ${list.length}` : ""}</span>
       {<div style={{ marginTop:14 }}>
         <div style={{ position:"relative" }}>
           <div style={{ display:"flex", gap:8 }}>
@@ -6068,7 +6067,6 @@ function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
     </div>); };
   return (
     <div style={{ background:T.lift, borderRadius:18, border:`1px solid ${T.rule}`, padding:"18px 16px", margin:"0 0 18px" }}>
-      <span style={{ display:"block", fontFamily:serif, fontSize:22, color:T.black }}>Skin test</span>
       <span style={{ display:"block", fontFamily:sans, fontSize:12.5, color:T.mid, lineHeight:1.5, margin:"4px 0 14px" }}>Out testing? Tap where you sprayed, say what it was, and come back to what you loved once you are home. Private to you.</span>
       <div style={{ display:"flex", gap:8, marginBottom:16 }}>{chip(mode === "test", "Out testing", () => setMode("test"), "m1")}{chip(mode === "revisit", `Revisit at home${revisit.length ? " · " + revisit.length : ""}`, () => setMode("revisit"), "m2")}</div>
       {mode === "test" && (
@@ -6203,8 +6201,10 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
         <h2 style={{fontFamily:serif,fontSize:"clamp(32px, 3.2vw, 50px)",color:T.black,letterSpacing:-0.8,margin:0,fontWeight:400}}>My collection</h2>
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Bottles, samples, and everything in between.</p>
       </div>
-      <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")},{key:"skin",label:"Skin test",visual:circleFace("pink","body")}]} mode={showSkin?"skin":showBrands?"brands":importOpen?"import":""} setMode={k=>{if(k==="events"){onEvents&&onEvents();return;}const on=k==="skin"?showSkin:k==="brands"?showBrands:!!importOpen;setShowSkin(k==="skin"&&!on);setShowBrands(k==="brands"&&!on);setImportOpen&&setImportOpen(k==="import"&&!on);}}/>
-      {(showSkin||showBrands||importOpen)&&<button onClick={goHome} style={{display:"inline-flex",alignItems:"center",gap:6,margin:"4px 0 14px",padding:"0 16px",minHeight:40,borderRadius:20,border:`1px solid ${T.rule}`,background:T.white,color:T.ink,fontFamily:sans,fontSize:14,cursor:"pointer"}}>← Back to my collection</button>}
+      {(()=>{const circ=[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")},{key:"skin",label:"Skin test",visual:circleFace("pink","body")}];const sub=showSkin?"skin":showBrands?"brands":importOpen?"import":"";
+        if(!sub)return <DiscoverCircles items={circ} mode={""} setMode={k=>{if(k==="events"){onEvents&&onEvents();return;}const on=k==="skin"?showSkin:k==="brands"?showBrands:!!importOpen;setShowSkin(k==="skin"&&!on);setShowBrands(k==="brands"&&!on);setImportOpen&&setImportOpen(k==="import"&&!on);}}/>;
+        const it=circ.find(x=>x.key===sub);const SUBT={skin:"Try a fragrance on your skin and keep what you notice.",brands:"Houses worth sampling next.",import:"Bring in a list you already keep."};
+        return <SectionHero onBack={goHome} visual={it&&it.visual} title={it?it.label:""} sub={SUBT[sub]}/>;})()}
       {showBrands&&<BrandsToTry onOpenBrand={onOpenBrand}/>}
       {importOpen&&importNode}
       {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
