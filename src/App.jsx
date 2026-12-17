@@ -88,7 +88,8 @@ body { overflow-x:clip; }
 .mos-bleed { margin-left:calc(50% - 50vw); margin-right:calc(50% - 50vw); }
 .mos-bleed-pad { padding-left:max(var(--gutter), calc((100vw - var(--page-w)) / 2 + var(--gutter))); padding-right:max(var(--gutter), calc((100vw - var(--page-w)) / 2 + var(--gutter))); }
 .mos-shelf { scroll-padding-left:max(var(--gutter), calc((100vw - var(--page-w)) / 2 + var(--gutter))); }
-.mos-prose { max-width:1040px; }
+/* Journal and Layering keep a reading width for their content, but the page header line runs the full width like the other tabs. */
+.mos-prose > div > :not(.mos-pagehead) { max-width:1040px; }
 .mos-grid { display:grid; grid-template-columns:1fr; gap:10px; }
 @media (max-width:520px) { .mos-spot-third { display:none !important; } }
 .mos-tiles { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:20px 14px; }
@@ -3884,7 +3885,7 @@ function CoverTile({ frag, onClick, userStatus, fit, noRibbon }) {
           </span>
         )}
       </span>
-      <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, height:"2.4em", fontFamily:serif, fontSize:16, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{frag.name}</span>
+      <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, fontFamily:serif, fontSize:16, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{frag.name}</span>
       <span style={{ display:"block", marginTop:3, fontSize:13, color:T.mid, whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{frag.house}</span>
       {!noRibbon && <AccordRibbon accords={frag.accords} style={{ marginTop:8 }}/>}
     </button>
