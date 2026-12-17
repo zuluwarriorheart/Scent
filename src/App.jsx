@@ -6177,11 +6177,69 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
   return <div>{rows}</div>;
 }
 
-function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal, importOpen, setImportOpen, importNode, onWishlist }) {
+// Floating "Add new" button on My collection: pick a fragrance, say what you have, save it.
+const ADD_KINDS = [["bottle","Bottle"],["travel","Travel size"],["sample","Sample"]];
+const ADD_STATES = [["own","Own"],["wishlist","Wishlist"],["finished","Finished"]];
+const addStatusKey = (kind, st) => kind === "bottle" ? ["bottle_owned","bottle_wishlist","bottle_finished"][["own","wishlist","finished"].indexOf(st)] : kind === "travel" ? ["travel_have","travel_wishlist","travel_finished"][["own","wishlist","finished"].indexOf(st)] : ["sample_have","sample_wishlist","sample_finished"][["own","wishlist","finished"].indexOf(st)];
+function AddToCollection({ onClose, onSearch, onAdd, startKind, existing }) {
+  const [pick, setPick] = useState(null);
+  const [kind, setKind] = useState(startKind || "bottle");
+  const [st, setSt] = useState("own");
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState("");
+  const key = addStatusKey(kind, st);
+  const have = pick && (existing[pick.id] || []).includes(key);
+  const pill = on => ({ flex:1, minHeight:44, borderRadius:12, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, fontFamily:sans, fontSize:14, cursor:"pointer" });
+  async function save() {
+    if (!pick || busy || have) return;
+    setBusy(true);
+    try { await onAdd([{ frag:pick, status:key }]); setDone(pick.name + " is in your collection."); setPick(null); } catch (e) { console.error(e); setDone("That didn't save. Try again."); }
+    setBusy(false);
+  }
+  return createPortal(
+    <div className="mos-sheet-wrap" onClick={onClose} style={{ position:"fixed", inset:0, zIndex:62, background:"rgba(10,10,10,0.5)", backdropFilter:"blur(12px)", display:"flex", flexDirection:"column", justifyContent:"flex-end", alignItems:"center" }}>
+      <div role="dialog" aria-modal="true" aria-label="Add to your collection" className="mos-sheet" onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"92vh", overflowY:"auto", boxSizing:"border-box" }}>
+        <div style={{ padding:"20px 24px 32px" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:18 }}>
+            <h2 style={{ fontFamily:serif, fontSize:24, fontWeight:400, color:T.black, margin:0 }}>Add to your collection</h2>
+            <button onClick={onClose} aria-label="Close" style={{ background:"none", border:"none", color:T.mid, fontSize:15, fontFamily:sans, cursor:"pointer", minHeight:44, padding:"0 4px" }}>Close</button>
+          </div>
+          <p style={FLABEL}>Find the fragrance</p>
+          <div style={{ minHeight:pick ? 0 : 150 }}>
+            <FragPicker key={done || "p"} value={pick ? pick.name + " · " + pick.house : ""} onPick={(l, f) => { setPick(f || null); if (f) setDone(""); }} onSearch={onSearch} placeholder="Type a name or house…"/>
+          </div>
+          <p style={{ ...FLABEL, marginTop:16 }}>What is it?</p>
+          <div style={{ display:"flex", gap:8 }}>{ADD_KINDS.map(([k, l]) => <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} style={pill(kind === k)}>{l}</button>)}</div>
+          <p style={{ ...FLABEL, marginTop:16 }}>Status</p>
+          <div style={{ display:"flex", gap:8 }}>{ADD_STATES.map(([k, l]) => <button key={k} onClick={() => setSt(k)} aria-pressed={st === k} style={pill(st === k)}>{l}</button>)}</div>
+          {done && <p role="status" style={{ fontFamily:sans, fontSize:14, color:T.ink, margin:"16px 0 0" }}>{done}</p>}
+          {have && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"12px 0 0" }}>Already in your collection that way.</p>}
+          <button onClick={save} disabled={!pick || busy || have} style={{ ...ctaBtn(!!pick && !have), marginTop:20, cursor:pick && !have ? "pointer" : "default" }}>{busy ? "Saving…" : "Add to collection"}</button>
+        </div>
+      </div>
+    </div>, document.body);
+}
+function AddFab({ onClick, hidden }) {
+  const [small, setSmall] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const f = () => { const y = window.scrollY; if (Math.abs(y - last) > 8) { setSmall(y > last && y > 80); last = y; } };
+    window.addEventListener("scroll", f, { passive:true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  if (hidden) return null;
+  return createPortal(
+    <button onClick={onClick} aria-label="Add new fragrance" style={{ position:"fixed", right:16, bottom:"calc(84px + env(safe-area-inset-bottom))", zIndex:44, display:"flex", alignItems:"center", gap:small ? 0 : 10, height:56, minWidth:56, padding:small ? "0 16px" : "0 22px 0 18px", justifyContent:"center", borderRadius:28, border:"none", background:"var(--accent)", color:"#fff", fontFamily:sans, fontSize:16, fontWeight:500, cursor:"pointer", boxShadow:"0 8px 24px rgba(0,0,0,0.45)", transition:"padding .2s, gap .2s" }}>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      <span style={{ maxWidth:small ? 0 : 90, overflow:"hidden", whiteSpace:"nowrap", opacity:small ? 0 : 1, transition:"max-width .2s, opacity .15s" }}>Add new</span>
+    </button>, document.body);
+}
+function CollectionTab({ onAddFrags, resetKey, onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal, importOpen, setImportOpen, importNode, onWishlist }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
   const [showF,setShowF]=useState(false);
   const [kitSub,setKitSub]=useState("");
+  const [addOpen,setAddOpen]=useState(false);
   const [showSkin,setShowSkin]=useState(false);
   const [search,setSearch]=useState("");
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
@@ -6267,6 +6325,8 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
       </>}
       <div style={{marginTop:20}}><button onClick={onSuggest} style={{width:"100%",padding:"13px 0",borderRadius:12,border:`1px solid ${T.rule}`,background:T.white,color:T.mid,fontSize:12,fontFamily:sans,cursor:"pointer"}}>+ Missing a fragrance? Suggest it</button></div>
       </>}
+      {onAddFrags&&<AddFab onClick={()=>setAddOpen(true)} hidden={addOpen||showBrands||showSkin||importOpen}/>}
+      {addOpen&&<AddToCollection onClose={()=>setAddOpen(false)} onSearch={onSearch} onAdd={onAddFrags} startKind={["bottle","travel","sample"].includes(ctab)?ctab:"bottle"} existing={sets}/>}
     </div>
   );
 }
@@ -10670,7 +10730,7 @@ export default function SillageApp() {
 
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
-        {activeTab==="Collection" && <CollectionTab resetKey={collReset} onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
+        {activeTab==="Collection" && <CollectionTab onAddFrags={applyImport} resetKey={collReset} onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab onUpdateJournalEntry={updateJournalEntry} onDeleteJournalEntry={deleteJournalEntry} entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand} onGo={t=>{setActiveTab(t);window.scrollTo({top:0});}}/></div>}
