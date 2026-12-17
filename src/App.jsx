@@ -5945,7 +5945,7 @@ function EvFragRow({ f, onRate, onSmell, onPatch, onDelete }) {
   );
 }
 
-function MyKits({ rows, setRows, onOpenBrand, query }) {
+function MyKits({ rows, setRows, onOpenBrand, query, view }) {
   const [sub, setSub] = useState("");
   if (rows === null) return <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>;
   const qq = (query || "").toLowerCase();
@@ -5957,13 +5957,26 @@ function MyKits({ rows, setRows, onOpenBrand, query }) {
     const { error } = await setKitStatus(r.house_id, st, true);
     if (error) setRows(prev);
   };
+  const tile = (r, shelf) => { const h = r.houses; return (
+    <button key={r.house_id} onClick={() => onOpenBrand && onOpenBrand({ slug:h.slug, name:h.name })} aria-label={`${h.kit_name || "Discovery set"} by ${h.name}`} style={{ flex:shelf ? "0 0 auto" : undefined, width:shelf ? "var(--cover-w)" : "100%", padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", scrollSnapAlign:"start", fontFamily:sans }}>
+      <span style={{ display:"flex", alignItems:"center", justifyContent:"center", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:h.kit_image_url ? "#fff" : "#2F3F1C", border:`1px solid ${T.rule}`, boxSizing:"border-box", padding:h.kit_image_url ? "6%" : 0, position:"relative" }}>
+        <KitImage url={h.kit_image_url} style={{ width:"100%", height:"100%" }}/>
+        <span style={{ position:"absolute", left:8, bottom:8, fontFamily:sans, fontSize:12, color:"#fff", background:"rgba(15,11,20,0.72)", borderRadius:12, padding:"3px 10px" }}>{(KIT_STATES.find(x => x[0] === r.status) || [])[1] || ""}</span>
+      </span>
+      <span style={{ display:"block", marginTop:10, fontFamily:serif, fontSize:16, lineHeight:1.2, color:T.black }}>{h.kit_name || "Discovery set"}</span>
+      <span style={{ display:"block", marginTop:3, fontSize:13, color:T.mid }}>{String(h.name).replace(/\s*\(now .*\)$/, "")}</span>
+    </button>); };
+  const v = view === "shelf" || view === "list" ? view : "grid";
   return (
     <div>
+      <CollectionHeading title="Discovery kits" count={list.length}/>
       <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:14 }}>
         {KIT_STATES.map(([k, l]) => { const on = sub === k; return <button key={k} onClick={() => setSub(on ? "" : k)} aria-pressed={on} style={{ fontFamily:sans, fontSize:12, padding:"0 14px", minHeight:36, borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" }}>{l}<span style={{ opacity:0.65, marginLeft:6 }}>{cnt(k)}</span></button>; })}
       </div>
       {list.length === 0
         ? <div style={{ textAlign:"center", padding:"40px 0", color:T.mid }}><p style={{ fontSize:13, lineHeight:1.6, margin:0 }}>{rows.length === 0 ? "No discovery kits yet. Open Discover, find the Discovery kits shelf and tap Own or Wishlist on a kit." : "Nothing in this list."}</p></div>
+        : v === "grid" ? <div className="mos-tiles">{list.map(r => tile(r, false))}</div>
+        : v === "shelf" ? <div className="mos-shelf" style={{ display:"flex", alignItems:"flex-start", gap:14, overflowX:"auto", paddingTop:2, paddingBottom:14, scrollSnapType:"x proximity", WebkitOverflowScrolling:"touch" }}>{list.map(r => tile(r, true))}</div>
         : <div style={{ display:"flex", flexWrap:"wrap", gap:14 }}>
           {list.map(r => { const h = r.houses; return (
             <div key={r.house_id} style={{ flex:"1 1 240px", maxWidth:360, boxSizing:"border-box", background:T.white, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 16px 14px" }}>
@@ -6217,17 +6230,17 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
       {ctab!=="kit"&&<FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>}
-      {ctab!=="kit"&&<div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
+      <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {(ctab==="all"?["rows","grid","shelf","list"]:["grid","shelf","list"]).map(k=>{const cur=ctab==="all"?allView:view;return(
           <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k ? "transparent" : T.rule}`,background:cur===k ? "var(--accent)" : T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
             <ViewIcon kind={k} color={cur===k?T.white:T.mid}/>
           </button>);})}
-      </div>}
+      </div>
       </div>
       <div role="group" aria-label="Collection section" style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:4,marginBottom:14}}>
         {TABS.map(([k,l])=>{const on=ctab===k;return(<button key={k} onClick={()=>pickTab(k)} aria-pressed={on} style={{flexShrink:0,whiteSpace:"nowrap",minHeight:40,padding:"0 16px",borderRadius:20,border:`1px solid ${on?"transparent":T.rule}`,background:on?"var(--accent)":T.white,color:on?"#fff":T.ink,fontFamily:sans,fontSize:14,fontWeight:on?600:500,cursor:"pointer"}}>{l}<span style={{fontWeight:400,opacity:on?0.9:0.7,marginLeft:6,fontSize:12}}>{tabCount(k)}</span></button>);})}
       </div>
-      {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand} query={search}/>}
+      {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand} query={search} view={view}/>}
       {ctab!=="kit"&&<>
       {showF&&<div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"16px 16px 10px",marginBottom:14}}>
         {ctab==="all"&&<><p style={{...FLABEL,margin:"0 0 8px"}}>Your reaction</p>
