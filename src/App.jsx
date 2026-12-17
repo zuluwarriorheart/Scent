@@ -1296,7 +1296,7 @@ function ChipChoice({ value, onChange, options, multi }) {
   return (
     <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
       {options.map(o => (
-        <button type="button" key={o} onClick={() => click(o)} aria-pressed={on(o)} style={{ flex:"1 1 auto", minHeight:46, padding:"0 16px", borderRadius:10, border:`1px solid ${on(o) ? T.black : T.rule}`, background:on(o) ? T.black : T.white, color:on(o) ? T.white : T.ink, fontFamily:sans, fontSize:14, fontWeight:on(o) ? 600 : 400, cursor:"pointer" }}>{o}</button>
+        <button type="button" key={o} onClick={() => click(o)} aria-pressed={on(o)} style={{ flex:"1 1 auto", minHeight:46, padding:"0 16px", borderRadius:10, border:`1px solid ${on(o) ? "transparent" : T.rule}`, background:on(o) ? "var(--accent)" : T.white, color:on(o) ? "#fff" : T.ink, fontFamily:sans, fontSize:14, fontWeight:on(o) ? 600 : 400, cursor:"pointer" }}>{o}</button>
       ))}
     </div>
   );
@@ -1491,7 +1491,7 @@ function SuggestModal({ onClose, currentUser }) {
   const choice=(k,opts)=>(
     <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
       {opts.map(o=>{const on=form[k]===o.val;return (
-        <button type="button" key={o.val} onClick={()=>set(k,on?"":o.val)} aria-pressed={on} style={{flex:"1 1 auto",minHeight:46,padding:"0 16px",borderRadius:10,border:`1px solid ${on?T.black:T.rule}`,background:on?T.black:T.white,color:on?T.white:T.ink,fontFamily:sans,fontSize:14,fontWeight:on?600:400,cursor:"pointer"}}>{o.label}</button>
+        <button type="button" key={o.val} onClick={()=>set(k,on?"":o.val)} aria-pressed={on} style={{flex:"1 1 auto",minHeight:46,padding:"0 16px",borderRadius:10,border:`1px solid ${on ? "transparent" : T.rule}`,background:on ? "var(--accent)" : T.white,color:on ? "#fff" : T.ink,fontFamily:sans,fontSize:14,fontWeight:on?600:400,cursor:"pointer"}}>{o.label}</button>
       );})}
     </div>
   );
@@ -1504,7 +1504,7 @@ function SuggestModal({ onClose, currentUser }) {
           <h2 style={{ fontFamily:serif, fontSize:"clamp(30px, 3vw, 46px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:0, paddingRight:40 }}>{kind==="store"?"Add a store":kind==="event"?"Add an event or business":"Suggest a fragrance"}</h2>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",margin:"16px 0 0"}}>
             {[["fragrance","A fragrance"],["store","A store"],["event","An event or business"]].map(([k,l])=>(
-              <button key={k} onClick={()=>{setKind(k);setSubmitted(false);setErr("");}} aria-pressed={kind===k} style={{fontFamily:sans,fontSize:14,fontWeight:kind===k?600:500,padding:"0 18px",minHeight:40,borderRadius:20,whiteSpace:"nowrap",border:`1px solid ${kind===k?T.black:T.rule}`,background:kind===k?T.black:T.white,color:kind===k?T.white:T.ink,cursor:"pointer"}}>{l}</button>
+              <button key={k} onClick={()=>{setKind(k);setSubmitted(false);setErr("");}} aria-pressed={kind===k} style={{fontFamily:sans,fontSize:14,fontWeight:kind===k?600:500,padding:"0 18px",minHeight:40,borderRadius:20,whiteSpace:"nowrap",border:`1px solid ${kind===k ? "transparent" : T.rule}`,background:kind===k ? "var(--accent)" : T.white,color:kind===k ? "#fff" : T.ink,cursor:"pointer"}}>{l}</button>
             ))}
           </div>
           {kind==="store"&&<p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"12px 0 0", maxWidth:640 }}>Run a fragrance store, or know a good one? Tell us where it is and what it sells. A person checks each store before it goes on the stores list.</p>}
@@ -2239,7 +2239,7 @@ function BrandsDirectory({ onOpenBrand }) {
       </div>
       <div role="group" aria-label="Brand type" style={{ display:"flex", gap:8, overflowX:"auto", padding:"6px 0 12px" }}>
         {HOUSE_GROUPS.map(g => { const on = group === g.key; return (
-          <button key={g.key} onClick={() => setGroup(g.key)} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 20px", minHeight:42, borderRadius:22, whiteSpace:"nowrap", border:`1px solid ${on?T.black:T.rule}`, background:on?T.black:T.white, color:on?T.white:T.ink, cursor:"pointer", flexShrink:0 }}>{g.label}</button>
+          <button key={g.key} onClick={() => setGroup(g.key)} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 20px", minHeight:42, borderRadius:22, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer", flexShrink:0 }}>{g.label}</button>
         ); })}
       </div>
       {spot && !needle && group === "all" && (
@@ -2682,7 +2682,7 @@ function PerfumersDirectory({ onOpenPerfumer }) {
   const keys = sort === "az" ? Object.keys(groups).sort((a, b) => a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)) : ["all"];
   if (sort !== "az") groups.all = list.slice(0, 200);
   const chip = (on, label, fn) => (
-    <button key={label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 20px", minHeight:42, borderRadius:22, whiteSpace:"nowrap", border:`1px solid ${on?T.black:T.rule}`, background:on?T.black:T.white, color:on?T.white:T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>
+    <button key={label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 20px", minHeight:42, borderRadius:22, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>
   );
   const card = r => (
     <button key={r.name} onClick={() => onOpenPerfumer(r.name)} style={{ flex:"0 0 132px", width:132, background:"none", border:"none", padding:0, cursor:"pointer", textAlign:"center", fontFamily:sans, scrollSnapAlign:"start" }}>
@@ -3077,7 +3077,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
           const on = r === region;
           return (
             <button key={r} role="tab" aria-selected={on} onClick={() => setRegion(r)}
-              style={{ flex:1, padding:"11px 0", fontFamily:sans, fontSize:13, fontWeight:on?600:500, letterSpacing:"0.06em", border:"none", borderLeft:i?`1px solid ${T.rule}`:"none", background:on?T.black:T.white, color:on?T.white:T.mid, cursor:"pointer" }}>{r}</button>
+              style={{ flex:1, padding:"11px 0", fontFamily:sans, fontSize:13, fontWeight:on?600:500, letterSpacing:"0.06em", border:"none", borderLeft:i?`1px solid ${T.rule}`:"none", background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.mid, cursor:"pointer" }}>{r}</button>
           );
         })}
       </div>
@@ -3431,7 +3431,7 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
         {mine.length > 0 && <span style={{ fontFamily: sans, fontSize:12, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""} · last {fmtWearDate(mine[0].date)}</span>}
       </div>
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center", margin:"0 0 14px" }}>
-        <button onClick={quick} disabled={busy || wornToday} style={{ ...ctaBtn(!wornToday), flex:"1 1 200px", width:"auto", opacity: busy ? 0.6 : 1 }}>{wornToday ? "Worn today ✓" : "Wore this today"}</button>
+        <button onClick={quick} disabled={busy || wornToday} aria-pressed={wornToday} style={{ ...selBtn(wornToday), flex:"1 1 200px", width:"auto", minHeight:52, fontSize:16, color:wornToday ? "#fff" : T.mid, opacity: busy ? 0.6 : 1, cursor:wornToday ? "default" : "pointer" }}>{wornToday ? "Worn today ✓" : "Worn today"}</button>
         <button onClick={() => setMore(m => !m)} aria-expanded={more} style={{ ...ghostBtn, flex:"1 1 160px" }}>{more ? "Hide details" : "Add details or another day"}</button>
       </div>
       {more && (
@@ -3862,7 +3862,7 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
   const topOcc = Object.entries(occ).sort((a, b) => b[1] - a[1])[0], topWx = Object.entries(wx).sort((a, b) => b[1] - a[1])[0];
 
   const years = [...new Set([nowY, ...(entries || []).map(e => { const t = new Date(e.date); return isNaN(t) ? null : t.getFullYear(); }).filter(Boolean), ...(wears || []).map(w => { const t = new Date(w.date); return isNaN(t) ? null : t.getFullYear(); }).filter(Boolean)])].filter(y => y >= 2026).sort((a, b) => b - a).slice(0, 3);
-  const pill = (on, label, fn) => <button key={label} onClick={fn} style={{ fontFamily:sans, fontSize:13, fontWeight:on ? 600 : 500, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>;
+  const pill = (on, label, fn) => <button key={label} onClick={fn} style={{ fontFamily:sans, fontSize:13, fontWeight:on ? 600 : 500, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>;
 
   let off = 0; const R = 54, C = 2 * Math.PI * R;
   return (
@@ -4035,7 +4035,7 @@ function Shelf({ title, blurb, items, onOpenFrag, userStatuses, tinted, groups, 
   function toggle() { const n = !open; setOpen(n); if (n && loadMore && !extra.length) pull(0); }
   const names = groups ? Object.keys(groups) : [];
   const shown = groups && sel !== "All" && groups[sel] ? groups[sel] : items;
-  const chipBtn = (on, label, fn) => (<button key={label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 18px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on?T.black:T.rule}`, background:on?T.black:T.white, color:on?T.white:T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>);
+  const chipBtn = (on, label, fn) => (<button key={label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 18px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>);
   return (
     <section className={"mos-bleed" + (tinted ? " mos-band" : "")} style={{ padding:"26px 0 22px" }}>
       <div className="mos-bleed-pad" style={{ marginBottom:16 }}>
@@ -4188,7 +4188,7 @@ function RequestForm({ onCancel, onDone }) {
           <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:"0 0 6px" }}>{p.q}</p>
           <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
             {p.chips.map(w => { const on = (answers[p.key] || []).includes(w); return (
-              <button key={w} onClick={() => toggle(p.key, w)} aria-pressed={on} style={{ fontFamily:sans, fontSize:13, padding:"0 13px", minHeight:36, borderRadius:18, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" }}>{w}</button>
+              <button key={w} onClick={() => toggle(p.key, w)} aria-pressed={on} style={{ fontFamily:sans, fontSize:13, padding:"0 13px", minHeight:36, borderRadius:18, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" }}>{w}</button>
             ); })}
           </div>
         </div>
@@ -4564,7 +4564,7 @@ function PostComposer({ onClose, onPosted, onSearch }) {
     if (error || !newId) { if (error) console.error(error); if (path) { try { await supabase.storage.from("post-images").remove([path]); } catch (e) {} } setMsg(error ? postError(error) : MOD_BLOCKED_MSG); return; }
     onPosted();
   }
-  const pill = on => ({ flex:1, minHeight:44, borderRadius:12, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, fontFamily:sans, fontSize:14, cursor:"pointer" });
+  const pill = on => ({ flex:1, minHeight:44, borderRadius:12, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, fontFamily:sans, fontSize:14, cursor:"pointer" });
   return createPortal(
     <div className="mos-sheet-wrap" onClick={onClose} style={{ position:"fixed", inset:0, zIndex:62, background:"rgba(10,10,10,0.5)", backdropFilter:"blur(12px)", display:"flex", flexDirection:"column", justifyContent:"flex-end", alignItems:"center" }}>
       <div className="mos-sheet" onClick={e => e.stopPropagation()} style={{ background:T.white, borderRadius:"24px 24px 0 0", border:`1px solid ${T.rule}`, borderBottom:"none", width:"100%", maxWidth:460, maxHeight:"92vh", overflowY:"auto" }}>
@@ -4636,7 +4636,7 @@ function CommunityFeed({ onOpenProfile, onOpenFrag, onSearch, following }) {
     setRows(all); setErr("");
   };
   useEffect(() => { setRows(null); load(feed); }, [feed]);
-  const chip = on => ({ fontFamily:sans, fontSize:13, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" });
+  const chip = on => ({ fontFamily:sans, fontSize:13, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" });
   const emptyTitle = feed === "following" ? "Nothing from people you follow yet" : feed === "requests" ? "No requests yet" : "Be the first to post";
   const emptyBody = feed === "following" ? "Follow a few members and their posts and requests will show up here, newest first." : feed === "requests" ? "Describe what you want to smell like. Other noses will tell you what it reminds them of." : "Share a fragrance you are wearing, a thought, or a request for what to smell like.";
   return (
@@ -4789,7 +4789,7 @@ function NotesFinder({ fragrances, onOpenFrag, userStatuses, onSearch, onBackSec
     try { const r = await onSearch(sel, ng, items.length); setItems(p => [...p, ...r.items]); } catch (e) { console.error(e); }
     setBusy(false);
   }
-  const chip = (on, label, fn) => (<button key={label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 18px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on?T.black:T.rule}`, background:on?T.black:T.white, color:on?T.white:T.ink, cursor:"pointer" }}>{label}</button>);
+  const chip = (on, label, fn) => (<button key={label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 18px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" }}>{label}</button>);
   const grid = { display:"grid", gridTemplateColumns:"repeat(auto-fill, var(--cover-w))", gap:"22px 14px", justifyContent:"start" };
   if (guideOpen) return <IngredientGuide name={guideOpen} onBack={() => setGuideOpen(null)} backLabel="Back to notes" fragrances={fragrances} onOpenFrag={onOpenFrag}/>;
   if (sel) {
@@ -5040,7 +5040,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
           </div>
           {(showFilters||group!=="all")&&<div role="group" aria-label="House type" style={{display:"flex",gap:8,overflowX:"auto",padding:"6px 0 10px",marginBottom:6}}>
             {HOUSE_GROUPS.map(g=>{const on=group===g.key;return (
-              <button key={g.key} onClick={()=>setGroup(g.key)} aria-pressed={on} style={{fontFamily:sans,fontSize:14,fontWeight:on?600:500,padding:"0 20px",minHeight:42,borderRadius:22,whiteSpace:"nowrap",border:`1px solid ${on?T.black:T.rule}`,background:on?T.black:T.white,color:on?T.white:T.ink,cursor:"pointer",flexShrink:0}}>{g.label}</button>
+              <button key={g.key} onClick={()=>setGroup(g.key)} aria-pressed={on} style={{fontFamily:sans,fontSize:14,fontWeight:on?600:500,padding:"0 20px",minHeight:42,borderRadius:22,whiteSpace:"nowrap",border:`1px solid ${on ? "transparent" : T.rule}`,background:on ? "var(--accent)" : T.white,color:on ? "#fff" : T.ink,cursor:"pointer",flexShrink:0}}>{g.label}</button>
             );})}
           </div>}
           {isSearching&&(
@@ -5767,7 +5767,7 @@ function EventsSheet({ uid, onClose, onSearch, onRate, onSmell }) {
   const lovedCount = frags.filter(f => f.rating === "love").length;
   const sortedBrands = [...brands].sort((a, b) => (b.interested ? 1 : 0) - (a.interested ? 1 : 0));
   const when = e => [e.event_date ? new Date(e.event_date + "T12:00:00").toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }) : "", e.city || ""].filter(Boolean).join(" · ");
-  const chip = on => ({ flexShrink:0, fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.mid, cursor:"pointer" });
+  const chip = on => ({ flexShrink:0, fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.mid, cursor:"pointer" });
   const toggle = on => ({ fontFamily:sans, fontSize:13, fontWeight:500, minHeight:44, padding:"0 14px", borderRadius:12, border:`1px solid ${on ? "var(--accent)" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.mid, cursor:"pointer" });
 
   return createPortal(
@@ -5899,7 +5899,7 @@ function EventsSheet({ uid, onClose, onSearch, onRate, onSmell }) {
             {tidy
               ? brandFrags(brand).map(f => { const on = picked.includes(f.id); return (
                   <button key={f.id} onClick={() => setPicked(p => on ? p.filter(x => x !== f.id) : [...p, f.id])} aria-pressed={on} style={{ display:"flex", alignItems:"center", gap:12, width:"100%", textAlign:"left", background:on ? T.lift : "none", border:"none", borderBottom:`1px solid ${T.rule}`, padding:"12px 4px", minHeight:52, cursor:"pointer" }}>
-                    <span aria-hidden="true" style={{ width:22, height:22, borderRadius:6, flexShrink:0, border:`1.5px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:T.white, display:"grid", placeItems:"center", fontSize:14 }}>{on ? "✓" : ""}</span>
+                    <span aria-hidden="true" style={{ width:22, height:22, borderRadius:6, flexShrink:0, border:`1.5px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:T.white, display:"grid", placeItems:"center", fontSize:14 }}>{on ? "✓" : ""}</span>
                     <span style={{ flex:1, minWidth:0, fontFamily:serif, fontSize:18, color:T.black, overflowWrap:"anywhere" }}>{f.frag_name}</span>
                     {(f.rating || f.to_buy || f.note) && <span style={EV_SMALL}>{f.rating ? "rated" : "noted"}</span>}
                   </button>); })
@@ -5932,7 +5932,7 @@ function EvFragRow({ f, onRate, onSmell, onPatch, onDelete }) {
       </div>
       <div style={{ display:"flex", gap:6, marginTop:8, flexWrap:"wrap" }}>
         {[["blotter", "Smelled on blotter"], ["skin", "Smelled on skin"]].map(([k, label]) => { const on = f.smelled_how === k; return (
-          <button key={k} onClick={() => onSmell(k)} aria-pressed={on} style={{ minHeight:40, padding:"0 14px", borderRadius:20, fontFamily:sans, fontSize:13, fontWeight:on ? 600 : 500, cursor:"pointer", border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.mid }}>{label}</button>); })}
+          <button key={k} onClick={() => onSmell(k)} aria-pressed={on} style={{ minHeight:40, padding:"0 14px", borderRadius:20, fontFamily:sans, fontSize:13, fontWeight:on ? 600 : 500, cursor:"pointer", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.mid }}>{label}</button>); })}
       </div>
       <div style={{ display:"flex", gap:14, alignItems:"center", marginTop:4, flexWrap:"wrap" }}>
         <button onClick={() => setOpen(o => !o)} style={EV_LINK}>{f.note ? "Note ●" : "Add a note"}</button>
@@ -5960,7 +5960,7 @@ function MyKits({ rows, setRows, onOpenBrand }) {
   return (
     <div>
       <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:14 }}>
-        {KIT_STATES.map(([k, l]) => { const on = sub === k; return <button key={k} onClick={() => setSub(on ? "" : k)} aria-pressed={on} style={{ fontFamily:sans, fontSize:12, padding:"0 14px", minHeight:36, borderRadius:20, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" }}>{l}<span style={{ opacity:0.65, marginLeft:6 }}>{cnt(k)}</span></button>; })}
+        {KIT_STATES.map(([k, l]) => { const on = sub === k; return <button key={k} onClick={() => setSub(on ? "" : k)} aria-pressed={on} style={{ fontFamily:sans, fontSize:12, padding:"0 14px", minHeight:36, borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" }}>{l}<span style={{ opacity:0.65, marginLeft:6 }}>{cnt(k)}</span></button>; })}
       </div>
       {list.length === 0
         ? <div style={{ textAlign:"center", padding:"40px 0", color:T.mid }}><p style={{ fontSize:13, lineHeight:1.6, margin:0 }}>{rows.length === 0 ? "No discovery kits yet. Open Discover, find the Discovery kits shelf and tap Own or Wishlist on a kit." : "Nothing in this list."}</p></div>
@@ -6050,7 +6050,7 @@ function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
   }
   async function del(id) { const prev = rows; setRows(p => (p || []).filter(x => x.id !== id)); const { error } = await supabase.from("skin_tests").delete().eq("id", id); if (error) setRows(prev); }
   async function retest(t, on) { const v = on ? todayISO() : null; setRows(p => (p || []).map(x => x.id === t.id ? { ...x, retested_on:v } : x)); const { error } = await supabase.from("skin_tests").update({ retested_on:v }).eq("id", t.id); if (error) load(); }
-  const chip = (on, label, fn, key) => <button key={key || label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:38, borderRadius:19, whiteSpace:"nowrap", border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" }}>{label}</button>;
+  const chip = (on, label, fn, key) => <button key={key || label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:38, borderRadius:19, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" }}>{label}</button>;
   const rxLabel = { love:"Loved", like:"Liked", dislike:"Not for me" };
   const revisit = all.filter(t => (t.reaction === "love" || t.reaction === "like") && !t.retested_on);
   const retested = all.filter(t => (t.reaction === "love" || t.reaction === "like") && t.retested_on);
@@ -6183,7 +6183,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
   const subCount=k=>FR.filter(f=>inTab(f)&&rxOk(f,rxF)&&subOk(f,k)).length;
   const filtered=FR.filter(f=>{const ms=inTab(f)&&rxOk(f,rxF)&&subOk(f,subF);const q=search.toLowerCase();const mq=!search||String(f.name||"").toLowerCase().includes(q)||String(f.house||"").toLowerCase().includes(q)||String(f.family||"").toLowerCase().includes(q)||(f.accords||[]).some(a=>String(a.n||"").toLowerCase().includes(q))||(allNoteList(f.notes)).some(n=>String((n&&n.n)||"").toLowerCase().includes(q));return ms&&mq;});
   const pickTab=t=>{setCtab(t);setSubF("");setRxF("");};
-  const chipB=(on,label,count,fn,key)=>(<button key={key||label} onClick={fn} aria-pressed={on} style={{fontFamily:sans,fontSize:12,padding:"0 14px",minHeight:36,borderRadius:20,whiteSpace:"nowrap",flexShrink:0,border:`1px solid ${on?T.black:T.rule}`,background:on?T.black:T.white,color:on?T.white:T.ink,cursor:"pointer"}}>{label}<span style={{opacity:0.65,marginLeft:6}}>{count}</span></button>);
+  const chipB=(on,label,count,fn,key)=>(<button key={key||label} onClick={fn} aria-pressed={on} style={{fontFamily:sans,fontSize:12,padding:"0 14px",minHeight:36,borderRadius:20,whiteSpace:"nowrap",flexShrink:0,border:`1px solid ${on ? "transparent" : T.rule}`,background:on ? "var(--accent)" : T.white,color:on ? "#fff" : T.ink,cursor:"pointer"}}>{label}<span style={{opacity:0.65,marginLeft:6}}>{count}</span></button>);
   return (
     <div>
       <div className="mos-pagehead">
@@ -6210,7 +6210,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
       <FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
       <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {(ctab==="all"?["rows","grid","shelf","list"]:["grid","shelf","list"]).map(k=>{const cur=ctab==="all"?allView:view;return(
-          <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k?T.black:T.rule}`,background:cur===k?T.black:T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
+          <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k ? "transparent" : T.rule}`,background:cur===k ? "var(--accent)" : T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
             <ViewIcon kind={k} color={cur===k?T.white:T.mid}/>
           </button>);})}
       </div>
@@ -7420,7 +7420,7 @@ function StoreFinder({ onBack, onOpenBrand }) {
   list.forEach(r => { (byCountry[r.country] = byCountry[r.country] || []).push(r); });
   const countries = Object.keys(byCountry).sort((x, y) => x.localeCompare(y));
     const chip = (on, label, fn, key) => (
-    <button key={key || label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 18px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on?T.black:T.rule}`, background:on?T.black:T.white, color:on?T.white:T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>
+    <button key={key || label} onClick={fn} aria-pressed={on} style={{ fontFamily:sans, fontSize:14, fontWeight:on?600:500, padding:"0 18px", minHeight:40, borderRadius:20, whiteSpace:"nowrap", border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer", flexShrink:0 }}>{label}</button>
   );
   const tag = r => r.category === "House boutique" ? (r.house ? `${r.house} boutique` : "House boutique") : r.category === "Multi-brand store" ? "Multi-brand" : (r.category || "");
   return (
@@ -7563,7 +7563,7 @@ const HOWTO_STEPS = [
   { t:"Open a fragrance", b:"Each page shows the notes, an accord flower (the main scent families, drawn as petals), who owns the house, and where to try it. Try-it links start with the house's own site and its samples or discovery set. If a link earns us a commission, it says so beside the link.", go:null, a:["#DBB453","#E2639B"] },
   { t:"Put it on a shelf", b:"Say what it is to you: a bottle you own, a sample in hand, a travel size, something on your wishlist, or a scent you only smelled. Collection keeps them all, and you can upload a list you already have.", go:"Collection", a:["#B4DE62","#B193EA"] },
   { t:"Try it on your skin", b:"Wear a sample for a day before you decide. The skin test in Collection is a place to note what you tried and where on your skin you tried it.", go:"Collection", a:["#DE622D","#DBB453"] },
-  { t:"Log what you wear", b:"On a fragrance page, open Tracker and tap Wore this today. One tap is enough. Add the occasion, the weather or your mood only if you feel like it. Trying several scents in a day is fine, each one gets its own entry.", go:null, a:["#B193EA","#E2639B"] },
+  { t:"Log what you wear", b:"On a fragrance page, open Tracker and tap Worn today. One tap is enough. Add the occasion, the weather or your mood only if you feel like it. Trying several scents in a day is fine, each one gets its own entry.", go:null, a:["#B193EA","#E2639B"] },
   { t:"Write a page", b:"In Journal, choose New entry. Pick the words that fit, such as where it takes you, a fabric, a colour, a sound or a feeling. Add a photo or a voice memo if you like. Your pages, photos and voice memos are only visible to you.", go:"Journal", a:["#E2639B","#DBB453"] },
   { t:"Look back", b:"The Diary keeps your pages. The Calendar shows each day, and tapping a day opens everything you wore, layered and wrote on it. Your profile shows the notes you reach for, and the ones you avoid.", go:"Journal", a:["#B193EA","#DE622D"] },
   { t:"Layer if you want to", b:"Layering suggests pairs from what you own and lets you log your own combinations. There is no score. If it smells good on you, it works.", go:"Layering", a:["#D07FC4","#B4DE62"] },
@@ -8544,7 +8544,7 @@ function BrandSubmitPage() {
   const two = { display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 };
   const choice = (val, opts, on) => (
     <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
-      {opts.map(o => { const sel = val === o.val; return <button type="button" key={o.val} onClick={() => on(sel ? "" : o.val)} aria-pressed={sel} style={{ flex:"1 1 auto", minHeight:46, padding:"0 16px", borderRadius:10, border:`1px solid ${sel ? T.black : T.rule}`, background:sel ? T.black : T.white, color:sel ? T.white : T.ink, fontFamily:sans, fontSize:14, fontWeight:sel ? 600 : 400, cursor:"pointer" }}>{o.label}</button>; })}
+      {opts.map(o => { const sel = val === o.val; return <button type="button" key={o.val} onClick={() => on(sel ? "" : o.val)} aria-pressed={sel} style={{ flex:"1 1 auto", minHeight:46, padding:"0 16px", borderRadius:10, border:`1px solid ${sel ? "transparent" : T.rule}`, background:sel ? "var(--accent)" : T.white, color:sel ? "#fff" : T.ink, fontFamily:sans, fontSize:14, fontWeight:sel ? 600 : 400, cursor:"pointer" }}>{o.label}</button>; })}
     </div>
   );
   const chk = (on, set, children) => (
@@ -8589,7 +8589,7 @@ function BrandSubmitPage() {
         {h.ownershipStatus === "conglomerate" && <FormField label="Parent company">{inp(h, setHF, "parent", "e.g. LVMH, Puig")}</FormField>}
         <FormField label="Diversity" req hint="Choose all that apply. We only show what you tell us.">
           <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
-            {DIVERSITY_OPTS.map(d => { const on = h.diversity.includes(d); return <button type="button" key={d} onClick={() => toggleDiv(d)} aria-pressed={on} style={{ minHeight:42, padding:"0 14px", borderRadius:21, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, fontFamily:sans, fontSize:13.5, cursor:"pointer" }}>{d}</button>; })}
+            {DIVERSITY_OPTS.map(d => { const on = h.diversity.includes(d); return <button type="button" key={d} onClick={() => toggleDiv(d)} aria-pressed={on} style={{ minHeight:42, padding:"0 14px", borderRadius:21, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, fontFamily:sans, fontSize:13.5, cursor:"pointer" }}>{d}</button>; })}
           </div>
           <input className="mos-in" style={{ marginTop:10 }} value={h.diversityOther} onChange={e => setHF("diversityOther", e.target.value)} placeholder="Other (please describe)"/>
         </FormField>
@@ -8735,7 +8735,7 @@ function ModerationAdmin() {
   useEffect(() => { setRows(null); load(status); }, [status]);
   async function act(id, action) { const r = await supabase.rpc("admin_resolve_mod_flag", { p_id: id, p_action: action }); if (r.error) { setMsg(r.error.message); return; } setMsg(""); load(); }
   const kindLabel = { post:"Post", reply:"Reply", request:"Request", request_reply:"Request reply", bio:"Bio", username:"Username" };
-  const chip = on => ({ fontFamily:sans, fontSize:13, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? T.black : T.rule}`, background:on ? T.black : T.white, color:on ? T.white : T.ink, cursor:"pointer" });
+  const chip = on => ({ fontFamily:sans, fontSize:13, padding:"0 16px", minHeight:38, borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" });
   const btn = { fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:38, borderRadius:12, border:`1px solid ${T.rule}`, background:T.lift, color:T.ink, cursor:"pointer" };
   return (
     <div style={{ maxWidth:760, margin:"0 auto", padding:"28px 20px 72px", fontFamily:sans }}>
