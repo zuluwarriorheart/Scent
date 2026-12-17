@@ -6229,7 +6229,7 @@ function AddFab({ onClick, hidden }) {
   }, []);
   if (hidden) return null;
   return createPortal(
-    <button onClick={onClick} aria-label="Add new fragrance" style={{ position:"fixed", right:16, bottom:"calc(84px + env(safe-area-inset-bottom))", zIndex:44, display:"flex", alignItems:"center", gap:small ? 0 : 10, height:56, minWidth:56, padding:small ? "0 16px" : "0 22px 0 18px", justifyContent:"center", borderRadius:28, border:"none", background:"var(--accent)", color:"#fff", fontFamily:sans, fontSize:16, fontWeight:500, cursor:"pointer", boxShadow:"0 8px 24px rgba(0,0,0,0.45)", transition:"padding .2s, gap .2s" }}>
+    <button onClick={onClick} aria-label="Add new fragrance" style={{ position:"fixed", left:"50%", transform:"translateX(-50%)", bottom:"calc(84px + env(safe-area-inset-bottom))", zIndex:44, display:"flex", alignItems:"center", gap:small ? 0 : 10, height:56, minWidth:56, padding:small ? "0 16px" : "0 22px 0 18px", justifyContent:"center", borderRadius:28, border:"none", background:"var(--accent)", color:"#fff", fontFamily:sans, fontSize:16, fontWeight:500, cursor:"pointer", boxShadow:"0 8px 24px rgba(0,0,0,0.45)", transition:"padding .2s, gap .2s" }}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       <span style={{ maxWidth:small ? 0 : 90, overflow:"hidden", whiteSpace:"nowrap", opacity:small ? 0 : 1, transition:"max-width .2s, opacity .15s" }}>Add new</span>
     </button>, document.body);
