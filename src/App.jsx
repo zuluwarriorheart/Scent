@@ -5945,8 +5945,7 @@ function EvFragRow({ f, onRate, onSmell, onPatch, onDelete }) {
   );
 }
 
-function MyKits({ rows, setRows, onOpenBrand, query, view }) {
-  const [sub, setSub] = useState("");
+function MyKits({ rows, setRows, onOpenBrand, query, view, showF, sub, setSub }) {
   if (rows === null) return <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>;
   const qq = (query || "").toLowerCase();
   const list = rows.filter(r => r.houses && (!sub || r.status === sub) && (!qq || String(r.houses.name || "").toLowerCase().includes(qq) || String(r.houses.kit_name || "").toLowerCase().includes(qq)));
@@ -5969,10 +5968,14 @@ function MyKits({ rows, setRows, onOpenBrand, query, view }) {
   const v = view === "shelf" || view === "list" ? view : "grid";
   return (
     <div>
-      <CollectionHeading title="Discovery kits" count={list.length}/>
-      <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:14 }}>
+      {showF && <div style={{ background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:"16px 16px 10px", marginBottom:14 }}>
+        <p style={{ ...FLABEL, margin:"0 0 8px" }}>Status</p>
+      <div style={{ display:"flex", flexWrap:"wrap", gap:7, marginBottom:12 }}>
         {KIT_STATES.map(([k, l]) => { const on = sub === k; return <button key={k} onClick={() => setSub(on ? "" : k)} aria-pressed={on} style={{ fontFamily:sans, fontSize:12, padding:"0 14px", minHeight:36, borderRadius:20, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "#fff" : T.ink, cursor:"pointer" }}>{l}<span style={{ opacity:0.65, marginLeft:6 }}>{cnt(k)}</span></button>; })}
       </div>
+        {sub && <button onClick={() => setSub("")} style={{ fontFamily:sans, fontSize:13, color:T.accent, background:"none", border:"none", cursor:"pointer", padding:"0 0 8px" }}>Clear filters</button>}
+      </div>}
+      <CollectionHeading title="Discovery kits" count={list.length} note={sub ? (KIT_STATES.find(x => x[0] === sub) || [])[1] : ""}/>
       {list.length === 0
         ? <div style={{ textAlign:"center", padding:"40px 0", color:T.mid }}><p style={{ fontSize:13, lineHeight:1.6, margin:0 }}>{rows.length === 0 ? "No discovery kits yet. Open Discover, find the Discovery kits shelf and tap Own or Wishlist on a kit." : "Nothing in this list."}</p></div>
         : v === "grid" ? <div className="mos-tiles">{list.map(r => tile(r, false))}</div>
@@ -6178,6 +6181,7 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
   const [showF,setShowF]=useState(false);
+  const [kitSub,setKitSub]=useState("");
   const [showSkin,setShowSkin]=useState(false);
   const [search,setSearch]=useState("");
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
@@ -6229,7 +6233,7 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
-      {ctab!=="kit"&&<FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>}
+      <FilterBtn open={showF} active={ctab==="kit"?!!kitSub:!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
       <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {(ctab==="all"?["rows","grid","shelf","list"]:["grid","shelf","list"]).map(k=>{const cur=ctab==="all"?allView:view;return(
           <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k ? "transparent" : T.rule}`,background:cur===k ? "var(--accent)" : T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
@@ -6240,7 +6244,7 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
       <div role="group" aria-label="Collection section" style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:4,marginBottom:14}}>
         {TABS.map(([k,l])=>{const on=ctab===k;return(<button key={k} onClick={()=>pickTab(k)} aria-pressed={on} style={{flexShrink:0,whiteSpace:"nowrap",minHeight:40,padding:"0 16px",borderRadius:20,border:`1px solid ${on?"transparent":T.rule}`,background:on?"var(--accent)":T.white,color:on?"#fff":T.ink,fontFamily:sans,fontSize:14,fontWeight:on?600:500,cursor:"pointer"}}>{l}<span style={{fontWeight:400,opacity:on?0.9:0.7,marginLeft:6,fontSize:12}}>{tabCount(k)}</span></button>);})}
       </div>
-      {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand} query={search} view={view}/>}
+      {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand} query={search} view={view} showF={showF} sub={kitSub} setSub={setKitSub}/>}
       {ctab!=="kit"&&<>
       {showF&&<div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"16px 16px 10px",marginBottom:14}}>
         {ctab==="all"&&<><p style={{...FLABEL,margin:"0 0 8px"}}>Your reaction</p>
