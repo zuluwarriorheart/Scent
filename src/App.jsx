@@ -6162,7 +6162,7 @@ function CollectionCarousels({ items, mineSet, PRE, kits, search, userStatuses, 
   return <div>{rows}</div>;
 }
 
-function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal, importOpen, setImportOpen, importNode, onWishlist }) {
+function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, statuses:userStatuses, statusSets:sets, reactions, onReaction, onSuggest, fragrances, wears, onOpenJournal, importOpen, setImportOpen, importNode, onWishlist }) {
   const FR = (fragrances && fragrances.length) ? fragrances : FRAGRANCES;
   const [showBrands,setShowBrands]=useState(false);
   const [showF,setShowF]=useState(false);
@@ -6171,11 +6171,14 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
   const [view,setViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_view");return v==="shelf"||v==="list"||v==="grid"?v:"grid";}catch(e){return "grid";}});
   const setView=v=>{setViewState(v);try{localStorage.setItem("mos_collection_view",v);}catch(e){}};
   // On "All" there is a fourth view, "rows" (one carousel per kind), and it is the default there.
-  const [allView,setAllViewState]=useState(()=>{try{const v=localStorage.getItem("mos_collection_all_view");return v==="rows"||v==="grid"||v==="shelf"||v==="list"?v:"rows";}catch(e){return "rows";}});
-  const setAllView=v=>{setAllViewState(v);try{localStorage.setItem("mos_collection_all_view",v);}catch(e){}};
+  const [allView,setAllViewState]=useState("rows");
+  const setAllView=v=>setAllViewState(v);
   const [ctab,setCtab]=useState("all");
   const [rxF,setRxF]=useState("");
   const [subF,setSubF]=useState("");
+  const goHome=()=>{setShowBrands(false);setShowSkin(false);setShowF(false);setImportOpen&&setImportOpen(false);setSearch("");setCtab("all");setRxF("");setSubF("");setAllViewState("rows");};
+  const firstReset=useRef(true);
+  useEffect(()=>{if(firstReset.current){firstReset.current=false;return;}goHome();window.scrollTo({top:0,behavior:"smooth"});},[resetKey]);
   const TABS=[["all","All"],["bottle","Bottles"],["travel","Travel size"],["sample","Samples"],["kit","Discovery kits"]];
   const PRE={bottle:["bottle_owned","bottle_wishlist","bottle_finished"],travel:["travel_have","travel_wishlist","travel_finished"],sample:["sample_have","sample_wishlist","sample_finished"]};
   const SUBS=ctab==="all"?[["smelled","Smelled on blotter"],["tried_skin","Tried on skin"],["finished","Finished"],["wishlist","Wishlist"],["swap","Up to swap"]]:[["own","Own"],["wishlist","Wishlist"],["finished","Finished"],["swap","Up to swap"]];
@@ -6201,6 +6204,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
         <p style={{fontFamily:sans,fontSize:"clamp(13px, 1.1vw, 17px)",color:T.mid,margin:"6px 0 0"}}>Bottles, samples, and everything in between.</p>
       </div>
       <DiscoverCircles items={[...(onEvents?[{key:"events",label:"Events",visual:circleFace("violet","calendar")}]:[]),...(onImport?[{key:"import",label:"Upload your list",visual:circleFace("coral","upload")}]:[]),{key:"brands",label:"Brands to try",visual:circleFace("tangerine","bottle")},{key:"skin",label:"Skin test",visual:circleFace("pink","body")}]} mode={showSkin?"skin":showBrands?"brands":importOpen?"import":""} setMode={k=>{if(k==="events"){onEvents&&onEvents();return;}const on=k==="skin"?showSkin:k==="brands"?showBrands:!!importOpen;setShowSkin(k==="skin"&&!on);setShowBrands(k==="brands"&&!on);setImportOpen&&setImportOpen(k==="import"&&!on);}}/>
+      {(showSkin||showBrands||importOpen)&&<button onClick={goHome} style={{display:"inline-flex",alignItems:"center",gap:6,margin:"4px 0 14px",padding:"0 16px",minHeight:40,borderRadius:20,border:`1px solid ${T.rule}`,background:T.white,color:T.ink,fontFamily:sans,fontSize:14,cursor:"pointer"}}>← Back to my collection</button>}
       {showBrands&&<BrandsToTry onOpenBrand={onOpenBrand}/>}
       {importOpen&&importNode}
       {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
@@ -10014,6 +10018,8 @@ export default function SillageApp() {
   const [appScreen, setAppScreen] = useState("loading"); // loading | waitlist | login | onboarding | app
   const [currentUser, setCurrentUser] = useState(null);
   const [activeTab, setActiveTab] = useState("Discover");
+  const [collReset, setCollReset] = useState(0);
+  const pickMainTab = tab => { if (tab === "Collection" && activeTab === "Collection") { setCollReset(n => n + 1); setEventsOpen(false); } setActiveTab(tab); };
   const [isOwnerRoot, setIsOwnerRoot] = useState(false);
   const [adminHome, setAdminHome] = useState(true);
   useEffect(() => { if (appScreen !== "app") return; let on = true; supabase.rpc("is_admin").then(r => { if (on && !r.error && r.data === true) setIsOwnerRoot(true); }, () => {}); return () => { on = false; }; }, [appScreen]);
@@ -10623,7 +10629,7 @@ export default function SillageApp() {
             {NAV.map(({ tab }) => {
               const on = activeTab === tab;
               return (
-                <button key={tab} onClick={() => setActiveTab(tab)} aria-current={on ? "page" : undefined} style={{ position:"relative", paddingBottom:15, paddingTop:4, fontSize:"var(--nav-fs)", fontWeight:on?600:500, color:on?T.accent:T.mid, background:"none", border:"none", cursor:"pointer", whiteSpace:"nowrap", fontFamily:sans }}>
+                <button key={tab} onClick={() => pickMainTab(tab)} aria-current={on ? "page" : undefined} style={{ position:"relative", paddingBottom:15, paddingTop:4, fontSize:"var(--nav-fs)", fontWeight:on?600:500, color:on?T.accent:T.mid, background:"none", border:"none", cursor:"pointer", whiteSpace:"nowrap", fontFamily:sans }}>
                   {tab}
                   {on && <span style={{ position:"absolute", left:0, right:0, bottom:-1, height:2, background:T.accent }}/>}
                 </button>
@@ -10636,7 +10642,7 @@ export default function SillageApp() {
 
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
-        {activeTab==="Collection" && <CollectionTab onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
+        {activeTab==="Collection" && <CollectionTab resetKey={collReset} onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
         {activeTab==="Journal"    && <div className="mos-prose"><JournalTab onUpdateJournalEntry={updateJournalEntry} onDeleteJournalEntry={deleteJournalEntry} entries={journalEntries} userStatuses={userStatuses} reactions={reactions} fragrances={fragrances} wears={wears} layerWears={layerWears} onDeleteWear={deleteWear} onDeleteLayerWear={deleteLayerWear} onOpenFrag={openFrag} onSearch={searchFrags} onAddJournalEntry={addJournalEntry}/></div>}
         {activeTab==="Learn"      && <div><LearnTab fragrances={fragrances} onOpenFrag={openFrag} onOpenBrand={openBrand} onGo={t=>{setActiveTab(t);window.scrollTo({top:0});}}/></div>}
@@ -10647,7 +10653,7 @@ export default function SillageApp() {
         {NAV.map(({ tab, icon }) => {
           const on = activeTab === tab;
           return (
-            <button key={tab} onClick={() => setActiveTab(tab)} aria-current={on ? "page" : undefined} style={{ flex:1, position:"relative", display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"7px 0 1px", background:"none", border:"none", cursor:"pointer", fontFamily:sans, fontSize:11, fontWeight:on?600:500, color:on?T.accent:T.mid }}>
+            <button key={tab} onClick={() => pickMainTab(tab)} aria-current={on ? "page" : undefined} style={{ flex:1, position:"relative", display:"flex", flexDirection:"column", alignItems:"center", gap:3, padding:"7px 0 1px", background:"none", border:"none", cursor:"pointer", fontFamily:sans, fontSize:11, fontWeight:on?600:500, color:on?T.accent:T.mid }}>
               {on && <span style={{ position:"absolute", top:-9, width:26, height:2, background:T.accent }}/>}
               <Icon name={icon} size={22} color={on?T.accent:T.mid}/>
               <span>{tab}</span>
