@@ -5945,10 +5945,11 @@ function EvFragRow({ f, onRate, onSmell, onPatch, onDelete }) {
   );
 }
 
-function MyKits({ rows, setRows, onOpenBrand }) {
+function MyKits({ rows, setRows, onOpenBrand, query }) {
   const [sub, setSub] = useState("");
   if (rows === null) return <p style={{ fontFamily:sans, fontSize:13, color:T.faint }}>Loading</p>;
-  const list = rows.filter(r => r.houses && (!sub || r.status === sub));
+  const qq = (query || "").toLowerCase();
+  const list = rows.filter(r => r.houses && (!sub || r.status === sub) && (!qq || String(r.houses.name || "").toLowerCase().includes(qq) || String(r.houses.kit_name || "").toLowerCase().includes(qq)));
   const cnt = k => rows.filter(r => r.houses && r.status === k).length;
   const change = async (r, st) => {
     const prev = rows;
@@ -6209,25 +6210,25 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
       {importOpen&&importNode}
       {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
       {!(showSkin||showBrands||importOpen)&&<>
-      <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
-        {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:500,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
-      </div>
-      {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand}/>}
-      {ctab!=="kit"&&<>
       <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
       <div style={{position:"relative",flex:1,minWidth:0}}>
         <span style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)"}}><Icon name="search" size={14} color={T.faint}/></span>
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
-      <FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
-      <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
+      {ctab!=="kit"&&<FilterBtn open={showF} active={!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>}
+      {ctab!=="kit"&&<div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {(ctab==="all"?["rows","grid","shelf","list"]:["grid","shelf","list"]).map(k=>{const cur=ctab==="all"?allView:view;return(
           <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k ? "transparent" : T.rule}`,background:cur===k ? "var(--accent)" : T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
             <ViewIcon kind={k} color={cur===k?T.white:T.mid}/>
           </button>);})}
+      </div>}
       </div>
+      <div role="group" aria-label="Collection section" style={{display:"flex",gap:8,overflowX:"auto",paddingBottom:4,marginBottom:14}}>
+        {TABS.map(([k,l])=>{const on=ctab===k;return(<button key={k} onClick={()=>pickTab(k)} aria-pressed={on} style={{flexShrink:0,whiteSpace:"nowrap",minHeight:40,padding:"0 16px",borderRadius:20,border:`1px solid ${on?"transparent":T.rule}`,background:on?"var(--accent)":T.white,color:on?"#fff":T.ink,fontFamily:sans,fontSize:14,fontWeight:on?600:500,cursor:"pointer"}}>{l}<span style={{fontWeight:400,opacity:on?0.9:0.7,marginLeft:6,fontSize:12}}>{tabCount(k)}</span></button>);})}
       </div>
+      {ctab==="kit"&&<MyKits rows={kitRows} setRows={setKitRows} onOpenBrand={onOpenBrand} query={search}/>}
+      {ctab!=="kit"&&<>
       {showF&&<div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"16px 16px 10px",marginBottom:14}}>
         {ctab==="all"&&<><p style={{...FLABEL,margin:"0 0 8px"}}>Your reaction</p>
         <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:14}}>{[["love","Love"],["like","Like"],["dislike","Dislike"]].map(([k,l])=>chipB(rxF===k,l,rxCount(k),()=>setRxF(rxF===k?"":k),"rx"+k))}</div></>}
