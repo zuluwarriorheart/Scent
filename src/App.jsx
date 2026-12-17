@@ -6209,7 +6209,6 @@ function CollectionTab({ resetKey, onSearch, onEvents, onImport, onOpenBrand, on
       {importOpen&&importNode}
       {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
       {!(showSkin||showBrands||importOpen)&&<>
-      <CollectionReminders statusSets={sets} wears={wears} fragrances={fragrances} onOpenFrag={onOpenFrag}/>
       <div role="tablist" style={{display:"flex",overflowX:"auto",borderBottom:`1px solid ${T.rule}`,marginBottom:14}}>
         {TABS.map(([k,l])=>(<button key={k} role="tab" aria-selected={ctab===k} onClick={()=>pickTab(k)} style={{position:"relative",padding:"0 2px 13px",marginRight:24,background:"none",border:"none",cursor:"pointer",fontFamily:sans,fontSize:15,fontWeight:500,whiteSpace:"nowrap",flexShrink:0,color:ctab===k?T.accent:T.mid}}>{l}<span style={{fontWeight:400,opacity:0.6,marginLeft:6,fontSize:12}}>{tabCount(k)}</span>{ctab===k&&<span style={{position:"absolute",left:0,right:0,bottom:-1,height:2,background:T.accent}}/>}</button>))}
       </div>
@@ -6336,6 +6335,16 @@ function CollectionReminders({ statusSets, wears, fragrances, onOpenFrag }) {
         <button onClick={() => { mosSet("mos_review_seen", Date.now()); setTick(t => t + 1); }} style={ghost}>Not now</button>
       </div>)}
   </>);
+}
+function WaitingCard({ statusSets, wears, fragrances, onOpenFrag }) {
+  const { waiting } = useCollectionReminders(statusSets, wears, fragrances);
+  const n = waiting.length;
+  return (
+    <InsightCard label="Waiting for your skin" more="Details" headline={n > 0 ? `${n} not tried yet` : "Everything has been tried"}
+      sub={n > 0 ? "Samples and travel sizes with no wear logged. Spray one on today." : "No sample or travel size is waiting"}>
+      {n > 0 && <div>{waiting.slice(0, 8).map(w => <ReminderRow key={w.f.id} f={w.f} note={w.days === null ? w.kind : `${w.kind}, ${weeksTxt(w.days)}`} onOpenFrag={onOpenFrag}/>)}</div>}
+    </InsightCard>
+  );
 }
 function IdleCard({ statusSets, wears, fragrances, onOpenFrag }) {
   const { idle } = useCollectionReminders(statusSets, wears, fragrances);
@@ -9793,6 +9802,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                 </div>))}
             </div>
             <SampleBottleCard statusSets={statusSets || {}}/>
+            <WaitingCard statusSets={statusSets || {}} wears={wears} fragrances={fragrances} onOpenFrag={onOpenFrag}/>
             <IdleCard statusSets={statusSets || {}} wears={wears} fragrances={fragrances} onOpenFrag={onOpenFrag}/>
             <TasteProfile entries={journalEntries || []} userStatuses={userStatuses || {}} reactions={reactions || {}} fragrances={fragrances} wears={wears} onOpenFrag={onOpenFrag}/>
           </>)}
