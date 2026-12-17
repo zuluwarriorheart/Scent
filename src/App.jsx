@@ -6111,13 +6111,23 @@ function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
   );
 }
 
+// Section title that stays on screen in every Collection view (grid, shelf, list), so you always see which section you are in.
+function CollectionHeading({ title, count, note }) {
+  return (
+    <div style={{ display:"flex", alignItems:"baseline", flexWrap:"wrap", gap:"4px 14px", margin:"6px 0 14px" }}>
+      <h3 style={{ fontFamily:serif, fontSize:"clamp(24px, 2.1vw, 34px)", fontWeight:400, letterSpacing:-0.5, color:T.black, margin:0, lineHeight:1.1 }}>{title}</h3>
+      <span style={{ fontFamily:sans, fontSize:13, color:T.mid }}>{count}</span>
+      {note && <span style={{ fontFamily:sans, fontSize:13, color:T.mid }}>{note}</span>}
+    </div>
+  );
+}
 function CollectionRow({ title, count, children }) {
   const [open, setOpen] = useState(false);
   return (
     <section style={{ margin:"6px 0 22px" }}>
       <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"8px 14px", marginBottom:12 }}>
         <h3 style={{ fontFamily:serif, fontSize:"clamp(24px, 2.1vw, 34px)", fontWeight:400, letterSpacing:-0.5, color:T.black, margin:0, lineHeight:1.1 }}>{title}</h3>
-        <span style={{ fontFamily:sans, fontSize:13, color:T.faint }}>{count}</span>
+        <span style={{ fontFamily:sans, fontSize:13, color:T.mid }}>{count}</span>
         <SeeAllPill open={open} onClick={() => setOpen(o => !o)}/>
       </div>
       {open
@@ -6223,6 +6233,7 @@ function CollectionTab({ onSearch, onEvents, onImport, onOpenBrand, onOpenFrag, 
         {(rxF||subF)&&<button onClick={()=>{setRxF("");setSubF("");}} style={{fontFamily:sans,fontSize:13,color:T.accent,background:"none",border:"none",cursor:"pointer",padding:"0 0 8px"}}>Clear filters</button>}
       </div>}
       {search&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"0 0 12px"}}>{filtered.length} result{filtered.length!==1?"s":""} for "{search}"</p>}
+      {!(ctab==="all"&&allView==="rows")&&<CollectionHeading title={ctab==="all"?"All fragrances":(TABS.find(t=>t[0]===ctab)||[])[1]} count={filtered.length} note={[rxF&&"Reaction: "+rxF,subF&&(SUBS.find(x=>x[0]===subF)||[])[1]].filter(Boolean).join(" · ")}/>}
       {ctab==="all"&&allView==="rows"
         ? <CollectionCarousels items={filtered} mineSet={mineSet} PRE={PRE} kits={kitRows} search={search} userStatuses={userStatuses} onOpenFrag={onOpenFrag} onOpenBrand={onOpenBrand}/>
         : filtered.length===0
