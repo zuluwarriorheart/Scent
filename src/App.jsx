@@ -8204,7 +8204,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
         </section>
 
         <section style={{ maxWidth:1080, margin:"0 auto", padding:"56px 20px 24px" }}>
-          <h2 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(28px, 5vw, 40px)", letterSpacing:-0.8, color:T.black, textAlign:"center", margin:"0 0 28px" }}>Sample. Wear. Repeat.</h2>
+          <h2 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(28px, 5vw, 40px)", letterSpacing:-0.8, color:T.black, textAlign:"center", margin:"0 0 28px" }}>More discovery, less distraction.</h2>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(230px, 1fr))", gap:14 }}>
             {STEPS.map(st => (
               <div key={st.n} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:20, padding:"22px 20px" }}>
