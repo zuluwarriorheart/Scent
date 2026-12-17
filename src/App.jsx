@@ -135,6 +135,12 @@ button, a, summary, [role="tab"] { touch-action:manipulation; }
 @media (min-width:760px) { .mos-shelf { padding-left:0 !important; padding-right:0 !important; width:min(calc(100vw - 2 * var(--gutter)), calc(var(--page-w) - 2 * var(--gutter))); margin-left:auto; margin-right:auto; scroll-padding-left:0; } }
 .mos-band { background:var(--lift); }
 .mos-fab { position:fixed; right:16px; bottom:28px; z-index:44; }
+@media (max-width:639px) {
+  .mos-sx-on .mos-sx-hide { display:none !important; }
+  .mos-sx-on .mos-sx-in { font-size:16px !important; }
+  .mos-sx-on .mos-sx-cancel { display:block !important; }
+}
+.mos-sx-cancel { display:none; }
 @media (max-width:639px) { .mos-fab { bottom:calc(84px + env(safe-area-inset-bottom)); } }
 @media (max-width:639px) {
   .mos-tabs-top { display:none; }
@@ -4957,6 +4963,8 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
   const [search,setSearch]=useState("");
   const [group,setGroup]=useState("all");
   const [showFilters,setShowFilters]=useState(false);
+  const [sxOn,setSxOn]=useState(false);
+  const sxRef=useRef(null);
   const circleItems=useCircleItems(NOSE_ENABLED);
   const serverMode=!!(serverShelves&&onSearch);
   const [results,setResults]=useState([]);
@@ -5021,10 +5029,11 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
 
       {mode==="browse"&&(
         <>
-          <div style={{marginBottom:search?10:6,maxWidth:760,display:"flex",gap:10,alignItems:"stretch"}}>
+          <div className={sxOn?"mos-sx-on":""} style={{marginBottom:search?10:6,maxWidth:760,display:"flex",gap:10,alignItems:"stretch"}}>
             <div style={{position:"relative",flex:1,minWidth:0}}>
               <span style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",pointerEvents:"none"}}><Icon name="search" size={15} color={T.faint}/></span>
               <input
+                ref={sxRef} className="mos-sx-in" onFocus={()=>setSxOn(true)} onBlur={()=>setSxOn(false)}
                 value={search}
                 onChange={e=>setSearch(e.target.value)}
                 placeholder="Search fragrances"
@@ -5032,7 +5041,8 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
               />
               {search&&<button onClick={()=>setSearch("")} aria-label="Clear search" style={{position:"absolute",right:14,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center",width:24,height:24}}>✕</button>}
             </div>
-            <button onClick={()=>setShowFilters(v=>!v)} aria-label="Filters" aria-expanded={showFilters||group!=="all"} aria-pressed={showFilters||group!=="all"} style={{position:"relative",flexShrink:0,width:52,borderRadius:14,border:`1.5px solid ${(showFilters||group!=="all")?T.accent:T.rule}`,background:(showFilters||group!=="all")?T.lift:T.white,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
+            <button className="mos-sx-cancel" onMouseDown={e=>e.preventDefault()} onClick={()=>sxRef.current&&sxRef.current.blur()} style={{flexShrink:0,background:"none",border:"none",color:T.accent,fontFamily:sans,fontSize:15,cursor:"pointer",padding:"0 4px"}}>Cancel</button>
+            <button className="mos-sx-hide" onClick={()=>setShowFilters(v=>!v)} aria-label="Filters" aria-expanded={showFilters||group!=="all"} aria-pressed={showFilters||group!=="all"} style={{position:"relative",flexShrink:0,width:52,borderRadius:14,border:`1.5px solid ${(showFilters||group!=="all")?T.accent:T.rule}`,background:(showFilters||group!=="all")?T.lift:T.white,cursor:"pointer",display:"flex",alignItems:"center",justifyContent:"center"}}>
               <Icon name="sliders" size={22} color={(showFilters||group!=="all")?T.accent:T.ink}/>
               {group!=="all"&&<span style={{position:"absolute",top:8,right:8,width:9,height:9,borderRadius:"50%",background:T.accent}}/>}
             </button>
@@ -6239,6 +6249,8 @@ function CollectionTab({ onAddFrags, resetKey, onSearch, onEvents, onImport, onO
   const [showBrands,setShowBrands]=useState(false);
   const [showF,setShowF]=useState(false);
   const [kitSub,setKitSub]=useState("");
+  const [sxOn,setSxOn]=useState(false);
+  const sxRef=useRef(null);
   const [addOpen,setAddOpen]=useState(false);
   const [showSkin,setShowSkin]=useState(false);
   const [search,setSearch]=useState("");
@@ -6285,14 +6297,15 @@ function CollectionTab({ onAddFrags, resetKey, onSearch, onEvents, onImport, onO
       {importOpen&&importNode}
       {showSkin&&<SkinTests onSearch={onSearch} onOpenFrag={onOpenFrag} statusSets={sets} onWishlist={onWishlist}/>}
       {!(showSkin||showBrands||importOpen)&&<>
-      <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
+      <div className={sxOn?"mos-sx-on":""} style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
       <div style={{position:"relative",flex:1,minWidth:0}}>
         <span style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)"}}><Icon name="search" size={14} color={T.faint}/></span>
-        <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
+        <input ref={sxRef} className="mos-sx-in" onFocus={()=>setSxOn(true)} onBlur={()=>setSxOn(false)} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
-      <FilterBtn open={showF} active={ctab==="kit"?!!kitSub:!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/>
-      <div role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
+      <button className="mos-sx-cancel" onMouseDown={e=>e.preventDefault()} onClick={()=>sxRef.current&&sxRef.current.blur()} style={{flexShrink:0,background:"none",border:"none",color:T.accent,fontFamily:sans,fontSize:15,cursor:"pointer",minHeight:44,padding:"0 4px"}}>Cancel</button>
+      <span className="mos-sx-hide" style={{display:"contents"}}><FilterBtn open={showF} active={ctab==="kit"?!!kitSub:!!(rxF||subF)} onClick={()=>setShowF(v=>!v)}/></span>
+      <div className="mos-sx-hide" role="group" aria-label="Collection view" style={{display:"flex",gap:4,flexShrink:0}}>
         {(ctab==="all"?["rows","grid","shelf","list"]:["grid","shelf","list"]).map(k=>{const cur=ctab==="all"?allView:view;return(
           <button key={k} onClick={()=>ctab==="all"?setAllView(k):setView(k)} aria-pressed={cur===k} aria-label={k+" view"} style={{width:42,height:42,borderRadius:12,border:`1px solid ${cur===k ? "transparent" : T.rule}`,background:cur===k ? "var(--accent)" : T.white,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",padding:0}}>
             <ViewIcon kind={k} color={cur===k?T.white:T.mid}/>
