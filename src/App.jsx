@@ -2382,6 +2382,39 @@ function BrandWishButton({ house }) {
   return <button onClick={toggle} aria-pressed={!!id} style={{ marginTop:12, minHeight:40, padding:"0 18px", borderRadius:20, border:`1px solid ${id ? "transparent" : T.rule}`, background:id ? "var(--accent)" : T.white, color:id ? "#fff" : T.ink, fontFamily:sans, fontSize:14, fontWeight:id ? 600 : 500, cursor:"pointer" }}>{id ? "On your brands to try ✓" : "Want to try this brand"}</button>;
 }
 
+// Discovery kit on a brand's own page (same data and tracking as the kits shelf).
+function BrandKitCard({ house }) {
+  const [status, setStatus] = useState(null);
+  useEffect(() => {
+    let off = false; setStatus(null);
+    if (!house || !house.id || house.has_discovery_kit !== true) return;
+    supabase.from("user_kits").select("status").eq("house_id", house.id).maybeSingle().then(r => { if (!off && r && r.data) setStatus(r.data.status || null); }).catch(() => {});
+    return () => { off = true; };
+  }, [house && house.id]);
+  const url = safeUrl(house && (house.kit_url || house.website));
+  if (!house || house.has_discovery_kit !== true || !url) return null;
+  const set = async st => {
+    const had = !!status, prev = status;
+    setStatus(st);
+    const { error } = await setKitStatus(house.id, st, had);
+    if (error) setStatus(prev);
+  };
+  return (
+    <div style={{ marginBottom:30 }}>
+      <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 6px", lineHeight:1.1 }}>Discovery kit</h3>
+      <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 14px" }}>Sample first. Check the contents and price on the brand's own site.</p>
+      <div style={{ display:"flex", gap:16, flexWrap:"wrap", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:16 }}>
+        <KitImage url={house.kit_image_url} alt={(house.kit_name || "Discovery set") + " by " + house.name} credit={house.kit_image_credit} square style={{ flex:"0 0 128px", width:128 }}/>
+        <div style={{ flex:"1 1 200px", minWidth:0, display:"flex", flexDirection:"column" }}>
+          <p style={{ fontFamily:serif, fontSize:20, color:T.black, margin:0, lineHeight:1.2 }}>{house.kit_name || "Discovery set or samples"}</p>
+          {house.kit_price && <p style={{ fontFamily:sans, fontSize:14, color:T.teal, fontWeight:500, margin:"6px 0 0" }}>{house.kit_price}</p>}
+          <KitChips status={status} onSet={set}/>
+          <a href={url} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("brand_site_click", { houseSlug:house.slug, source:"brand", detail:"kit" })} style={{ ...ctaBtn(true), marginTop:14, display:"inline-flex", alignItems:"center", justifyContent:"center", textDecoration:"none", minHeight:40, fontSize:13, paddingTop:0, paddingBottom:0 }}>Get it from the brand ↗</a>
+        </div>
+      </div>
+    </div>
+  );
+}
 function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
   const PAGE = 24;
   const [house, setHouse] = useState(undefined);
@@ -2467,6 +2500,7 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
                   ))}
                 </div>
               )}
+              <BrandKitCard house={house}/>
               {h.about && String(h.about).trim() && (
                 <div style={{ marginBottom:30 }}>
                   <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 16px", lineHeight:1.1 }}>About</h3>
