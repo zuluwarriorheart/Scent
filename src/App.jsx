@@ -671,6 +671,9 @@ Object.assign(NOTE_PHOTO_ALIASES, {"saffron blossom": "saffron-blossom", "saffro
 // Dec 17 re-run batch: geosmin, green notes, moka, pine tar, raw dough, spicy notes, tonic water, whipped cream, white lotus
 Object.assign(NOTE_PHOTO_ALIASES, {"geosmin": "geosmin", "green notes": "green-notes", "green note": "green-notes", "fresh green notes": "green-notes", "warm green notes": "green-notes", "metallic moka accord": "metallic-moka", "pine tar": "pine-tar", "pine tar accord": "pine-tar", "raw dough": "raw-dough", "yeasting dough": "raw-dough", "spicy notes": "spicy-notes", "spicy": "spicy-notes", "spicy accord": "spicy-notes", "warm spicy": "spicy-notes", "warm spicy notes": "spicy-notes", "tonic water": "tonic-water", "tonic accord": "tonic-water", "crisp tonic accord": "tonic-water", "tonic": "tonic-water", "whipped cream": "whipped-cream", "whipped cream accord": "whipped-cream", "fluffy whipped cream": "whipped-cream", "cold whipped cream": "whipped-cream", "vanilla whipped cream": "whipped-cream", "chantilly cream": "whipped-cream", "chantilly": "whipped-cream", "whipped vanilla cream": "whipped-cream", "white lotus": "white-lotus", "white lotus flower": "white-lotus", "white lotus absolute": "white-lotus", "white lotus accord": "white-lotus"});
 
+// Dec 17: cosmetic accord redo (open compact with mirror)
+Object.assign(NOTE_PHOTO_ALIASES, {"cosmetic accord": "cosmetic", "cosmetic notes": "cosmetic", "cosmetic": "cosmetic", "cosmetics": "cosmetic", "makeup": "cosmetic", "make-up": "cosmetic", "makeup accord": "cosmetic"});
+
 function noteImageKey(rawName) {
   let n = String(rawName || "").trim().toLowerCase().replace(/\s+/g, " ");
   let key = NOTE_PHOTO_ALIASES[n];
