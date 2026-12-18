@@ -1,4 +1,4 @@
-import { useState, useEffect, useId, useRef, useMemo, useSyncExternalStore, Fragment } from "react";
+import { useState, useEffect, useId, useRef, useMemo, useSyncExternalStore, Fragment, cloneElement } from "react";
 import { LOGO_VIEWBOX, LOGO_INK, LOGO_ON, LOGO_ON_TRANSFORM } from "./logo-paths.js";
 import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
@@ -275,7 +275,9 @@ function Icon({ name, size=18, color=T.mid }) {
     sort: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><path d="M7 20V5M7 5L3.5 8.5M7 5l3.5 3.5M17 4v15M17 19l-3.5-3.5M17 19l3.5-3.5"/></svg>,
     spray: <svg viewBox="0 0 24 24" fill="none" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" style={{ stroke:color }}><rect x="4" y="9" width="10" height="12" rx="2"/><path d="M14 13h2a2 2 0 002-2V9h-4"/><path d="M18 5v2"/><path d="M16 3h4"/><circle cx="18" cy="3" r="0.5" style={{ fill:color }}/></svg>,
   };
-  return <span style={s}>{icons[name] || null}</span>;
+  // Explicit width and height: iPhone Safari collapses an SVG that only has a viewBox inside a flex box
+  const svg = icons[name];
+  return <span style={s}>{svg ? cloneElement(svg, { width:size, height:size }) : null}</span>;
 }
 
 function SeasonIllustration({ season, size = 32 }) {
