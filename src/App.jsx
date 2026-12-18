@@ -3647,6 +3647,11 @@ function NotesPyramid({ notes, onOpenNote }) {
 const WEAR_OCCASIONS = ["everyday","work","date","night out","event","travel","home","workout"];
 const WEAR_MOODS = ["happy","calm","confident","energised","romantic","nostalgic","tired","anxious","stressed","lonely","sad","depressed"];
 const WEAR_WEATHER = ["hot","warm","mild","cool","cold","rainy"];
+// How a wear went, as facts and a feeling instead of a star score. Stored on wears.lasted / presence / felt.
+const WEAR_LASTED = [["faded","Faded fast"],["hours","A few hours"],["all_day","All day"]];
+const WEAR_PRESENCE = [["close","Close to skin"],["noticeable","Noticeable"],["room","Filled the room"]];
+const WEAR_FELT = [["loved","Loved it"],["artistry","Appreciate the artistry"],["not_for_me","Not for me"]];
+const wearLabel = (list, k) => { const m = list.find(x => x[0] === k); return m ? m[1] : null; };
 function todayISO() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
 function fmtWearDate(iso) {
   const [y, m, d] = String(iso || "").split("-").map(Number);
@@ -3660,26 +3665,26 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
   const [occasions, setOccasions] = useState([]);
   const [weathers, setWeathers] = useState([]);
   const toggleIn = (set, v) => set(a => a.includes(v) ? a.filter(x => x !== v) : [...a, v]);
-  const [rating, setRating] = useState(0);
+  const [lasted, setLasted] = useState(null);
+  const [presence, setPresence] = useState(null);
+  const [felt, setFelt] = useState(null);
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(String(frag.id))) return null;
-  const rated = mine.filter(w => w.rating);
-  const avg = rated.length ? (rated.reduce((n, w) => n + w.rating, 0) / rated.length).toFixed(1) : null;
   const chip = on => ({ ...selBtn(on), minHeight:46, fontSize:14, textTransform:"capitalize" });
   const today = todayISO();
   const wornToday = mine.some(w => w.date === today);
   async function quick() {
     if (busy || wornToday) return;
     setBusy(true);
-    await onLogWear(frag.id, { date: today, occasion: null, weather: null, occasions: [], weathers: [], rating: null, moods: [] });
+    await onLogWear(frag.id, { date: today, occasion: null, weather: null, occasions: [], weathers: [], lasted: null, presence: null, felt: null, moods: [] });
     setBusy(false);
   }
   async function save() {
     if (busy) return;
     setBusy(true);
-    await onLogWear(frag.id, { date: date || todayISO(), occasion: occasions[0] || null, weather: weathers[0] || null, occasions, weathers, rating: rating || null, moods });
-    setBusy(false); setOccasions([]); setWeathers([]); setMoods([]); setRating(0); setDate(todayISO()); setMore(false);
+    await onLogWear(frag.id, { date: date || todayISO(), occasion: occasions[0] || null, weather: weathers[0] || null, occasions, weathers, lasted, presence, felt, moods });
+    setBusy(false); setOccasions([]); setWeathers([]); setMoods([]); setLasted(null); setPresence(null); setFelt(null); setDate(todayISO()); setMore(false);
   }
   return (
     <div style={first ? {} : { marginTop: 36, paddingTop: 28, borderTop: `1px solid ${T.rule}` }}>
@@ -3704,8 +3709,15 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
           <p style={{ fontFamily: sans, fontSize:13, color: T.mid, margin: "0 0 4px" }}>How were you feeling?</p>
           <p style={{ fontFamily: sans, fontSize: 12, color: T.faint, margin: "0 0 8px", lineHeight: 1.5 }}>Pick any that fit. Private to you.</p>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginBottom: 18 }}>{WEAR_MOODS.map(o => { const on = moods.includes(o); return <button key={o} aria-pressed={on} onClick={() => setMoods(on ? moods.filter(x => x !== o) : [...moods, o])} style={chip(on)}>{o}</button>; })}</div>
-          <p style={{ fontFamily: sans, fontSize:13, color: T.mid, margin: "0 0 8px" }}>How did it wear?</p>
-          <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>{[1, 2, 3, 4, 5].map(n => <button key={n} onClick={() => setRating(rating === n ? 0 : n)} aria-label={`${n} star${n > 1 ? "s" : ""}`} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 32, padding: 2, color: n <= rating ? "var(--accent)" : T.rule, lineHeight: 1 }}>★</button>)}</div>
+          <p style={{ fontFamily: sans, fontSize:13, color: T.mid, margin: "0 0 4px" }}>How did it wear?</p>
+          <p style={{ fontFamily: sans, fontSize: 12, color: T.faint, margin: "0 0 8px", lineHeight: 1.5 }}>All optional. Tap again to clear.</p>
+          {[["How long it lasted", WEAR_LASTED, lasted, setLasted], ["How present it was", WEAR_PRESENCE, presence, setPresence], ["How it felt", WEAR_FELT, felt, setFelt]].map(([label, list, val, set]) => (
+            <div key={label} style={{ marginBottom: 14 }}>
+              <p style={{ fontFamily: sans, fontSize: 12, color: T.faint, margin: "0 0 6px" }}>{label}</p>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>{list.map(([k, l]) => <button key={k} aria-pressed={val === k} onClick={() => set(val === k ? null : k)} style={{ ...chip(val === k), textTransform: "none", fontSize: 13, padding: "0 6px" }}>{l}</button>)}</div>
+            </div>
+          ))}
+          <div style={{ height: 6 }}/>
           <div style={{ display: "flex", gap: 8 }}>
             <button onClick={save} disabled={busy} style={{ ...ctaBtn(true), flex:1, width:"auto", opacity: busy ? 0.6 : 1 }}>Save wear</button>
           </div>
@@ -3720,7 +3732,7 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
                 <span style={{ fontFamily: sans, fontSize:12, color: T.faint, marginLeft: 8, textTransform: "capitalize" }}>{[...(w.occasions && w.occasions.length ? w.occasions : [w.occasion]), ...(w.weathers && w.weathers.length ? w.weathers : [w.weather]), ...(w.moods || [])].filter(Boolean).join(" · ")}</span>
               </div>
               <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-                {w.rating ? <span style={{ fontFamily: sans, fontSize: 12, color: T.mid }}>{"★".repeat(w.rating)}</span> : null}
+                {(w.felt || w.lasted) ? <span style={{ fontFamily: sans, fontSize: 12, color: T.mid }}>{[wearLabel(WEAR_FELT, w.felt), wearLabel(WEAR_LASTED, w.lasted)].filter(Boolean).join(" · ")}</span> : null}
                 <button onClick={() => onDeleteWear(w.id)} aria-label="Remove this wear" style={{ background: "none", border: "none", color: T.faint, fontSize: 14, cursor: "pointer", padding: 2 }}>✕</button>
               </div>
             </div>
@@ -4002,10 +4014,6 @@ function computeStreak(entries) {
   if (days.length && (days[days.length - 1] === todayN || days[days.length - 1] === todayN - 1)) { current = 1; for (let i = days.length - 2; i >= 0 && days[i] === days[i + 1] - 1; i--) current++; }
   return { days, daySet: new Set(days), current, longest, longestStart: longestEnd === null ? null : longestEnd - longest + 1, longestEnd, total: (entries || []).length };
 }
-function avgWearRating(wears) {
-  const r = (wears || []).map(w => w.rating).filter(Boolean);
-  return r.length ? r.reduce((a, b) => a + b, 0) / r.length : null;
-}
 function InsightCard({ label, headline, sub, hint, more, children }) {
   const [open, setOpen] = useState(!more || more !== "Full calendar");
   const has = !!children && !hint;
@@ -4100,22 +4108,25 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
   const notes = loved >= 2 ? Object.entries(loveNotes).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
 
   // wears
-  const byFrag = {}, ratings = {}, perf = {}, occ = {}, wx = {};
+  const byFrag = {}, lastedC = {}, presenceC = {}, feltC = {}, perf = {}, occ = {}, wx = {};
   W.forEach(w => {
     byFrag[w.fragId] = (byFrag[w.fragId] || 0) + 1;
     (w.occasions && w.occasions.length ? w.occasions : [w.occasion]).filter(Boolean).forEach(o => { occ[o] = (occ[o] || 0) + 1; });
     (w.weathers && w.weathers.length ? w.weathers : [w.weather]).filter(Boolean).forEach(o => { wx[o] = (wx[o] || 0) + 1; });
     const f = FR.find(x => x.id === w.fragId);
     String((f && f.perfumer) || "").split(/\s*(?:&|\/|,|\band\b)\s*/i).map(x => x.trim()).filter(Boolean).forEach(n => { perf[n] = (perf[n] || 0) + 1; });
-    if (w.rating) ratings[w.rating] = (ratings[w.rating] || 0) + 1;
+    if (w.lasted) lastedC[w.lasted] = (lastedC[w.lasted] || 0) + 1;
+    if (w.presence) presenceC[w.presence] = (presenceC[w.presence] || 0) + 1;
+    if (w.felt) feltC[w.felt] = (feltC[w.felt] || 0) + 1;
   });
   const worn = Object.entries(byFrag).map(([id, n]) => ({ f: FR.find(x => x.id === id), n })).filter(x => x.f).sort((a, b) => b.n - a.n).slice(0, 3);
   // most owned perfumer: counted across what you own (bottles, travel sizes, samples), not by date
   const OWN = new Set(["bottle_owned","travel_have","sample_have"]), ownedPerf = {}, ownedFrags = {};
   FR.forEach(f => { if (!OWN.has(userStatuses[f.id])) return; String(f.perfumer || "").split(/\s*(?:&|\/|,|\band\b)\s*/i).map(x => x.trim()).filter(Boolean).forEach(n => { ownedPerf[n] = (ownedPerf[n] || 0) + 1; (ownedFrags[n] = ownedFrags[n] || []).push(f); }); });
   const perfs = Object.entries(ownedPerf).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const avg = avgWearRating(W);
-  const rMax = Math.max(1, ...[1,2,3,4,5].map(r => ratings[r] || 0));
+  const topOf = (c, list) => { const e = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return e ? { label: wearLabel(list, e[0]), n: e[1] } : null; };
+  const topLasted = topOf(lastedC, WEAR_LASTED);
+  const wearNoted = Object.values(lastedC).reduce((a, b) => a + b, 0) + Object.values(presenceC).reduce((a, b) => a + b, 0) + Object.values(feltC).reduce((a, b) => a + b, 0);
   const topOcc = Object.entries(occ).sort((a, b) => b[1] - a[1])[0], topWx = Object.entries(wx).sort((a, b) => b[1] - a[1])[0];
 
   const years = [...new Set([nowY, ...(entries || []).map(e => { const t = new Date(e.date); return isNaN(t) ? null : t.getFullYear(); }).filter(Boolean), ...(wears || []).map(w => { const t = new Date(w.date); return isNaN(t) ? null : t.getFullYear(); }).filter(Boolean)])].filter(y => y >= 2026).sort((a, b) => b - a).slice(0, 3);
@@ -4169,13 +4180,15 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
         </div>}
       </InsightCard>
 
-      <InsightCard label="Average wear rating" more="Rating spread" headline={avg ? avg.toFixed(1) : "None yet"} sub={avg ? `stars ${when}` : when}
-        hint={!avg ? "Rate your wears in the wear log and your rating spread appears here." : null}>
-        {avg && <div>
-          <div style={{ display:"flex", alignItems:"flex-end", gap:10, height:110 }}>
-            {[1,2,3,4,5].map(r => <div key={r} style={{ flex:1, display:"flex", flexDirection:"column", justifyContent:"flex-end", height:"100%" }}><div style={{ height:`${((ratings[r] || 0) / rMax) * 100}%`, minHeight:ratings[r] ? 6 : 0, background:"var(--accent)", borderRadius:8 }}/></div>)}
-          </div>
-          <div style={{ display:"flex", gap:10, marginTop:6 }}>{[1,2,3,4,5].map(r => <span key={r} style={{ flex:1, textAlign:"center", fontFamily:sans, fontSize:12, color:T.faint }}>{r}★</span>)}</div>
+      <InsightCard label="How it wears" more="Your wears" headline={topLasted ? topLasted.label : "None yet"} sub={topLasted ? `is how most of your wears last ${when}` : when}
+        hint={!wearNoted ? "Add details to a wear and tell us how long it lasted, how present it was and how it felt. The pattern shows up here." : null}>
+        {wearNoted > 0 && <div>
+          {[["Lasted", WEAR_LASTED, lastedC], ["Presence", WEAR_PRESENCE, presenceC], ["Felt", WEAR_FELT, feltC]].map(([title, list, c]) => { const tot = Object.values(c).reduce((x, y) => x + y, 0); return tot ? (
+            <div key={title} style={{ marginBottom: 14 }}>
+              <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"0 0 6px" }}>{title}</p>
+              <div style={{ display:"flex", gap:4, height:10, borderRadius:6, overflow:"hidden", background:T.lift }}>{list.map(([k]) => c[k] ? <div key={k} style={{ flex:c[k], background:"var(--accent)", opacity: 0.35 + 0.65 * (c[k] / tot) }}/> : null)}</div>
+              <div style={{ display:"flex", flexWrap:"wrap", gap:"4px 14px", marginTop:6 }}>{list.map(([k, l]) => c[k] ? <span key={k} style={{ fontFamily:sans, fontSize:12, color:T.mid }}>{l} <span style={{ color:T.faint }}>{c[k]}</span></span> : null)}</div>
+            </div>) : null; })}
         </div>}
         {worn.length > 0 && <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${T.lift}` }}>
           <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 10px" }}>Most worn</p>
@@ -8385,7 +8398,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
   useEffect(() => { if (window.location.hash === "#beta" || /^\/beta\/?$/.test(window.location.pathname)) { const t = setTimeout(goForm, 400); return () => clearTimeout(t); } }, []);
   const inp = { ...FIELD, minHeight:52 };
   const STEPS = [
-    { n:"Sample", h:"Start with the brand.", b:"Buy discovery sets, samples and travel sizes straight from the house, and get to know the people behind the scent. If a brand can't ship to you or has sold out, we point you to decanters.", c:"var(--violet)" },
+    { n:"Sample", h:"Start with the brand.", b:"Buy discovery sets, samples and travel sizes straight from niche & indie houses, and get to know the people behind the scent. If a brand can't ship to you or has sold out, we point you to decanters.", c:"var(--violet)" },
     { n:"Wear", h:"Log what you wear, and when.", b:"Note the weather, the occasion and how it wore. Your collection grows into a record of your own taste.", c:"var(--teal)" },
     { n:"Keep", h:"A journal that asks how it feels.", b:"Where it takes you, what it reminds you of, the words you reach for. Scent is memory. Keep yours.", c:"var(--accent)" },
     { n:"Together", h:"A community of noses.", b:"Follow other members, read honest reactions and layering ideas, and share your own. Every review is one person's nose, never a verdict.", c:"var(--tangerine)" },
@@ -8409,7 +8422,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
         <section style={{ maxWidth:640, margin:"0 auto", padding:"36px 20px 56px", textAlign:"center" }}>
           <p style={{ display:"inline-block", fontSize:13, fontWeight:500, color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 22px" }}>Beta opening soon</p>
           <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(40px, 9vw, 68px)", lineHeight:1.05, letterSpacing:-1.4, color:T.black, margin:"0 0 18px" }}>More discovery. Less distraction.</h1>
-          <p style={{ fontSize:"clamp(16px, 2.4vw, 19px)", lineHeight:1.65, color:T.mid, margin:"0 auto 30px", maxWidth:480 }}>Try fragrances on your skin before you buy, and keep a record of what you wear. We are opening the beta to small groups, and we would love you to be one of them.</p>
+          <p style={{ fontSize:"clamp(16px, 2.4vw, 19px)", lineHeight:1.65, color:T.mid, margin:"0 auto 30px", maxWidth:480 }}>A sample-first journal for niche & indie fragrance. Try scents on your skin before you buy, and keep a record of what you wear. We are opening the beta to small groups, and we would love you to be one of them.</p>
 
           <div ref={formRef} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:22, padding:"22px 20px", textAlign:"left", boxShadow:"0 14px 40px rgba(0,0,0,0.08)" }}>
             {!done ? (<>
@@ -10660,11 +10673,11 @@ export default function SillageApp() {
     let off = false;
     (async () => {
       try {
-        const [uf, je, ly, wr, lw] = await Promise.all([
+        let [uf, je, ly, wr, lw] = await Promise.all([
           pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml").eq("user_id", uid).order("fragrance_id").range(a, b)),
           pageAll((a, b) => supabase.from("journal_entries").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("layerings").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
-          pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, rating, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
+          pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, lasted, presence, felt, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("layering_wears").select("id, layering_id, name, frags, layer_with, worn_on").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
         ]);
         if (off) return;
@@ -10673,7 +10686,9 @@ export default function SillageApp() {
         (uf.data || []).forEach(r => { if (r.size_ml) szs[r.fragrance_id] = r.size_ml; if (r.finished_on || r.rebuy) fin[r.fragrance_id] = { on: r.finished_on || null, rebuy: r.rebuy || null }; const set = (r.statuses && r.statuses.length) ? r.statuses : (r.status ? [r.status] : []); if (set.length) { sets[r.fragrance_id] = set; st[r.fragrance_id] = primaryStatus(set) || r.status; } if (r.reaction) rx[r.fragrance_id] = r.reaction; if (r.note) nt[r.fragrance_id] = r.note; });
         setUserStatuses(st); setStatusSets(sets); setFinishes(fin); setSizes(szs); setReactions(rx); setPrivateNotes(nt);
         if (!lw.error) setLayerWears((lw.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], layerWith: r.layer_with, date: r.worn_on })));
-        if (!wr.error) setWears((wr.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, date: r.worn_on, occasion: r.occasion, weather: r.weather, occasions: (r.occasions && r.occasions.length) ? r.occasions : (r.occasion ? [r.occasion] : []), weathers: (r.weathers && r.weathers.length) ? r.weathers : (r.weather ? [r.weather] : []), rating: r.rating, moods: r.moods || [] })));
+        // If the lasted/presence/felt columns are not there yet, fall back to the older shape so wears still load.
+        if (wr.error) { const old = await pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)); if (!old.error) wr = old; }
+        if (!wr.error) setWears((wr.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, date: r.worn_on, occasion: r.occasion, weather: r.weather, occasions: (r.occasions && r.occasions.length) ? r.occasions : (r.occasion ? [r.occasion] : []), weathers: (r.weathers && r.weathers.length) ? r.weathers : (r.weather ? [r.weather] : []), lasted: r.lasted || null, presence: r.presence || null, felt: r.felt || null, moods: r.moods || [] })));
         setJournalEntries((je.data || []).map(r => ({ id: r.id, fragId: r.fragrance_id, fragName: r.frag_name, house: r.house, family: r.family, prompt: r.prompt, text: r.body, where: r.where_text, date: r.entry_date, shared: r.shared, publishedAsReview: r.published_as_review, reviewRating: r.review_rating, answers: r.answers || {}, images: r.image_paths || [], audio: r.audio_path || null })));
         setLayers((ly.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], ratio: r.ratio, layerWith: r.layer_with, note: r.note, rating: r.rating, isPublic: r.is_public, date: new Date(r.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }) })));
         // Make sure every fragrance in the collection is loaded so the Collection tab can show it.
@@ -10704,8 +10719,13 @@ export default function SillageApp() {
   async function logWear(fragId, w) {
     if (!uid || !isUuid(fragId)) return;
     const tempId = "tmp-" + Date.now();
-    setWears(p => [{ id: tempId, fragId, date: w.date, occasion: w.occasion, weather: w.weather, occasions: w.occasions || [], weathers: w.weathers || [], rating: w.rating, moods: w.moods || [] }, ...p]);
-    const { data, error } = await supabase.from("wears").insert({ user_id: uid, fragrance_id: fragId, worn_on: w.date, occasion: w.occasion, weather: w.weather, occasions: w.occasions || [], weathers: w.weathers || [], rating: w.rating, moods: w.moods || [] }).select("id").single();
+    setWears(p => [{ id: tempId, fragId, date: w.date, occasion: w.occasion, weather: w.weather, occasions: w.occasions || [], weathers: w.weathers || [], lasted: w.lasted || null, presence: w.presence || null, felt: w.felt || null, moods: w.moods || [] }, ...p]);
+    let { data, error } = await supabase.from("wears").insert({ user_id: uid, fragrance_id: fragId, worn_on: w.date, occasion: w.occasion, weather: w.weather, occasions: w.occasions || [], weathers: w.weathers || [], lasted: w.lasted || null, presence: w.presence || null, felt: w.felt || null, moods: w.moods || [] }).select("id").single();
+    if (error && /lasted|presence|felt/.test(String(error.message || ""))) {
+      // columns not added yet: save the wear without the three new answers
+      const r2 = await supabase.from("wears").insert({ user_id: uid, fragrance_id: fragId, worn_on: w.date, occasion: w.occasion, weather: w.weather, occasions: w.occasions || [], weathers: w.weathers || [], moods: w.moods || [] }).select("id").single();
+      data = r2.data; error = r2.error;
+    }
     if (error) { setWears(p => p.filter(x => x.id !== tempId)); flagSave(error); return; }
     setWears(p => p.map(x => x.id === tempId ? { ...x, id: data.id } : x));
   }
@@ -11081,7 +11101,7 @@ export default function SillageApp() {
           following={following}
           onOpenProfile={username => openProfile(username)}
           onSignOut={handleSignOut}
-          myStats={{ fragrances:Object.keys(userStatuses||{}).length, bestStreak:computeStreak(journalEntries).longest, avgRating:avgWearRating(wears), entries:journalEntries.length }}
+          myStats={{ fragrances:Object.keys(userStatuses||{}).length, bestStreak:computeStreak(journalEntries).longest, entries:journalEntries.length }}
         />
       )}
     </div>
