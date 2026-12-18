@@ -1,4 +1,5 @@
 import { useState, useEffect, useId, useRef, useMemo, useSyncExternalStore, Fragment } from "react";
+import { LOGO_VIEWBOX, LOGO_INK, LOGO_ON, LOGO_ON_TRANSFORM } from "./logo-paths.js";
 import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
 import MORE_INGREDIENTS from "./ingredients/index.js";
@@ -201,12 +202,16 @@ function useTheme() {
   return { pref, resolved, setPref: setThemePref };
 }
 
-// ─── LOGO: a typographic wordmark, nothing else ──────────────────────────────
+// ─── LOGO: "on" sitting on "skin", drawn in Fraunces (Dec 18) ───────────────
+// Outlines live in src/logo-paths.js. Drawn a little larger than the old typed wordmark so the
+// small "on" stays readable; it shrinks to fit if a header gets tight.
 function Wordmark({ size = 22 }) {
   return (
-    <span aria-hidden="true" style={{ fontFamily:serif, fontSize:size, lineHeight:1, letterSpacing:"-0.02em", color:T.black, fontWeight:500, display:"inline-flex", alignItems:"baseline", gap:"0.24em", whiteSpace:"nowrap" }}>
-      <span>memoir</span>
-      <span style={{ fontStyle:"italic", fontWeight:400, color:T.accent }}>on skin</span>
+    <span aria-hidden="true" style={{ fontSize:size, lineHeight:1, display:"inline-flex", alignItems:"center", minWidth:0, maxWidth:"100%" }}>
+      <svg viewBox={LOGO_VIEWBOX} style={{ width:"calc(9.2em)", maxWidth:"100%", height:"auto", display:"block", overflow:"visible" }} focusable="false">
+        <path d={LOGO_INK} style={{ fill:T.black }}/>
+        <g transform={LOGO_ON_TRANSFORM}><path d={LOGO_ON} style={{ fill:T.accent }}/></g>
+      </svg>
     </span>
   );
 }
@@ -219,7 +224,7 @@ function Logo({ size = 20, stacked = false, align = "left", fluid = false }) {
     );
   }
   return (
-    <div role="img" aria-label="Memoir on Skin" style={{ display:"inline-flex", alignItems:"center" }}>
+    <div role="img" aria-label="Memoir on Skin" style={{ display:"inline-flex", alignItems:"center", minWidth:0 }}>
       <Wordmark size={fluid ? "var(--logo-fs)" : size}/>
     </div>
   );

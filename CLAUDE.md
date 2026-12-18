@@ -15,6 +15,7 @@ A sample-first fragrance journal and discovery app. Live at https://www.memoiron
 
 ## Layout
 - `src/App.jsx`: almost the whole app (single file, inline styles). Theme tokens `T`, helpers `FIELD`, `ctaBtn`, `ghostBtn`, fonts `serif`/`sans`. CSS variables `--cover-w` (tile width) and `--zoom` (desktop fragrance page). `TILE_W = "calc(var(--cover-w) / var(--zoom, 1))"`.
+- **Logo (Dec 18, owner chose it):** Fraunces, "memoir skin" in ink with a small pink italic "on" sitting on the "s" of skin. Outlines in `src/logo-paths.js`, drawn by `Wordmark`/`Logo` in App.jsx (ink = `T.black`, on = `T.accent`). App icon = pink "on" over a white "S" on black. Masters, profile pictures and the email signature live in `brand-work/final/`; the signature's logo is served from `public/email/logo.png`.
 - `src/ingredients/`: Learn ingredient guide data (merged into `INGREDIENTS` in App.jsx; the original eight hand-written entries win).
 - `src/perfumers-more.js`: perfumer bios, keyed by title-cased name as the database spells it.
 - `public/note-images/<key>.webp`: note photos (white background, 640px). Matched in code through `NOTE_PHOTO_ALIASES` and `notePhotoFor(name)`; `?noteimages=0` turns them off.
