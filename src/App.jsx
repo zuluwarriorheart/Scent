@@ -1,4 +1,4 @@
-import { useState, useEffect, useId, useRef, useMemo, useSyncExternalStore, Fragment, cloneElement } from "react";
+import { useState, useEffect, useId, useRef, useMemo, useSyncExternalStore, Fragment, cloneElement, createContext, useContext } from "react";
 import { LOGO_VIEWBOX, LOGO_INK, LOGO_ON, LOGO_ON_TRANSFORM } from "./logo-paths.js";
 import { createPortal } from "react-dom";
 import { createClient } from "@supabase/supabase-js";
@@ -1048,6 +1048,32 @@ const REACTIONS = {
   like:   { iconName:"thumbsup",   label:"Like"    },
   love:   { iconName:"flame",      label:"Love"    },
 };
+// Why a fragrance was marked Dislike ("Not for me"). Private to the member. Only the tapped notes feed "Notes I avoid".
+const DISLIKE_SMELL = [["sweet","Too sweet"],["sharp","Too sharp"],["soapy","Soapy"],["powdery","Powdery"],["heavy","Too heavy"]];
+const DISLIKE_WEAR = [["headache","Gave me a headache"],["skin","Turned on my skin"],["faded","Faded too fast"],["strong","Too strong"],["different","Smelled different than expected"],["similar","Too like one I own"],["style","Not my style"]];
+const DislikeWhyCtx = createContext({ why: {}, setWhy: () => {} });
+function DislikeWhy({ frag, value, onChange }) {
+  const cur = value || { notes: [], reasons: [] };
+  const seen = new Set(), notes = [];
+  allNoteList(frag.notes).forEach(x => { const label = String((x && x.n) || "").trim(), k = label.toLowerCase(); if (k && !seen.has(k)) { seen.add(k); notes.push([k, label]); } });
+  const flip = (field, k) => onChange({ ...cur, [field]: cur[field].includes(k) ? cur[field].filter(x => x !== k) : [...cur[field], k] });
+  const chip = on => ({ ...selBtn(on), minHeight:38, width:"auto", padding:"0 14px", borderRadius:20, fontSize:13, textTransform:"none" });
+  const group = (title, hint, list, field) => list.length ? (
+    <div style={{ marginTop:14 }}>
+      <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"0 0 2px" }}>{title}</p>
+      {hint && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"0 0 8px", lineHeight:1.5 }}>{hint}</p>}
+      <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>{list.map(([k, l]) => <button key={k} aria-pressed={cur[field].includes(k)} onClick={() => flip(field, k)} style={chip(cur[field].includes(k))}>{l}</button>)}</div>
+    </div>) : null;
+  return (
+    <div style={{ marginTop:16, padding:"16px 18px", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:14, maxWidth:560 }}>
+      <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.ink, margin:0 }}>What didn't work?</p>
+      <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0", lineHeight:1.5 }}>Optional, and only visible to you.</p>
+      {group("A note", "Tap any note you would rather avoid. These feed Notes I avoid in your stats.", notes, "notes")}
+      {group("The smell", null, DISLIKE_SMELL, "reasons")}
+      {group("The wear", null, DISLIKE_WEAR, "reasons")}
+    </div>
+  );
+}
 function ReactionBar({ value, onChange, compact }) {
   return (
     <div style={{ display:"flex", gap: compact ? 6 : 8 }}>
@@ -3769,6 +3795,10 @@ function NoteSheet({ name, tier, house, onClose }) {
     </div>
   );
 }
+function DislikeWhyHost({ frag }) {
+  const { why, setWhy } = useContext(DislikeWhyCtx);
+  return <DislikeWhy frag={frag} value={why[frag.id]} onChange={v => setWhy(frag.id, v)}/>;
+}
 function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish, setFinish, size, setSize, privateNote, setPrivateNote, reaction, setReaction, onOpenFrag, onOpenProfile, onUpdateJournalEntry, onDeleteJournalEntry, onAddJournalEntry, currentUser, onOpenBrand, onOpenPerfumer, wears, onLogWear, onDeleteWear, onBack }) {
   const [tab,setTab]=useState("overview");
   const [showPerfumer, setShowPerfumer]=useState(false);
@@ -3853,7 +3883,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                 : <AccordWash frag={frag} chips/>}
             </div>
           </div>
-          <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/></div>
+          <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/>{reaction === "dislike" && <DislikeWhyHost frag={frag}/>}</div>
           {frag.image&&frag.imageCredit&&<p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:"10px 0 0"}}>{frag.imageCredit}</p>}
         </div>
 
@@ -4096,10 +4126,13 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
     allNoteList(f.notes).forEach(x => { const k = String(x.n || "").trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); loveNotes[k] = (loveNotes[k] || 0) + 1; } });
   });
   // Notes that keep turning up in what you marked "not for me", and that your loved fragrances don't share as often
+  // If you tapped notes when marking a fragrance not for you, only those count. Older dislikes with no notes tapped still count all of their notes.
+  const { why: dislikeWhy } = useContext(DislikeWhyCtx);
   const avoidNotes = {}; let disliked = 0;
   FR.forEach(f => {
     if (reactions[f.id] !== "dislike") return; disliked++;
-    const seen = new Set();
+    const seen = new Set(), picked = (dislikeWhy[f.id] && dislikeWhy[f.id].notes) || [];
+    if (picked.length) { picked.forEach(k => { avoidNotes[k] = (avoidNotes[k] || 0) + 1; }); return; }
     allNoteList(f.notes).forEach(x => { const k = String(x.n || "").trim().toLowerCase(); if (k && !seen.has(k)) { seen.add(k); avoidNotes[k] = (avoidNotes[k] || 0) + 1; } });
   });
   const avoid = disliked >= 2 ? Object.entries(avoidNotes).filter(([k, c]) => c >= 2 && c > (loveNotes[k] || 0)).sort((a, b) => b[1] - a[1]).slice(0, 8) : [];
@@ -10405,6 +10438,7 @@ export default function SillageApp() {
   const [sizes, setSizes] = useState({});
   const [privateNotes, setPrivateNotes] = useState({});
   const [reactions, setReactions] = useState({});
+  const [dislikeWhy, setDislikeWhyState] = useState({});
   const [journalEntries, setJournalEntries] = useState([]);
   const [wears, setWears] = useState([]);
   const [layerWears, setLayerWears] = useState([]);
@@ -10642,7 +10676,13 @@ export default function SillageApp() {
   }
   async function saveUserFrag(fragId, patch) {
     if (!uid || !isUuid(fragId)) return;
-    const { error } = await supabase.from("user_fragrances").upsert({ user_id: uid, fragrance_id: fragId, ...patch, updated_at: new Date().toISOString() }, { onConflict: "user_id,fragrance_id" });
+    let { error } = await supabase.from("user_fragrances").upsert({ user_id: uid, fragrance_id: fragId, ...patch, updated_at: new Date().toISOString() }, { onConflict: "user_id,fragrance_id" });
+    if (error && /dislike_(notes|reasons)/.test(String(error.message || ""))) {
+      // dislike columns not added yet: save everything else
+      const { dislike_notes, dislike_reasons, ...rest } = patch;
+      if (Object.keys(rest).length) ({ error } = await supabase.from("user_fragrances").upsert({ user_id: uid, fragrance_id: fragId, ...rest, updated_at: new Date().toISOString() }, { onConflict: "user_id,fragrance_id" }));
+      else error = null;
+    }
     if (error) flagSave(error);
   }
   // Members who ticked "I have a list to bring in" at sign-up get the import sheet once, in their collection.
@@ -10668,23 +10708,26 @@ export default function SillageApp() {
     return { added, already };
   }
   useEffect(() => {
-    setUserStatuses({}); setStatusSets({}); setFinishes({}); setReactions({}); setPrivateNotes({}); setJournalEntries([]); setLayers([]); setWears([]); setLayerWears([]);
+    setUserStatuses({}); setStatusSets({}); setFinishes({}); setReactions({}); setDislikeWhyState({}); setPrivateNotes({}); setJournalEntries([]); setLayers([]); setWears([]); setLayerWears([]);
     if (!uid) return;
     let off = false;
     (async () => {
       try {
         let [uf, je, ly, wr, lw] = await Promise.all([
-          pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml").eq("user_id", uid).order("fragrance_id").range(a, b)),
+          pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml, dislike_notes, dislike_reasons").eq("user_id", uid).order("fragrance_id").range(a, b)),
           pageAll((a, b) => supabase.from("journal_entries").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("layerings").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, lasted, presence, felt, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("layering_wears").select("id, layering_id, name, frags, layer_with, worn_on").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
         ]);
         if (off) return;
+        // If the dislike columns are not there yet, fall back to the older shape so the collection still loads.
+        if (uf.error) { const old = await pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml").eq("user_id", uid).order("fragrance_id").range(a, b)); if (!old.error) uf = old; }
         if (uf.error || je.error || ly.error) { console.error("Could not load your saved data:", uf.error || je.error || ly.error); return; }
         const st = {}, sets = {}, rx = {}, nt = {}, fin = {}, szs = {};
         (uf.data || []).forEach(r => { if (r.size_ml) szs[r.fragrance_id] = r.size_ml; if (r.finished_on || r.rebuy) fin[r.fragrance_id] = { on: r.finished_on || null, rebuy: r.rebuy || null }; const set = (r.statuses && r.statuses.length) ? r.statuses : (r.status ? [r.status] : []); if (set.length) { sets[r.fragrance_id] = set; st[r.fragrance_id] = primaryStatus(set) || r.status; } if (r.reaction) rx[r.fragrance_id] = r.reaction; if (r.note) nt[r.fragrance_id] = r.note; });
         setUserStatuses(st); setStatusSets(sets); setFinishes(fin); setSizes(szs); setReactions(rx); setPrivateNotes(nt);
+        const dw = {}; (uf.data || []).forEach(r => { if ((r.dislike_notes && r.dislike_notes.length) || (r.dislike_reasons && r.dislike_reasons.length)) dw[r.fragrance_id] = { notes: r.dislike_notes || [], reasons: r.dislike_reasons || [] }; }); setDislikeWhyState(dw);
         if (!lw.error) setLayerWears((lw.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], layerWith: r.layer_with, date: r.worn_on })));
         // If the lasted/presence/felt columns are not there yet, fall back to the older shape so wears still load.
         if (wr.error) { const old = await pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)); if (!old.error) wr = old; }
@@ -10891,7 +10934,13 @@ export default function SillageApp() {
   function openPerfumer(n) { goto({ t: "perfumer", name: n }); }
   function openProfile(username) { goto({ t: "profile", username }); }
   function openPeople() { goto({ t: "people" }); }
-  function onReaction(fragId, val) { setReactions(p => ({ ...p, [fragId]: val })); saveUserFrag(fragId, { reaction: val || null }); }
+  function onReaction(fragId, val) {
+    setReactions(p => ({ ...p, [fragId]: val }));
+    const had = dislikeWhy[fragId] && (dislikeWhy[fragId].notes.length || dislikeWhy[fragId].reasons.length);
+    if (val !== "dislike" && had) { setDislikeWhyState(p => { const n = { ...p }; delete n[fragId]; return n; }); saveUserFrag(fragId, { reaction: val || null, dislike_notes: [], dislike_reasons: [] }); return; }
+    saveUserFrag(fragId, { reaction: val || null });
+  }
+  function setWhy(fragId, v) { setDislikeWhyState(p => ({ ...p, [fragId]: v })); saveUserFrag(fragId, { dislike_notes: v.notes, dislike_reasons: v.reasons }); }
   // A fragrance rated in the Events notebook: set the reaction, and add it to the collection as Smelled
   // unless the member already has it as smelled or tried on skin. Clearing a rating only clears the reaction.
   async function onEventRate(fragId, val) {
@@ -10972,6 +11021,7 @@ export default function SillageApp() {
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=moderation\b/.test(window.location.search)) return <ModerationAdmin/>;
 
   return (
+    <DislikeWhyCtx.Provider value={{ why: dislikeWhy, setWhy }}>
     <div style={{ minHeight:"100svh", background:"transparent", fontFamily:sans, position:"relative" }}>
       <header style={{ position:"sticky", top:0, zIndex:40, background:T.glass, backdropFilter:"blur(16px)", WebkitBackdropFilter:"blur(16px)" }}>
         <div className="mos-wrap">
@@ -11105,5 +11155,6 @@ export default function SillageApp() {
         />
       )}
     </div>
+    </DislikeWhyCtx.Provider>
   );
 }
