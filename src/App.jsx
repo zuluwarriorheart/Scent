@@ -1049,13 +1049,15 @@ const REACTIONS = {
   love:   { iconName:"flame",      label:"Love"    },
 };
 // Why a fragrance was marked Dislike ("Not for me"). Private to the member. Only the tapped notes feed "Notes I avoid".
-const DISLIKE_SMELL = [["sweet","Too sweet"],["sharp","Too sharp"],["soapy","Soapy"],["powdery","Powdery"],["heavy","Too heavy"]];
 const DISLIKE_WEAR = [["headache","Gave me a headache"],["skin","Turned on my skin"],["faded","Faded too fast"],["strong","Too strong"],["different","Smelled different than expected"],["similar","Too like one I own"],["style","Not my style"]];
 const DislikeWhyCtx = createContext({ why: {}, setWhy: () => {} });
 function DislikeWhy({ frag, value, onChange }) {
   const cur = value || { notes: [], reasons: [] };
   const seen = new Set(), notes = [];
   allNoteList(frag.notes).forEach(x => { const label = String((x && x.n) || "").trim(), k = label.toLowerCase(); if (k && !seen.has(k)) { seen.add(k); notes.push([k, label]); } });
+  // The smell group comes from this fragrance's own accords, so it never offers Powdery on something smoky.
+  const aseen = new Set(), accords = [];
+  (frag.accords || []).forEach(a => { const label = String((a && a.n) || "").trim(), k = "accord:" + label.toLowerCase(); if (label && !aseen.has(k)) { aseen.add(k); accords.push([k, label.charAt(0).toUpperCase() + label.slice(1)]); } });
   const flip = (field, k) => onChange({ ...cur, [field]: cur[field].includes(k) ? cur[field].filter(x => x !== k) : [...cur[field], k] });
   const chip = on => ({ ...selBtn(on), minHeight:38, width:"auto", padding:"0 14px", borderRadius:20, fontSize:13, textTransform:"none" });
   const group = (title, hint, list, field) => list.length ? (
@@ -1069,7 +1071,7 @@ function DislikeWhy({ frag, value, onChange }) {
       <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.ink, margin:0 }}>What didn't work?</p>
       <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0", lineHeight:1.5 }}>Optional, and only visible to you.</p>
       {group("A note", "Tap any note you would rather avoid. These feed Notes I avoid in your stats.", notes, "notes")}
-      {group("The smell", null, DISLIKE_SMELL, "reasons")}
+      {group("Its character", "The overall smell, in this fragrance's own accords.", accords, "reasons")}
       {group("The wear", null, DISLIKE_WEAR, "reasons")}
     </div>
   );
