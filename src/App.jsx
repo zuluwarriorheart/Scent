@@ -3797,6 +3797,37 @@ function NoteSheet({ name, tier, house, onClose }) {
     </div>
   );
 }
+// The end of a sample's story: after three wears, or when the sample is finished, ask where it lands.
+// No score and no pressure: Want the bottle, Not for me, or Try again later (we ask again in 90 days).
+function VerdictCard({ frag, statusSet, wears, reaction, setReaction, setUserStatus }) {
+  const [done, setDone] = useState(null);
+  const set = statusSet || [];
+  const n = (wears || []).filter(w => w.fragId === frag.id).length;
+  const isSample = set.includes("sample_have") || set.includes("sample_finished");
+  const hasBottle = set.some(k => k === "bottle_owned" || k === "bottle_wishlist" || k === "bottle_finished");
+  const snoozed = (() => { const m = mosGet("mos_verdict_snooze") || {}; return !!m[frag.id] && m[frag.id] > Date.now(); })();
+  const due = isSample && !hasBottle && reaction !== "dislike" && !snoozed && (n >= 3 || set.includes("sample_finished"));
+  if (!done && !due) return null;
+  const btn = { ...selBtn(false), minHeight:46, fontSize:14, flex:"1 1 150px", width:"auto" };
+  function pick(kind) {
+    if (kind === "want") { setUserStatus("bottle_wishlist"); setDone("Added to your bottle wishlist."); }
+    else if (kind === "pass") { setReaction("dislike"); setDone("Marked not for me. You can say why under its name, if you like."); }
+    else { const m = mosGet("mos_verdict_snooze") || {}; m[frag.id] = Date.now() + 90 * 86400000; mosSet("mos_verdict_snooze", m); setDone("We'll ask again in about three months."); }
+  }
+  return (
+    <div style={{ marginTop:18, padding:"18px", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:14 }}>
+      {done ? <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:0, lineHeight:1.6 }}>{done}</p> : <>
+        <p style={{ fontFamily:serif, fontSize:20, color:T.black, margin:"0 0 4px" }}>Where does it land?</p>
+        <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 14px", lineHeight:1.6 }}>{set.includes("sample_finished") ? "You have finished this sample." : `You have worn it ${n} times.`} Your call, no rush.</p>
+        <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
+          <button onClick={() => pick("want")} style={btn}>Want the bottle</button>
+          <button onClick={() => pick("pass")} style={btn}>Not for me</button>
+          <button onClick={() => pick("later")} style={btn}>Try again later</button>
+        </div>
+      </>}
+    </div>
+  );
+}
 function DislikeWhyHost({ frag }) {
   const { why, setWhy } = useContext(DislikeWhyCtx);
   return <DislikeWhy frag={frag} value={why[frag.id]} onChange={v => setWhy(frag.id, v)}/>;
@@ -3954,6 +3985,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
             <div>
               <p style={{fontFamily:sans,fontSize:13,color:T.mid,lineHeight:1.65,margin:"0 0 18px"}}>The facts: where this fragrance sits in your life, and when you wear it.</p>
               <WearLog first frag={frag} wears={wears} onLogWear={onLogWear} onDeleteWear={onDeleteWear}/>
+              <VerdictCard frag={frag} statusSet={userStatus} wears={wears} reaction={reaction} setReaction={setReaction} setUserStatus={setUserStatus}/>
               <div style={{marginTop:36}}/>
               <StatusSelector value={userStatus} onChange={setUserStatus} size={size} onSize={setSize}/>
               <FinishedPanel status={userStatus} finish={finish} onChange={setFinish}/>
