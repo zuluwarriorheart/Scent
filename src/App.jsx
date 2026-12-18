@@ -7028,7 +7028,7 @@ async function drawLayeringImage(combos, title, subtitle) {
       x.font = `500 22px ${sans}`; x.fillStyle = MUTED; x.fillText(fit(`${cb.vibe}  ·  ${cb.kind}`, 780), 220, y + 134);
     });
   }
-  x.font = `italic 400 30px ${serif}`; x.fillStyle = PAPER; x.fillText("Sample first. Remember always.", 70, H - 70);
+  x.font = `italic 400 30px ${serif}`; x.fillStyle = PAPER; x.fillText("More discovery. Less distraction.", 70, H - 70);
   x.font = `500 24px ${sans}`; x.fillStyle = MUTED; const url = "memoironskin.com"; x.fillText(url, W - 70 - x.measureText(url).width, H - 70);
   return new Promise(res => c.toBlob(b => res(b), "image/png"));
 }
@@ -8053,7 +8053,7 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
             <div style={{ marginBottom:32 }}>
               <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.accent, margin:"0 0 12px" }}>Early access</p>
               <h2 style={{ fontFamily:serif, fontSize:28, color:T.black, margin:"0 0 14px", letterSpacing:-0.6, lineHeight:1.2, fontWeight:400 }}>
-                Sample first. Remember always.
+                More discovery. Less distraction.
               </h2>
               <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.7, margin:0 }}>
                 We are not here to influence you. Trust your own nose. We're letting in members one cohort at a time.
@@ -8161,7 +8161,7 @@ function LandingScreen({ onSignIn, onHaveCode }) {
       <main>
         <section style={{ maxWidth:640, margin:"0 auto", padding:"36px 20px 56px", textAlign:"center" }}>
           <p style={{ display:"inline-block", fontSize:13, fontWeight:500, color:"var(--accent)", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:20, padding:"6px 14px", margin:"0 0 22px" }}>Beta opening soon</p>
-          <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(40px, 9vw, 68px)", lineHeight:1.05, letterSpacing:-1.4, color:T.black, margin:"0 0 18px" }}>Sample first. Remember always.</h1>
+          <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(40px, 9vw, 68px)", lineHeight:1.05, letterSpacing:-1.4, color:T.black, margin:"0 0 18px" }}>More discovery. Less distraction.</h1>
           <p style={{ fontSize:"clamp(16px, 2.4vw, 19px)", lineHeight:1.65, color:T.mid, margin:"0 auto 30px", maxWidth:480 }}>Try fragrances on your skin before you buy, and keep a record of what you wear. We are opening the beta to small groups, and we would love you to be one of them.</p>
 
           <div ref={formRef} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:22, padding:"22px 20px", textAlign:"left", boxShadow:"0 14px 40px rgba(0,0,0,0.08)" }}>
@@ -8513,7 +8513,7 @@ function BlackFridayGuide({ embedded = false }) {
         <p style={{ fontSize:"clamp(15px, 2.2vw, 18px)", lineHeight:1.65, color:T.mid, margin:embedded ? "0 0 4px" : "0 auto", maxWidth:520 }}>Niche &amp; indie sales, each with a link straight to the brand.</p>
       </div>
 
-      {!embedded && (phase === "locked" || joinedNow) && <div style={{ margin:"0 0 30px" }}><BetaSignupCard bf onJoined={onJoined} cta="Join and see the sales" heading="Sample first. Remember always." note={`Memoir on Skin is a scent journal built around helping people trust their own noses, rather than following trends or hype. Join the beta list with your first name and email to see ${count ? `all ${count}` : "all the"} sales. We keep your email for the beta list. No password, no payment.`}/></div>}
+      {!embedded && (phase === "locked" || joinedNow) && <div style={{ margin:"0 0 30px" }}><BetaSignupCard bf onJoined={onJoined} cta="Join and see the sales" heading="More discovery. Less distraction." note={`Memoir on Skin is a scent journal built around helping people trust their own noses, rather than following trends or hype. Join the beta list with your first name and email to see ${count ? `all ${count}` : "all the"} sales. We keep your email for the beta list. No password, no payment.`}/></div>}
       {phase === "loading" && <p style={{ fontSize:14, color:T.mid, textAlign:"center", margin:"0 0 26px" }}>Loading the sales…</p>}
       {phase === "error" && <p role="alert" style={{ fontSize:14, color:T.bad, textAlign:"center", lineHeight:1.6, margin:"0 0 26px" }}>The sales did not load. Please refresh the page in a moment.</p>}
       {embedded && phase === "locked" && <p style={{ fontSize:14, color:T.mid, textAlign:"center", lineHeight:1.6, margin:"0 0 26px" }}>Sign in again to see the sales.</p>}
