@@ -9197,6 +9197,21 @@ function AdminHome({ onEnterSite }) {
   const total = cards.reduce((a, c) => a + c[1], 0);
   const kindLabel = { fragrance:"Fragrance", store:"Store", event:"Event or business" };
   const title = g => (g.payload && (g.payload.name || g.payload.house || g.payload.link)) || "Untitled";
+  const bySrc = {};
+  (wl || []).forEach(w => { const k = String(w.src || "").trim() || "No tag"; bySrc[k] = (bySrc[k] || 0) + 1; });
+  const srcRows = Object.entries(bySrc).sort((a, b) => b[1] - a[1]);
+  function downloadWaitlist() {
+    // Spreadsheet-safe: quote every cell and neutralise leading = + - @ so a sign-up name can't run as a formula.
+    const cell = v => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+    const head = ["Name", "Email", "Status", "Source", "Joined"];
+    const lines = [head.map(cell).join(",")].concat((wl || []).map(w => [w.name, w.email, w.status === "waiting" ? "Waiting" : "Invited", w.src || "", w.created_at ? new Date(w.created_at).toISOString().slice(0, 10) : ""].map(cell).join(",")));
+    const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type:"text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "memoir-on-skin-waitlist-" + new Date().toISOString().slice(0, 10) + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
   const hr = new Date().getHours();
   return (
     <div style={{ maxWidth:760, margin:"0 auto", padding:"28px 20px 72px", fontFamily:sans }}>
@@ -9212,6 +9227,20 @@ function AdminHome({ onEnterSite }) {
             <span style={{ display:"block", fontSize:13, color:T.ink, marginTop:6 }}>{label}</span>
           </a>
         ))}
+      </div>
+      <p style={{ ...FLABEL, margin:"0 0 10px" }}>Beta sign-ups by source</p>
+      <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:14, padding:"12px 16px", marginBottom:28 }}>
+        {!loading && srcRows.length === 0 && <p style={{ fontSize:13, color:T.mid, margin:0 }}>Nobody on the list yet.</p>}
+        {srcRows.map(([k, n]) => (
+          <div key={k} style={{ display:"flex", justifyContent:"space-between", alignItems:"baseline", gap:10, padding:"5px 0" }}>
+            <span style={{ fontSize:14, color:T.ink, overflowWrap:"anywhere" }}>{k}</span>
+            <span style={{ fontFamily:serif, fontSize:20, color:T.black }}>{n}</span>
+          </div>
+        ))}
+        <div style={{ display:"flex", gap:8, flexWrap:"wrap", marginTop:10 }}>
+          <a href="/?admin=invites" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>Open the list</a>
+          <button onClick={downloadWaitlist} disabled={loading || !(wl || []).length} style={{ ...ghostBtn, opacity:(loading || !(wl || []).length) ? 0.5 : 1 }}>Download CSV</button>
+        </div>
       </div>
       <p style={{ ...FLABEL, margin:"0 0 10px" }}>Newest suggestions</p>
       {!loading && newSugs.length === 0 && <p style={{ fontSize:13, color:T.mid }}>Nothing new.</p>}
