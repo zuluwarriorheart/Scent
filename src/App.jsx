@@ -8641,6 +8641,189 @@ function LandingScreen({ onSignIn, onHaveCode }) {
 
 // ─── ABOUT: the founder note (public page, memoironskin.com/about) ──────────
 // Photo: drop a file at public/about/sisi.jpg (or .webp). Until it exists the photo block stays hidden.
+// ─── PRIVATE BRAND PREVIEW (memoironskin.com/p/<code>) ───────────────────────
+// A confidential, read-only page for one fragrance house, sent to that house before it joins. Opens with a long private
+// code. It shows only that house's brand page and fragrance pages: no tabs, search, journal, member features or tracking.
+// Data comes from the preview_get function (security definer), which returns nothing for an unknown, revoked or expired code.
+function previewRoute() {
+  try {
+    const m = /^\/p\/([A-Za-z0-9_-]{20,80})(?:\/([A-Za-z0-9._-]+))?\/?$/.exec(window.location.pathname);
+    return m ? { code: m[1], frag: m[2] || null } : null;
+  } catch (e) { return null; }
+}
+function PreviewPage({ code, initialFrag }) {
+  const [data, setData] = useState(undefined);
+  const [openSlug, setOpenSlug] = useState(initialFrag || null);
+  useEffect(() => {
+    const prevTitle = document.title;
+    document.title = "Private preview | Memoir on Skin";
+    let meta = document.querySelector('meta[name="robots"]');
+    if (!meta) { meta = document.createElement("meta"); meta.name = "robots"; document.head.appendChild(meta); }
+    const prevRobots = meta.content;
+    meta.content = "noindex, nofollow, noarchive";
+    return () => { document.title = prevTitle; meta.content = prevRobots; };
+  }, []);
+  useEffect(() => {
+    let off = false;
+    supabase.rpc("preview_get", { p_code: code }).then(r => { if (!off) setData(r.error || !r.data ? { status: "invalid" } : r.data); }, () => { if (!off) setData({ status: "invalid" }); });
+    return () => { off = true; };
+  }, [code]);
+  useEffect(() => {
+    const onPop = () => { const r = previewRoute(); setOpenSlug(r ? r.frag : null); window.scrollTo(0, 0); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  function open(slug) {
+    try { window.history.pushState(null, "", "/p/" + code + (slug ? "/" + slug : "")); } catch (e) {}
+    setOpenSlug(slug); window.scrollTo(0, 0);
+  }
+  const shell = children => (
+    <div style={{ minHeight:"100svh", fontFamily:sans, color:T.ink, background:T.bg }}>{children}</div>
+  );
+  if (data === undefined) return shell(<p style={{ fontFamily:sans, fontSize:14, color:T.mid, textAlign:"center", padding:"80px 20px" }}>Loading</p>);
+  if (data.status !== "ok") {
+    const expired = data.status === "expired";
+    return shell(
+      <main style={{ maxWidth:520, margin:"0 auto", padding:"90px 24px", textAlign:"center" }}>
+        <div style={{ display:"flex", justifyContent:"center", marginBottom:28 }}><Logo size={20}/></div>
+        <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:30, letterSpacing:-0.5, color:T.black, margin:"0 0 12px" }}>{expired ? "This preview has expired" : "This link isn't valid"}</h1>
+        <p style={{ fontFamily:sans, fontSize:15, lineHeight:1.65, color:T.mid, margin:0 }}>{expired ? "Private previews are open for 14 days. If you would like another look, email team@memoironskin.com." : "Please check the link in your email, or write to team@memoironskin.com."}</p>
+      </main>
+    );
+  }
+  const h = data.house || {};
+  const frags = (data.fragrances || []).map(mapFrag);
+  const cur = openSlug ? frags.find(f => f.slug === openSlug) : null;
+  const site = safeUrl(h.website);
+  const own = ownershipOf(h);
+  const fmt = d => { try { return new Date(d).toLocaleDateString("en-US", { month:"long", day:"numeric", year:"numeric" }); } catch (e) { return ""; } };
+  const expiryLine = data.expires_at ? "This link expires on " + fmt(data.expires_at) + "." : "This link is valid for 14 days from the day we sent it.";
+  const h3 = { fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 16px", lineHeight:1.1 };
+  const facts = [
+    ["Country", h.country],
+    ["Ownership", h.ownership ? (h.ownership === "Independent" ? "Independent" : "Owned by " + h.ownership) : ""],
+    ["Brand type", brandOriginLabel(h)],
+    ["Price tier", h.price_tier],
+    ["Diversity", cleanDiversity(h.diversity)],
+    ["Woman-owned", isWomanOwned(h.diversity) ? "Yes" : ""],
+  ].filter(f => f[1]);
+  const lines = [...new Set(frags.map(f => f.line).filter(Boolean))];
+  const kitUrl = safeUrl(h.kit_url || h.website);
+  const banner = (
+    <div style={{ position:"sticky", top:0, zIndex:20, background:"var(--accent)", color:"#fff", fontFamily:sans, fontSize:13, lineHeight:1.5, padding:"10px 16px", textAlign:"center" }}>
+      <strong style={{ fontWeight:600 }}>Confidential preview prepared for {data.owner || h.name} only.</strong> Please do not share, forward, copy or reproduce any part of it. {expiryLine}
+    </div>
+  );
+  const head = (
+    <header style={{ maxWidth:860, margin:"0 auto", padding:"18px 20px 4px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:12 }}>
+      <Logo size={18}/>
+      <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>Private preview</span>
+    </header>
+  );
+  if (cur) {
+    const nt = cur.notes || {};
+    const tiers = [["Top notes", nt.top], ["Heart notes", nt.mid], ["Base notes", nt.base], ["Notes", nt.all]].filter(t => t[1] && t[1].length);
+    const acc = [...(cur.accords || [])].filter(a => a && a.n).sort((a, b) => (b.v || 0) - (a.v || 0));
+    return shell(<>
+      {banner}{head}
+      <main style={{ maxWidth:860, margin:"0 auto", padding:"18px 20px 80px" }}>
+        <BackBtn onBack={() => open(null)} label={h.name}/>
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(260px, 1fr))", gap:"28px 40px", alignItems:"start" }}>
+          <div>
+            <div style={{ position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:18, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
+              {cur.image ? <img src={cur.image} alt={cur.name} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={cur} chips/>}
+            </div>
+            {cur.image && cur.imageCredit && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"10px 0 0" }}>{cur.imageCredit}</p>}
+          </div>
+          <div>
+            <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 8px" }}>{[h.name, cur.line, cur.concentration].filter(Boolean).join(" · ")}</p>
+            <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(34px, 5vw, 52px)", letterSpacing:-1, lineHeight:1.05, color:T.black, margin:"0 0 14px" }}>{cur.name}</h1>
+            <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:"0 0 22px" }}>{[cur.year, cur.perfumer ? "Perfumer: " + cur.perfumer : ""].filter(Boolean).join(" · ")}</p>
+            {acc.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:8, margin:"0 0 26px" }}>{acc.slice(0, 6).map(a => <span key={a.n} style={{ fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:34, display:"inline-flex", alignItems:"center", borderRadius:18, background:T.lift, border:`1px solid ${T.rule}`, color:T.ink }}>{a.n}</span>)}</div>}
+            {cur.story && String(cur.story).trim() && <p style={{ fontFamily:sans, fontSize:15, lineHeight:1.7, color:T.mid, margin:"0 0 26px" }}>{cur.story}</p>}
+            {tiers.map(t => (
+              <div key={t[0]} style={{ margin:"0 0 20px" }}>
+                <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 8px" }}>{t[0]}</p>
+                <p style={{ fontFamily:serif, fontSize:19, lineHeight:1.4, color:T.black, margin:0 }}>{t[1].map(x => x.n).join(", ")}</p>
+              </div>
+            ))}
+            {(site || (h.has_discovery_kit === true && kitUrl)) && (
+              <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:18, padding:"18px 18px 16px", margin:"28px 0 0" }}>
+                <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:"var(--accent)", margin:"0 0 6px" }}>Where to find samples</p>
+                <p style={{ fontFamily:serif, fontSize:22, lineHeight:1.15, color:T.black, margin:"0 0 6px" }}>{h.name}</p>
+                <p style={{ fontFamily:sans, fontSize:13, lineHeight:1.65, color:T.mid, margin:"0 0 14px" }}>We always send members to the brand's own site first.</p>
+                {h.has_discovery_kit === true && kitUrl && (
+                  <a href={kitUrl} target="_blank" rel="noopener noreferrer" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 14px", borderRadius:12, background:T.lift, border:`1px solid ${T.rule}`, textDecoration:"none", color:T.black, marginBottom:10, fontFamily:sans, fontSize:14 }}>
+                    <span>{h.kit_name || "Discovery set"}{h.kit_price ? <span style={{ color:T.teal, fontWeight:500 }}>{" · " + h.kit_price}</span> : null}</span><ExtArrow size={14}/>
+                  </a>
+                )}
+                {site && <a href={site} target="_blank" rel="noopener noreferrer" style={{ ...ctaBtn(true), display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8, textDecoration:"none", boxSizing:"border-box" }}>Visit {h.name}<ExtArrow size={14} color="#fff"/></a>}
+              </div>
+            )}
+          </div>
+        </div>
+      </main>
+    </>);
+  }
+  return shell(<>
+    {banner}{head}
+    <main style={{ maxWidth:860, margin:"0 auto", padding:"18px 20px 80px" }}>
+      <div style={{ padding:"28px 0 26px", borderBottom:`1px solid ${T.rule}`, marginBottom:28 }}>
+        <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.accent, margin:"0 0 8px" }}>Brand</p>
+        <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(38px, 6vw, 64px)", letterSpacing:-1, lineHeight:1.05, color:T.black, margin:"0 0 12px" }}>{h.name}</h1>
+        <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"6px 12px" }}><BrandTypePill type={h.brand_origin}/><span style={{ fontFamily:sans, fontSize:15, color:T.mid }}>{[h.country, h.price_tier].filter(Boolean).join(" · ")}</span></div>
+        {own && <div style={{ margin:"8px 0 0" }}><OwnershipBadge ownership={own} size="large"/></div>}
+        {site && <a href={site} target="_blank" rel="noopener noreferrer" style={{ display:"inline-flex", alignItems:"center", gap:6, margin:"16px 0 0", padding:"8px 16px", minHeight:40, borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, textDecoration:"none", fontFamily:sans, fontSize:14 }}>Brand website<ExtArrow size={12}/></a>}
+      </div>
+      {facts.length > 0 && (
+        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))", gap:"22px 28px", paddingBottom:30, marginBottom:30, borderBottom:`1px solid ${T.rule}` }}>
+          {facts.map(f => <div key={f[0]}><p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 6px" }}>{f[0]}</p><p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:0, lineHeight:1.2, letterSpacing:-0.3 }}>{f[1]}</p></div>)}
+        </div>
+      )}
+      {h.has_discovery_kit === true && kitUrl && (
+        <div style={{ marginBottom:30 }}>
+          <h3 style={{ ...h3, margin:"0 0 6px" }}>Discovery kit</h3>
+          <p style={{ fontFamily:sans, fontSize:14, color:T.mid, lineHeight:1.6, margin:"0 0 14px" }}>Sample first. Check the contents and price on the brand's own site.</p>
+          <div style={{ display:"flex", gap:16, flexWrap:"wrap", background:T.lift, border:`1px solid ${T.rule}`, borderRadius:16, padding:16 }}>
+            <KitImage url={h.kit_image_url} alt={(h.kit_name || "Discovery set") + " by " + h.name} credit={h.kit_image_credit} square style={{ flex:"0 0 128px", width:128 }}/>
+            <div style={{ flex:"1 1 200px", minWidth:0, display:"flex", flexDirection:"column" }}>
+              <p style={{ fontFamily:serif, fontSize:20, color:T.black, margin:0, lineHeight:1.2 }}>{h.kit_name || "Discovery set or samples"}</p>
+              {h.kit_price && <p style={{ fontFamily:sans, fontSize:14, color:T.teal, fontWeight:500, margin:"6px 0 0" }}>{h.kit_price}</p>}
+              <a href={kitUrl} target="_blank" rel="noopener noreferrer" style={{ ...ctaBtn(true), marginTop:14, display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8, textDecoration:"none", boxSizing:"border-box" }}>See it on the brand's site<ExtArrow size={14} color="#fff"/></a>
+            </div>
+          </div>
+        </div>
+      )}
+      {h.about && String(h.about).trim() && (
+        <div style={{ marginBottom:30 }}>
+          <h3 style={h3}>About</h3>
+          {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:16, color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
+        </div>
+      )}
+      {lines.length > 0 && (
+        <div style={{ marginBottom:30 }}>
+          <h3 style={h3}>Lines</h3>
+          <div style={{ display:"flex", flexWrap:"wrap", gap:10 }}>{lines.map(l => <span key={l} style={{ fontFamily:sans, fontSize:14, padding:"0 18px", minHeight:40, display:"inline-flex", alignItems:"center", borderRadius:20, background:T.white, border:`1px solid ${T.rule}`, color:T.ink }}>{l}</span>)}</div>
+        </div>
+      )}
+      <h3 style={h3}>Fragrances{data.fragrance_total ? <span style={{ fontFamily:sans, fontSize:15, color:T.mid, letterSpacing:0, marginLeft:10 }}>{data.fragrance_total}</span> : null}</h3>
+      {frags.length === 0 && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 24px" }}>No fragrances from this house are listed yet.</p>}
+      <div className="mos-brandgrid" style={{ marginBottom:20 }}>
+        {frags.map(f => (
+          <button key={f.id} onClick={() => open(f.slug)} aria-label={f.name + " by " + f.house} style={{ padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", fontFamily:sans }}>
+            <span style={{ display:"block", position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
+              {f.image ? <img src={f.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={f} chips/>}
+            </span>
+            <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, fontFamily:serif, fontSize:17, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{f.name}</span>
+            <span style={{ display:"block", marginTop:3, fontSize:12, color:T.mid }}>{[f.year, f.concentration].filter(Boolean).join(" · ")}</span>
+          </button>
+        ))}
+      </div>
+      <p style={{ fontFamily:sans, fontSize:12, lineHeight:1.6, color:T.faint, margin:"40px 0 0", textAlign:"center" }}>Confidential. Prepared for {data.owner || h.name} by Memoir on Skin. Please do not share, forward, copy or reproduce any part of this page.</p>
+    </main>
+  </>);
+}
+
 function AboutPage() {
   useEffect(() => {
     const prev = document.title;
@@ -11173,6 +11356,8 @@ export default function SillageApp() {
   if (typeof window !== "undefined" && (window.location.hash === "#beta" || /^\/beta\/?$/.test(window.location.pathname))) return <LandingScreen onSignIn={() => { window.location.href = "/?join=1"; }} onHaveCode={() => { window.location.href = "/?join=1"; }}/>;
   // Public page for brands to submit their house and fragrances (memoironskin.com/brands). No account needed.
   if (typeof window !== "undefined" && (window.location.hash === "#brands" || /^\/brands\/?$/.test(window.location.pathname))) return <BrandSubmitPage/>;
+  // Private brand preview (memoironskin.com/p/<code>). The long code is the key; no account needed.
+  { const pv = typeof window !== "undefined" ? previewRoute() : null; if (pv) return <PreviewPage key={pv.code} code={pv.code} initialFrag={pv.frag}/>; }
   // Founder note (memoironskin.com/about). No account needed.
   if (typeof window !== "undefined" && (window.location.hash === "#about" || /^\/about\/?$/.test(window.location.pathname))) return <AboutPage/>;
   // Public Black Friday sales page (memoironskin.com/black-friday). No account needed.
