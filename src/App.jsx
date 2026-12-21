@@ -2049,25 +2049,42 @@ function Lbl({ children, mb=10 }) {
 // No-photo placeholder: a soft wash built from the fragrance's own accords (top accord colours as overlapping circles,
 // initials in the middle, top two accords as chips on bigger tiles). No accords yet = dashed circle.
 function AccordWash({ frag, chips }) {
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   const ini = String(frag.name || "?").split(" ").map(x => x[0]).join("").slice(0, 2).toUpperCase();
   const list = [...(frag.accords || [])].filter(a => a && a.n).sort((a, b) => (b.v || 0) - (a.v || 0)).slice(0, 3);
   const cols = list.map(a => accordColor(a.n));
-  const bg = cols.length ? `color-mix(in srgb, ${cols[0]} 16%, #1B1626)` : "#241F2E";
-  const pos = [[40, 42, 22], [28, 52, 15], [52, 54, 13]];
+  const c0 = cols[0] || "#8B82A0", c1 = cols[1] || c0, c2 = cols[2] || c1;
+  const bg = cols.length ? `color-mix(in srgb, ${c0} 14%, #1B1626)` : "#241F2E";
   const w = a => Math.min(72, 10 + String(a.n).length * 4.3);
   // Chips must stay inside the 80-wide tile (4 units of margin each side): keep the second chip only if both fit.
   const top = list.length > 1 && w(list[0]) + w(list[1]) + 4 <= 72 ? list.slice(0, 2) : list.slice(0, 1);
   const total = top.reduce((t, a) => t + w(a), 0) + (top.length - 1) * 4;
   let x0 = 40 - total / 2;
+  const dy = chips ? 0 : 6;
   return (
-    <svg viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true" style={{ position:"absolute", inset:0, width:"100%", height:"100%", display:"block" }}>
+    <svg viewBox="0 0 80 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position:"absolute", inset:0, width:"100%", height:"100%", display:"block" }}>
+      <defs>
+        <radialGradient id={"g" + uid} cx="50%" cy="46%" r="52%"><stop offset="0" stopColor={c0} stopOpacity="0.42"/><stop offset="1" stopColor={c0} stopOpacity="0"/></radialGradient>
+        <linearGradient id={"l" + uid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c0}/><stop offset="0.6" stopColor={c1}/><stop offset="1" stopColor={c2}/></linearGradient>
+        <clipPath id={"c" + uid}><rect x="23" y={26 + dy} width="34" height="46" rx="7"/></clipPath>
+      </defs>
       <rect width="80" height="100" fill={bg}/>
-      {list.length ? list.map((a, i) => <circle key={i} cx={pos[i][0]} cy={pos[i][1] - (chips ? 0 : -6)} r={pos[i][2]} fill={cols[i]} opacity={i === 2 ? 0.7 : 0.55}/>)
-        : <circle cx="40" cy={chips ? 46 : 50} r="22" fill="none" stroke="#8B82A0" strokeWidth="1.4" strokeDasharray="4 4"/>}
-      <text x="40" y={chips ? 48 : 56} textAnchor="middle" fontFamily="Georgia, serif" fontSize="17" fill="#FFF6EA">{ini}</text>
+      <rect width="80" height="100" fill={`url(#g${uid})`}/>
+      <ellipse cx="40" cy={75 + dy} rx="22" ry="2.6" fill="#000" opacity="0.28"/>
+      <rect x="33" y={6 + dy} width="14" height="9" rx="2" fill="#FFF6EA" opacity="0.88"/>
+      <rect x="35.5" y={15 + dy} width="9" height="5" fill="#FFF6EA" opacity="0.4"/>
+      <rect x="23" y={26 + dy} width="34" height="46" rx="7" fill="#FFF6EA" fillOpacity="0.07"/>
+      <g clipPath={`url(#c${uid})`}>
+        <rect x="23" y={list.length ? 38 + dy : 62 + dy} width="34" height="40" fill={`url(#l${uid})`} opacity="0.88"/>
+        <rect x="23" y={list.length ? 38 + dy : 62 + dy} width="34" height="1.2" fill="#FFF6EA" opacity="0.35"/>
+      </g>
+      <rect x="23" y={26 + dy} width="34" height="46" rx="7" fill="none" stroke="#FFF6EA" strokeOpacity="0.45" strokeWidth="1"/>
+      <path d={`M27.5 ${32 + dy} L27.5 ${64 + dy}`} stroke="#FFF6EA" strokeOpacity="0.38" strokeWidth="1.4" strokeLinecap="round"/>
+      <rect x="31" y={46 + dy} width="18" height="14" rx="1.5" fill="#1B1626" fillOpacity="0.55"/>
+      <text x="40" y={56.4 + dy} textAnchor="middle" fontFamily="Georgia, serif" fontSize="8.5" fill="#FFF6EA">{ini}</text>
       {chips && top.map((a, i) => { const ww = w(a), x = x0; x0 += ww + 4; return (
         <g key={a.n}><rect x={x} y="80" width={ww} height="12" rx="6" fill={cols[i]} opacity="0.92"/><text x={x + ww / 2} y="88.8" textAnchor="middle" fontSize="7" fontFamily="sans-serif" fill={onColor(cols[i])}>{String(a.n).toLowerCase()}</text></g>); })}
-      {chips && !list.length && <text x="40" y="86" textAnchor="middle" fontSize="8" fontFamily="sans-serif" fill="#8B82A0">accords soon</text>}
+      {chips && !list.length && <text x="40" y="90" textAnchor="middle" fontSize="7" fontFamily="sans-serif" fill="#8B82A0">accords soon</text>}
     </svg>
   );
 }
