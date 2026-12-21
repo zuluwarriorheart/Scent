@@ -2871,6 +2871,7 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
                 <div style={{ marginBottom:30 }}>
                   <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 16px", lineHeight:1.1 }}>About</h3>
                   {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:"clamp(15px, 1.15vw, 17px)", color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
+                  <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>About text provided by {h.name}</p>
                 </div>
               )}
               <BrandKitCard house={house}/>
@@ -8737,6 +8738,7 @@ function PreviewPage({ code, initialFrag }) {
         <div style={{ marginBottom:30 }}>
           <h3 style={h3}>About</h3>
           {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:16, color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
+          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>About text provided by {h.name}</p>
         </div>
       )}
       {h.has_discovery_kit === true && kitUrl && (
