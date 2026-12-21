@@ -8730,7 +8730,7 @@ function PreviewPage({ code, initialFrag }) {
         <BackBtn onBack={() => open(null)} label={h.name}/>
         <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(260px, 1fr))", gap:"28px 40px", alignItems:"start" }}>
           <div>
-            <div style={{ position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:18, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
+            <div style={{ position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:18, overflow:"hidden", background:cur.image?"#fff":T.white, border:`1px solid ${T.rule}` }}>
               {cur.image ? <img src={cur.image} alt={cur.name} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={cur} chips/>}
             </div>
             {cur.image && cur.imageCredit && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"10px 0 0" }}>{cur.imageCredit}</p>}
@@ -8811,7 +8811,7 @@ function PreviewPage({ code, initialFrag }) {
       <div className="mos-brandgrid" style={{ marginBottom:20 }}>
         {frags.map(f => (
           <button key={f.id} onClick={() => open(f.slug)} aria-label={f.name + " by " + f.house} style={{ padding:0, border:"none", background:"none", cursor:"pointer", textAlign:"left", fontFamily:sans }}>
-            <span style={{ display:"block", position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:T.white, border:`1px solid ${T.rule}` }}>
+            <span style={{ display:"block", position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:f.image?"#fff":T.white, border:`1px solid ${T.rule}` }}>
               {f.image ? <img src={f.image} alt="" loading="lazy" style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={f} chips/>}
             </span>
             <span style={{ display:"-webkit-box", WebkitLineClamp:2, WebkitBoxOrient:"vertical", overflow:"hidden", marginTop:10, fontFamily:serif, fontSize:17, lineHeight:1.2, letterSpacing:-0.2, color:T.black }}>{f.name}</span>
