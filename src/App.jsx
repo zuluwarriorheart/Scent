@@ -3381,7 +3381,7 @@ function safeUrl(u) {
 function ExtArrow({ size = 12, color = "currentColor" }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ stroke:color }}><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>;
 }
-function SamplesSection({ defaultRegion, onVisit, frag }) {
+function SamplesSection({ defaultRegion, onVisit, frag, preview }) {
   const [region, setRegion] = useState(defaultRegion);
   const [showEarn, setShowEarn] = useState(false);
   const list = SAMPLE_RETAILERS[region] || [];
@@ -3403,7 +3403,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
           {offers.length > 0 ? (
             <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:14 }}>
               {offers.map(of => (
-                <a key={of.k} href={of.url} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("brand_site_click", { fragrance: frag.id, houseSlug: frag.houseSlug, source:"samples_" + of.k })}
+                <a key={of.k} href={of.url} target="_blank" rel="noopener noreferrer" onClick={preview ? undefined : () => trackEvent("brand_site_click", { fragrance: frag.id, houseSlug: frag.houseSlug, source:"samples_" + of.k })}
                   style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 14px", borderRadius:12, background:T.lift, border:`1px solid ${T.rule}`, textDecoration:"none", color:T.black, minHeight:48, boxSizing:"border-box" }}>
                   <span style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
                     <span style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:"#fff", background:"var(--teal)", borderRadius:20, padding:"3px 9px", flexShrink:0 }}>Available</span>
@@ -3416,10 +3416,11 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
           ) : (
             <p style={{ fontFamily:sans, fontSize:12, color:T.faint, lineHeight:1.6, margin:"0 0 14px" }}>We haven't confirmed what {houseName} sells directly yet. Check their site for a discovery set, samples or travel sizes.</p>
           )}
-          <a href={site} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("brand_site_click", { fragrance: frag.id, houseSlug: frag.houseSlug, source:"samples_site" })}
+          <a href={site} target="_blank" rel="noopener noreferrer" onClick={preview ? undefined : () => trackEvent("brand_site_click", { fragrance: frag.id, houseSlug: frag.houseSlug, source:"samples_site" })}
             style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:8, minHeight:52, borderRadius:14, background:"var(--accent)", color:"#fff", fontFamily:sans, fontSize:16, fontWeight:500, textDecoration:"none" }}>Visit {houseName}<ExtArrow size={14} color="#fff"/></a>
         </div>
       ) : null}
+      {!preview && <>
       <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 6px" }}>{site ? "If the brand can't help" : "Retailers and decanters"}</p>
       <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 14px" }}>Sold out, won't ship to you, or no samples? These decanters and retailers can fill the gap. Not every one carries every house.</p>
       <div role="tablist" aria-label="Region" style={{ display:"flex", border:`1px solid ${T.rule}`, borderRadius:10, overflow:"hidden", marginBottom:12 }}>
@@ -3445,6 +3446,7 @@ function SamplesSection({ defaultRegion, onVisit, frag }) {
         <button onClick={() => setShowEarn(true)} style={{ background:"none", border:"none", padding:0, font:"inherit", color:T.black, textDecoration:"underline", cursor:"pointer" }}>How we earn</button>
       </p>
       {showEarn && <LegalModal type="affiliate" onClose={() => setShowEarn(false)}/>}
+      </>}
     </div>
   );
 }
@@ -3912,7 +3914,7 @@ function DislikeWhyHost({ frag }) {
   const { why, setWhy } = useContext(DislikeWhyCtx);
   return <><DislikeWhy frag={frag} value={why[frag.id]} onChange={v => setWhy(frag.id, v)}/><ReactionNote fragId={frag.id} reaction="dislike"/></>;
 }
-function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish, setFinish, size, setSize, privateNote, setPrivateNote, reaction, setReaction, onOpenFrag, onOpenProfile, onUpdateJournalEntry, onDeleteJournalEntry, onAddJournalEntry, currentUser, onOpenBrand, onOpenPerfumer, wears, onLogWear, onDeleteWear, onBack }) {
+function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish, setFinish, size, setSize, privateNote, setPrivateNote, reaction, setReaction, onOpenFrag, onOpenProfile, onUpdateJournalEntry, onDeleteJournalEntry, onAddJournalEntry, currentUser, onOpenBrand, onOpenPerfumer, wears, onLogWear, onDeleteWear, onBack, preview }) {
   const [tab,setTab]=useState("overview");
   const [showPerfumer, setShowPerfumer]=useState(false);
   const [noteSheet, setNoteSheet]=useState(null);
@@ -3958,6 +3960,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
     <div className="mos-sheet-wrap" onClick={onClose} style={{position:"fixed",inset:0,zIndex:50,background:T.scrim,backdropFilter:"blur(16px)",display:"flex",flexDirection:"column",justifyContent:"flex-end",alignItems:"center"}}>
       <div className="mos-sheet" onClick={e=>e.stopPropagation()} style={{background:T.white,borderRadius:"24px 24px 0 0",border:`1px solid ${T.rule}`,borderBottom:"none",width:"100%",maxWidth:460,maxHeight:"93vh",overflowY:"auto"}}>
         {noteSheet && <NoteSheet name={noteSheet.name} tier={noteSheet.tier} house={frag.house} onClose={()=>setNoteSheet(null)}/>}
+        {preview && preview.banner}
 
         
         <div className="mos-pad" style={{position:"relative",padding:"34px 24px 30px",borderBottom:`1px solid ${T.rule}`,overflow:"hidden",background:accA?glowBg(accA, accB, "transparent"):"transparent"}}>
@@ -3967,7 +3970,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
               <div style={{marginBottom:10}}><span style={{fontFamily:sans,fontSize:"clamp(10px, 0.9vw, 12px)",fontWeight:500,color:T.mid}}>{onOpenBrand&&frag.houseSlug?<button onClick={()=>onOpenBrand({slug:frag.houseSlug,name:frag.house})} style={{font:"inherit",letterSpacing:"inherit",textTransform:"inherit",color:T.black,background:"none",border:"none",borderBottom:`1px solid ${T.mid}`,padding:"0 0 1px",cursor:"pointer",minHeight:24}}>{frag.house}</button>:frag.house}{[frag.line, frag.family].filter(Boolean).length?" · "+[frag.line, frag.family].filter(Boolean).join(" · "):""}</span></div>
               <h2 style={{fontFamily:serif,fontSize:"clamp(36px, 4.4vw, 64px)",fontWeight:400,color:T.black,margin:"0 0 10px",letterSpacing:-1,lineHeight:1.05,paddingRight:44}}>{frag.name}</h2>
               <p style={{fontFamily:sans,fontSize:"clamp(14px, 1.1vw, 17px)",color:T.mid,margin:"0 0 0",lineHeight:1.4}}>{[frag.year, frag.concentration].filter(Boolean).join(" · ")}</p>
-              <OtherVersions frag={frag} onOpenFrag={onOpenFrag}/>
+              {!preview && <OtherVersions frag={frag} onOpenFrag={onOpenFrag}/>}
               <div style={{margin:"10px 0 0",display:"flex",flexDirection:"column",alignItems:"flex-start",gap:8}}>
                 {brandTypeLabel(frag.brand_origin) && <span style={{fontFamily:sans,fontSize:"clamp(13px, 1vw, 15px)",color:T.mid}}>Brand type <strong style={{color:"var(--coral)",fontWeight:500}}>{brandTypeLabel(frag.brand_origin)}</strong></span>}
                 {frag.ownership && <span style={{display:"inline-flex",alignItems:"baseline",gap:6,fontFamily:sans,fontSize:"clamp(13px, 1vw, 15px)",color:T.mid}}>Ownership <OwnershipBadge ownership={frag.ownership} size="large" showTooltip={true}/></span>}
@@ -3996,16 +3999,16 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                 : <AccordWash frag={frag} chips/>}
             </div>
           </div>
-          <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/>{reaction === "dislike" && <DislikeWhyHost frag={frag}/>}{(reaction === "like" || reaction === "love") && <ReactionNote fragId={frag.id} reaction={reaction}/>}</div>
+          {!preview && <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/>{reaction === "dislike" && <DislikeWhyHost frag={frag}/>}{(reaction === "like" || reaction === "love") && <ReactionNote fragId={frag.id} reaction={reaction}/>}</div>}
           {frag.image&&frag.imageCredit&&<p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:"10px 0 0"}}>{frag.imageCredit}</p>}
         </div>
 
         
-        <div className="mos-pad mos-dtabs" style={{display:"flex",borderBottom:`1px solid ${T.rule}`,padding:"0 24px",overflowX:"auto"}}>
+        {!preview && <div className="mos-pad mos-dtabs" style={{display:"flex",borderBottom:`1px solid ${T.rule}`,padding:"0 24px",overflowX:"auto"}}>
           {["overview","tracker","journal","community"].map(t=>(
             <button key={t} onClick={()=>setTab(t)} style={{marginRight:16,padding:"11px 0",whiteSpace:"nowrap",fontSize:13,color:tab===t?T.black:T.mid,background:"none",border:"none",borderBottom:tab===t?`2px solid ${T.black}`:"2px solid transparent",marginBottom:-1,cursor:"pointer",fontFamily:sans}}>{t}</button>
           ))}
-        </div>
+        </div>}
 
         
         {(tab==="overview"||tab==="community")&&stats.length>0&&(
@@ -4025,7 +4028,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
           {tab==="overview"&&(
             <div>
               <div style={{background:T.lift,border:`1px solid ${T.rule}`,borderRadius:16,padding:"22px 18px 20px",marginBottom:32}}>
-                <SamplesSection frag={frag} defaultRegion={regionFor(currentUser)} onVisit={(name, reg) => trackEvent("sample_click", { fragrance: frag.id, source: "fragrance", detail: `${name} (${reg})` })}/>
+                <SamplesSection preview={!!preview} frag={frag} defaultRegion={regionFor(currentUser)} onVisit={(name, reg) => trackEvent("sample_click", { fragrance: frag.id, source: "fragrance", detail: `${name} (${reg})` })}/>
               </div>
               {(frag.description||frag.story)&&(
                 <div style={{marginBottom:32}}>
@@ -4042,9 +4045,9 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
               <div style={{marginBottom:36}}>
                 <Lbl mb={14}>Fragrance Notes</Lbl>
                 <NotesPyramid notes={frag.notes} onOpenNote={(n,tier)=>setNoteSheet({name:n,tier})}/>
-                <ShareNotesButton frag={frag}/>
+                {!preview && <ShareNotesButton frag={frag}/>}
               </div>
-              <SimilarScents frag={frag} onOpenFrag={onOpenFrag}/>
+              {!preview && <SimilarScents frag={frag} onOpenFrag={onOpenFrag}/>}
               {hasSeasons&&(<div style={{marginBottom:36}}><Lbl>Seasons</Lbl><SeasonHeat seasons={frag.seasons}/></div>)}
               {hasOcc&&(
                 <div style={{marginBottom:36}}>
@@ -4054,9 +4057,9 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                   </div>
                 </div>
               )}
-              <div style={{marginTop:28}}>
+              {!preview && <div style={{marginTop:28}}>
                 <HouseStrip currentFrag={frag} onOpenFrag={onOpenFrag} onOpenBrand={onOpenBrand}/>
-              </div>
+              </div>}
             </div>
           )}
 
@@ -8692,7 +8695,7 @@ function PreviewPage({ code, initialFrag }) {
     );
   }
   const h = data.house || {};
-  const frags = (data.fragrances || []).map(mapFrag);
+  const frags = (data.fragrances || []).map(f => mapFrag({ ...f, house: h }));
   const cur = openSlug ? frags.find(f => f.slug === openSlug) : null;
   const site = safeUrl(h.website);
   const own = ownershipOf(h);
@@ -8720,51 +8723,6 @@ function PreviewPage({ code, initialFrag }) {
       <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>Private preview</span>
     </header>
   );
-  if (cur) {
-    const nt = cur.notes || {};
-    const tiers = [["Top notes", nt.top], ["Heart notes", nt.mid], ["Base notes", nt.base], ["Notes", nt.all]].filter(t => t[1] && t[1].length);
-    const acc = [...(cur.accords || [])].filter(a => a && a.n).sort((a, b) => (b.v || 0) - (a.v || 0));
-    return shell(<>
-      {banner}{head}
-      <main style={{ maxWidth:860, margin:"0 auto", padding:"18px 20px 80px" }}>
-        <BackBtn onBack={() => open(null)} label={h.name}/>
-        <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit, minmax(260px, 1fr))", gap:"28px 40px", alignItems:"start" }}>
-          <div>
-            <div style={{ position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:18, overflow:"hidden", background:cur.image?"#fff":T.white, border:`1px solid ${T.rule}` }}>
-              {cur.image ? <img src={cur.image} alt={cur.name} style={{ position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"contain", padding:"8%" }}/> : <AccordWash frag={cur} chips/>}
-            </div>
-            {cur.image && cur.imageCredit && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"10px 0 0" }}>{cur.imageCredit}</p>}
-          </div>
-          <div>
-            <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 8px" }}>{[h.name, cur.line, cur.concentration].filter(Boolean).join(" · ")}</p>
-            <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(34px, 5vw, 52px)", letterSpacing:-1, lineHeight:1.05, color:T.black, margin:"0 0 14px" }}>{cur.name}</h1>
-            <p style={{ fontFamily:sans, fontSize:14, color:T.mid, margin:"0 0 22px" }}>{[cur.year, cur.perfumer ? "Perfumer: " + cur.perfumer : ""].filter(Boolean).join(" · ")}</p>
-            {acc.length > 0 && <div style={{ display:"flex", flexWrap:"wrap", gap:8, margin:"0 0 26px" }}>{acc.slice(0, 6).map(a => <span key={a.n} style={{ fontFamily:sans, fontSize:13, padding:"0 14px", minHeight:34, display:"inline-flex", alignItems:"center", borderRadius:18, background:T.lift, border:`1px solid ${T.rule}`, color:T.ink }}>{a.n}</span>)}</div>}
-            {cur.story && String(cur.story).trim() && <p style={{ fontFamily:sans, fontSize:15, lineHeight:1.7, color:T.mid, margin:"0 0 26px" }}>{cur.story}</p>}
-            {tiers.map(t => (
-              <div key={t[0]} style={{ margin:"0 0 20px" }}>
-                <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 8px" }}>{t[0]}</p>
-                <p style={{ fontFamily:serif, fontSize:19, lineHeight:1.4, color:T.black, margin:0 }}>{t[1].map(x => x.n).join(", ")}</p>
-              </div>
-            ))}
-            {(site || (h.has_discovery_kit === true && kitUrl)) && (
-              <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:18, padding:"18px 18px 16px", margin:"28px 0 0" }}>
-                <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:"var(--accent)", margin:"0 0 6px" }}>Where to find samples</p>
-                <p style={{ fontFamily:serif, fontSize:22, lineHeight:1.15, color:T.black, margin:"0 0 6px" }}>{h.name}</p>
-                <p style={{ fontFamily:sans, fontSize:13, lineHeight:1.65, color:T.mid, margin:"0 0 14px" }}>We always send members to the brand's own site first.</p>
-                {h.has_discovery_kit === true && kitUrl && (
-                  <a href={kitUrl} target="_blank" rel="noopener noreferrer" style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 14px", borderRadius:12, background:T.lift, border:`1px solid ${T.rule}`, textDecoration:"none", color:T.black, marginBottom:10, fontFamily:sans, fontSize:14 }}>
-                    <span>{h.kit_name || "Discovery set"}{h.kit_price ? <span style={{ color:T.teal, fontWeight:500 }}>{" · " + h.kit_price}</span> : null}</span><ExtArrow size={14}/>
-                  </a>
-                )}
-                {site && <a href={site} target="_blank" rel="noopener noreferrer" style={{ ...ctaBtn(true), display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8, textDecoration:"none", boxSizing:"border-box" }}>Visit {h.name}<ExtArrow size={14} color="#fff"/></a>}
-              </div>
-            )}
-          </div>
-        </div>
-      </main>
-    </>);
-  }
   return shell(<>
     {banner}{head}
     <main style={{ maxWidth:860, margin:"0 auto", padding:"18px 20px 80px" }}>
@@ -8821,7 +8779,14 @@ function PreviewPage({ code, initialFrag }) {
       </div>
       <p style={{ fontFamily:sans, fontSize:12, lineHeight:1.6, color:T.faint, margin:"40px 0 0", textAlign:"center" }}>Confidential. Prepared for {data.owner || h.name} by Memoir on Skin. Please do not share, forward, copy or reproduce any part of this page.</p>
     </main>
-  </>);
+    {cur && (
+      <DetailModal preview={{ banner }} frag={cur} entries={[]} wears={[]} currentUser={null}
+        onClose={() => open(null)} onBack={() => open(null)}
+        userStatus={null} setUserStatus={() => {}} finish={null} setFinish={() => {}} size={null} setSize={() => {}}
+        privateNote={null} setPrivateNote={() => {}} reaction={null} setReaction={() => {}}
+        onOpenFrag={() => {}} onOpenProfile={() => {}} onOpenPerfumer={() => {}}/>
+    )}
+    </>);
 }
 
 function AboutPage() {
