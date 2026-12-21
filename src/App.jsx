@@ -889,14 +889,17 @@ Object.assign(NOTE_PHOTO_ALIASES, {
   "oxygen": "oxygen"
 });
 
+// Dec 20: cocoa dust must not fall back to plain dust; mineralic and bamboo leaf spellings
+Object.assign(NOTE_PHOTO_ALIASES, {"cocoa dust": "chocolate-powder", "chocolate dust": "chocolate-powder", "dust of cocoa": "chocolate-powder", "mineralic notes": "family-mineral", "mineralic": "family-mineral", "bamboo leaf accord": "bamboo", "bamboo leaf": "bamboo", "bamboo leaves": "bamboo"});
+
 function noteImageKey(rawName) {
   let n = String(rawName || "").trim().toLowerCase().replace(/\s+/g, " ");
   let key = NOTE_PHOTO_ALIASES[n];
   if (!key) {
-    // Variant fallback: drop trailing form words (absolute, oil, zest...) then up to 3 leading qualifiers (tunisian, white, italian...)
+    // Variant fallback: drop trailing form words (absolute, oil, zest...) then up to 5 leading qualifiers (tunisian, white, italian...)
     const t = n.replace(/\s+(absolute|oil|essence|extract|accord|zest|peel|resinoid|tincture|co2|note|notes)$/, "");
     const w = t.split(" ");
-    for (let i = 0; i < Math.min(4, w.length) && !key; i++) key = NOTE_PHOTO_ALIASES[w.slice(i).join(" ")];
+    for (let i = 0; i < Math.min(6, w.length) && !key; i++) key = NOTE_PHOTO_ALIASES[w.slice(i).join(" ")];
   }
   return key || null;
 }
