@@ -9454,6 +9454,7 @@ function AdminHome({ onEnterSite }) {
       <div style={{ display:"flex", gap:8, flexWrap:"wrap" }}>
         <a href="/?admin=invites" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>Invites and launch</a>
         <a href="/?admin=brands" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>All suggestions and submissions</a>
+        <a href="/?admin=previews" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>Brand preview links</a>
         <a href="/?admin=moderation" style={{ ...ghostBtn, textDecoration:"none", display:"inline-flex", alignItems:"center" }}>Moderation</a>
       </div>
     </div>
@@ -9507,6 +9508,92 @@ function ModerationAdmin() {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+// ─── OWNER: private brand preview links (?admin=previews, signed in as admin) ───
+// Every brand's two links (its own page and the Atelier Materi example), send date, expiry, views. Send date starts the 14 days.
+function PreviewAdmin() {
+  const PER = 50;
+  const [rows, setRows] = useState(null);
+  const [q, setQ] = useState("");
+  const [page, setPage] = useState(0);
+  const [msg, setMsg] = useState("");
+  const [busy, setBusy] = useState(false);
+  const url = c => window.location.origin + "/p/" + c;
+  async function load(search = q, pg = page) {
+    const r = await supabase.rpc("admin_preview_list", { p_search: search || null, p_limit: PER * 2, p_offset: pg * PER * 2 });
+    if (r.error) { setMsg("Not available for this account."); setRows([]); return; }
+    setMsg(""); setRows(r.data || []);
+  }
+  useEffect(() => { load(q, page); }, [page]);
+  const brands = [];
+  (rows || []).forEach(r => { let b = brands.find(x => x.slug === r.brand_slug); if (!b) { b = { slug: r.brand_slug, name: r.brand }; brands.push(b); } b[r.kind] = r; });
+  const fmt = d => d ? new Date(d).toLocaleDateString("en-US", { month:"short", day:"numeric", year:"numeric" }) : "";
+  async function act(fn, args, ok) {
+    setBusy(true); const r = await supabase.rpc(fn, args); setBusy(false);
+    if (r.error) { setMsg(r.error.message); return; }
+    setMsg(ok); load();
+  }
+  function copy(text, what) { try { navigator.clipboard.writeText(text); setMsg("Copied " + what); } catch (e) { setMsg(text); } }
+  async function exportAll() {
+    setBusy(true); setMsg("Preparing the list");
+    const all = [];
+    for (let off = 0; off < 5000; off += 100) {
+      const r = await supabase.rpc("admin_preview_list", { p_search: null, p_limit: 100, p_offset: off });
+      if (r.error) { setMsg(r.error.message); setBusy(false); return; }
+      all.push(...(r.data || [])); if (!r.data || r.data.length < 100) break;
+    }
+    const by = {}; all.forEach(r => { (by[r.brand_slug] = by[r.brand_slug] || { name: r.brand, slug: r.brand_slug })[r.kind] = r; });
+    const esc = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const lines = [["Brand", "Slug", "Own page link", "Completed example link", "Sent", "Expires", "Views"].map(esc).join(",")];
+    Object.values(by).forEach(b => lines.push([b.name, b.slug, b.own ? url(b.own.code) : "", b.example ? url(b.example.code) : "", fmt(b.own && b.own.sent_at), fmt(b.own && b.own.expires_at), (b.own ? b.own.view_count : 0) + (b.example ? b.example.view_count : 0)].map(esc).join(",")));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" })); a.download = "brand-preview-links.csv"; a.click();
+    setBusy(false); setMsg("Downloaded " + Object.keys(by).length + " brands");
+  }
+  const small = { fontFamily:sans, fontSize:12, color:T.mid };
+  const btn = { ...ghostBtn, minHeight:34, padding:"0 12px", fontSize:12, borderRadius:10 };
+  return (
+    <div style={{ maxWidth:900, margin:"0 auto", padding:"28px 20px 80px", fontFamily:sans, color:T.ink }}>
+      <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:34, letterSpacing:-0.6, color:T.black, margin:"0 0 6px" }}>Brand preview links</h1>
+      <p style={{ ...small, lineHeight:1.6, margin:"0 0 18px", fontSize:13 }}>Each brand has two private links: its own page and the completed example. Recording the day you emailed a brand starts its 14 days. Until then both links stay open, to a safety expiry on Feb 3, 2027.</p>
+      <div style={{ display:"flex", gap:8, flexWrap:"wrap", margin:"0 0 14px" }}>
+        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { setPage(0); load(q, 0); } }} placeholder="Search brands" style={{ ...FIELD, flex:"1 1 200px", minHeight:44 }}/>
+        <button onClick={() => { setPage(0); load(q, 0); }} style={{ ...btn, minHeight:44 }}>Search</button>
+        <button onClick={exportAll} disabled={busy} style={{ ...btn, minHeight:44 }}>Download all links (CSV)</button>
+        <a href="/" style={{ ...btn, minHeight:44, display:"inline-flex", alignItems:"center", textDecoration:"none" }}>Back to the site</a>
+      </div>
+      {msg && <p style={{ fontFamily:sans, fontSize:13, color:T.accent, margin:"0 0 14px" }}>{msg}</p>}
+      {rows === null && <p style={small}>Loading</p>}
+      {brands.map(b => {
+        const o = b.own || b.example || {};
+        const sent = o.sent_at, exp = o.expires_at;
+        const dead = o.revoked || (exp && new Date(exp) < new Date());
+        const views = (b.own ? b.own.view_count : 0) + (b.example ? b.example.view_count : 0);
+        return (
+          <div key={b.slug} style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:14, padding:"14px 16px", marginBottom:10 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", gap:12, flexWrap:"wrap", alignItems:"baseline" }}>
+              <p style={{ fontFamily:serif, fontSize:20, color:T.black, margin:0 }}>{b.name}</p>
+              <p style={{ ...small, margin:0 }}>{o.revoked ? "Revoked" : sent ? ("Sent " + fmt(sent) + " · " + (dead ? "expired " : "expires ") + fmt(exp)) : "Not sent yet"} · {views} view{views === 1 ? "" : "s"}</p>
+            </div>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", margin:"10px 0 0" }}>
+              {b.own && <><a href={url(b.own.code)} target="_blank" rel="noopener noreferrer" style={{ ...btn, display:"inline-flex", alignItems:"center", textDecoration:"none" }}>Open own page</a><button style={btn} onClick={() => copy(url(b.own.code), "own page link")}>Copy own page link</button></>}
+              {b.example && <><a href={url(b.example.code)} target="_blank" rel="noopener noreferrer" style={{ ...btn, display:"inline-flex", alignItems:"center", textDecoration:"none" }}>Open example</a><button style={btn} onClick={() => copy(url(b.example.code), "example link")}>Copy example link</button></>}
+            </div>
+            <div style={{ display:"flex", gap:8, flexWrap:"wrap", margin:"8px 0 0" }}>
+              <button disabled={busy} style={btn} onClick={() => act("admin_preview_mark_sent", { p_brand_slug: b.slug }, "Recorded: emailed " + b.name + " today. Expires in 14 days.")}>Emailed today</button>
+              <button disabled={busy} style={btn} onClick={() => act("admin_preview_restart", { p_brand_slug: b.slug }, "Restarted 14 days from today for " + b.name)}>Restart 14 days</button>
+              <button disabled={busy} style={btn} onClick={() => act("admin_preview_revoke", { p_brand_slug: b.slug, p_revoked: !o.revoked }, o.revoked ? "Links back on for " + b.name : "Links switched off for " + b.name)}>{o.revoked ? "Switch back on" : "Switch off"}</button>
+            </div>
+          </div>
+        );
+      })}
+      {rows && brands.length === 0 && !msg && <p style={small}>No brands found.</p>}
+      <div style={{ display:"flex", gap:8, margin:"16px 0 0" }}>
+        <button style={btn} disabled={page === 0} onClick={() => setPage(p => p - 1)}>Previous</button>
+        <button style={btn} disabled={!rows || rows.length < PER * 2} onClick={() => setPage(p => p + 1)}>Next</button>
+      </div>
     </div>
   );
 }
@@ -11373,6 +11460,7 @@ export default function SillageApp() {
   if (appScreen === "app" && isOwnerRoot && adminHome && !/[?&]admin=/.test(window.location.search)) return <AdminHome onEnterSite={() => { setActiveTab("Discover"); setAdminHome(false); }}/>;
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=invites\b/.test(window.location.search)) return <InviteAdmin/>;
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=brands\b/.test(window.location.search)) return <BrandSubmissionsAdmin/>;
+  if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=previews\b/.test(window.location.search)) return <PreviewAdmin/>;
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=moderation\b/.test(window.location.search)) return <ModerationAdmin/>;
 
   return (
