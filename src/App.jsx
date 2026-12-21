@@ -2215,7 +2215,7 @@ function Mono({ name, year, size=52 }) {
 // ─── HOUSE STRIP — always visible below Occasions ────────────────────────────
 // ─── LIVE CATALOGUE HELPERS ───────────────────────────────────────────────────
 const FRAG_SELECT_DIV = `
-  id, slug, display_name, url, gender, year, perfumer, story, barcode, concentration, ownership, brand_origin, price_tier, line, image_url, image_credit,
+  id, slug, display_name, url, gender, year, perfumer, story, story_from_brand, barcode, concentration, ownership, brand_origin, price_tier, line, image_url, image_credit,
   house:houses ( name, slug, country, ownership, brand_origin, price_tier, website, diversity ),
   notes ( note_name, position ),
   accords ( accord_name, rank )
@@ -2225,8 +2225,11 @@ const FRAG_SELECT_KIT = FRAG_SELECT_NEO.replace(", website, diversity", ", websi
 const FRAG_SELECT_FULL = FRAG_SELECT_DIV.replace(", website, diversity", ", website");
 const FRAG_SELECT_BASE = FRAG_SELECT_FULL.replace(", ownership, brand_origin, price_tier, line, image_url, image_credit,", ",").replace(", website", "");
 // Runs a query with the full column list, and again without the newer columns if they are not in the database yet.
-async function fetchFragRows(build) {
+async function fetchFragRows(build0) {
+  let strip = false;
+  const build = q => build0(strip ? q.replace(" story_from_brand,", "") : q);
   let r = await build(FRAG_SELECT_KIT);
+  if (r.error && /story_from_brand/i.test(r.error.message || "")) { strip = true; r = await build(FRAG_SELECT_KIT); }
   if (r.error && /display_name/i.test(r.error.message || "")) { const nd = q => build(q.replace("display_name, ", "")); r = await nd(FRAG_SELECT_KIT); if (r.error && /has_discovery_kit|kit_name|kit_price|kit_url|has_samples|has_travel_size|travel_size_url/i.test(r.error.message || "")) r = await nd(FRAG_SELECT_NEO); if (r.error && /neo_gourmand/i.test(r.error.message || "")) r = await nd(FRAG_SELECT_DIV); return r; }
   if (r.error && /has_discovery_kit|kit_name|kit_price|kit_url|has_samples|has_travel_size|travel_size_url/i.test(r.error.message || "")) r = await build(FRAG_SELECT_NEO);
   if (r.error && /neo_gourmand/i.test(r.error.message || "")) r = await build(FRAG_SELECT_DIV);
@@ -2301,6 +2304,7 @@ function mapFrag(f) {
     year: f.year,
     perfumer: titleCaseName(f.perfumer),
     story: f.story || "",
+    storyFromBrand: f.story_from_brand === true,
     concentration: f.concentration || concFromSlug(f.slug),
     gender: f.gender,
     url: f.url || "",
@@ -2871,7 +2875,7 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
                 <div style={{ marginBottom:30 }}>
                   <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 16px", lineHeight:1.1 }}>About</h3>
                   {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:"clamp(15px, 1.15vw, 17px)", color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
-                  <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>About text provided by {h.name}</p>
+                  {h.about_from_brand === true && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>About text provided by {h.name}</p>}
                 </div>
               )}
               <BrandKitCard house={house}/>
@@ -4035,6 +4039,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                     <div style={{background:T.lift,borderRadius:12,padding:16,border:`1px solid ${T.rule}`}}>
                       <Lbl>The Story</Lbl>
                       <p style={{fontFamily:sans,fontSize:"clamp(14px, 1.1vw, 17px)",color:T.mid,lineHeight:1.75,fontStyle:"italic",margin:0}}>{frag.story}</p>
+                      {frag.storyFromBrand&&frag.house&&<p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:"10px 0 0"}}>Story provided by {frag.house}</p>}
                     </div>
                   )}
                 </div>
@@ -8738,7 +8743,7 @@ function PreviewPage({ code, initialFrag }) {
         <div style={{ marginBottom:30 }}>
           <h3 style={h3}>About</h3>
           {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:16, color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
-          <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>About text provided by {h.name}</p>
+          {h.about_from_brand === true && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"2px 0 0" }}>About text provided by {h.name}</p>}
         </div>
       )}
       {h.has_discovery_kit === true && kitUrl && (
