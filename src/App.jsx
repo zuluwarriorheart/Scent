@@ -2870,13 +2870,13 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
                   ))}
                 </div>
               )}
-              <BrandKitCard house={house}/>
               {h.about && String(h.about).trim() && (
                 <div style={{ marginBottom:30 }}>
                   <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 16px", lineHeight:1.1 }}>About</h3>
                   {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:"clamp(15px, 1.15vw, 17px)", color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
                 </div>
               )}
+              <BrandKitCard house={house}/>
               {lines.length > 0 && (
                 <div style={{ marginBottom:30 }}>
                   <h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 16px", lineHeight:1.1 }}>Lines</h3>
@@ -8738,6 +8738,12 @@ function PreviewPage({ code, initialFrag }) {
           {facts.map(f => <div key={f[0]}><p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.mid, margin:"0 0 6px" }}>{f[0]}</p><p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:0, lineHeight:1.2, letterSpacing:-0.3 }}>{f[1]}</p></div>)}
         </div>
       )}
+      {h.about && String(h.about).trim() && (
+        <div style={{ marginBottom:30 }}>
+          <h3 style={h3}>About</h3>
+          {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:16, color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
+        </div>
+      )}
       {h.has_discovery_kit === true && kitUrl && (
         <div style={{ marginBottom:30 }}>
           <h3 style={{ ...h3, margin:"0 0 6px" }}>Discovery kit</h3>
@@ -8750,12 +8756,6 @@ function PreviewPage({ code, initialFrag }) {
               <a href={kitUrl} target="_blank" rel="noopener noreferrer" style={{ ...ctaBtn(true), marginTop:14, display:"inline-flex", alignItems:"center", justifyContent:"center", gap:8, textDecoration:"none", boxSizing:"border-box" }}>See it on the brand's site<ExtArrow size={14} color="#fff"/></a>
             </div>
           </div>
-        </div>
-      )}
-      {h.about && String(h.about).trim() && (
-        <div style={{ marginBottom:30 }}>
-          <h3 style={h3}>About</h3>
-          {String(h.about).split(/\n\s*\n/).map((p, i) => <p key={i} style={{ fontFamily:sans, fontSize:16, color:T.mid, lineHeight:1.7, margin:"0 0 14px" }}>{p}</p>)}
         </div>
       )}
       {lines.length > 0 && (
