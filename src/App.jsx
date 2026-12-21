@@ -895,6 +895,9 @@ Object.assign(NOTE_PHOTO_ALIASES, {"cocoa dust": "chocolate-powder", "chocolate 
 // Dec 20: single-use spellings mapped to existing images (owner approved list), plus adoxal and isobutyl quinoline structures
 Object.assign(NOTE_PHOTO_ALIASES, {"cedar (us)": "cedarwood", "cedar duo": "cedarwood", "heartwood cedar": "cedarwood", "cedarwood atlas orpur": "cedarwood", "kenyan vetiver": "vetiver", "madagascar vetiver": "vetiver", "haitian grass roots": "vetiver", "provencal lavender": "lavender", "italian bergamot orpur upcycled": "bergamot", "clementine peel": "mandarin", "orange rind": "sweet-orange", "seville orange": "sweet-orange", "jasmine (egypt)": "jasmine", "jasmine egypt absolute": "jasmine", "crushed cardamom": "cardamom", "cardamom (guatemala)": "cardamom", "mexican vanilla bean": "vanilla", "madagascan vanilla planifolia": "vanilla", "golden vanilla": "vanilla", "vanilla leaf": "vanilla", "white chocolate accord": "dark-chocolate", "chocolate brownie": "dark-chocolate", "chocolate chip cookie": "biscuit", "fuji apple": "apple", "korla pear": "pear", "ripe figs": "fig", "blueberries": "blueberry", "white plum": "plum", "lotus leaf": "lotus", "dewy lotus": "lotus", "rose leaves": "rose", "rosebud": "rose", "turkish rose petals": "rose", "dewy roses": "rose", "sakura flower": "cherry-blossom", "cotton blossom": "cotton-flower", "matcha latte": "matcha", "chai latte": "coffee", "rich coffee": "coffee", "honey marzipan": "marzipan", "orgeat syrup": "marzipan", "hot iron": "silver", "sharp blade": "silver", "graphite": "silver", "dewy air": "ocean", "glacial air": "sky", "adoxal": "adoxal", "isobutyl quinoline": "isobutyl-quinoline"});
 
+Object.assign(NOTE_PHOTO_ALIASES, {"graham cracker dust": "biscuit", "peru balm": "peru-balsam", "boswellia": "frankincense", "iso-e": "iso-e-super", "iso e": "iso-e-super"});
+
+const NOTE_DROP_STOP = new Set(["dust", "water", "wood", "woods", "air", "smoke", "stone", "skin", "powder", "paper", "ink", "metal", "earth", "soil", "wool", "linen", "glass", "rain", "ice", "snow", "clay", "ash"]); // generic words never matched after dropping leading words (graham cracker dust is not dust)
 function noteImageKey(rawName) {
   let n = String(rawName || "").trim().toLowerCase().replace(/\s+/g, " ");
   let key = NOTE_PHOTO_ALIASES[n];
@@ -902,9 +905,33 @@ function noteImageKey(rawName) {
     // Variant fallback: drop trailing form words (absolute, oil, zest...) then up to 5 leading qualifiers (tunisian, white, italian...)
     const t = n.replace(/\s+(absolute|oil|essence|extract|accord|zest|peel|resinoid|tincture|co2|note|notes)$/, "");
     const w = t.split(" ");
-    for (let i = 0; i < Math.min(6, w.length) && !key; i++) key = NOTE_PHOTO_ALIASES[w.slice(i).join(" ")];
+    for (let i = 0; i < Math.min(6, w.length) && !key; i++) { const c = w.slice(i).join(" "); if (i > 0 && NOTE_DROP_STOP.has(c)) continue; key = NOTE_PHOTO_ALIASES[c]; }
   }
+  if (!key) key = noteImageHead(n);
   return key || null;
+}
+// Last-resort head-noun match for names the exact lookup misses: drop a form word (leaf, petals, blossom, bouquet...) and match what is left, or match a specific plant or food at the end of the name (kenyan vetiver, pixie plum nectar). Generic words (dust, water, wood, air...) never match this way.
+const NOTE_HEAD_STOP = new Set("dust water wood woods air smoke stone skin powder paper ink metal oil salt sand earth soil wool linen cream milk butter sugar honey rain ice snow clay ash tea moss dirt mud glass fruit fruits flower flowers floral notes note accord green white black red blue pink sweet dry wet warm cold fresh dark light golden silver pepper wine rum gin spice spices resin resins incense musk musks amber leaf leaves wax candle fire gold steel iron".split(" "));
+const NOTE_HEAD_FORM = new Set("leaf leaves petal petals flower flowers blossom blossoms bud buds root roots seed seeds needle needles bark rind peel stem stems pod pods pulp juice preserves jam dew bouquet".split(" "));
+function noteSing(w) { if (/ies$/.test(w)) return w.slice(0, -3) + "y"; if (/(ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2); if (/s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1); return w; }
+function noteImageHead(raw) {
+  let n = String(raw || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
+  n = n.replace(/\s+(absolute|abs\.?|oil|eo|essence|extract|accord|notes?|orpur|upcycled|resinoid|tincture|co2|infusion|nectar|syrup)$/, "");
+  let w = n.split(" ");
+  const ok = c => { const v = NOTE_PHOTO_ALIASES[c]; return v && !v.startsWith("family-") ? v : null; };
+  if (w.length === 1) return ok(noteSing(n)) || ok(n);
+  let stripped = false;
+  while (w.length > 1 && NOTE_HEAD_FORM.has(w[w.length - 1])) { w = w.slice(0, -1); stripped = true; }
+  if (stripped) {
+    const t = w.join(" "), l = w[w.length - 1];
+    for (const c of [t, noteSing(t), l, noteSing(l), w.slice(-2).join(" ")]) { const v = ok(c); if (v) return v; }
+  }
+  if (w.length < 2) return null;
+  const last = noteSing(w[w.length - 1]);
+  if (w.length >= 3) { const v = ok(noteSing(w.slice(-2).join(" "))); if (v) return v; }
+  const v2 = ok(w[w.length - 2] + " " + last); if (v2) return v2;
+  if (last.length >= 4 && !NOTE_HEAD_STOP.has(last)) { const v = ok(last); if (v) return v; }
+  return null;
 }
 function notePhotoFor(rawName) {
   if (!NOTE_PHOTO_PREVIEW) return null;
