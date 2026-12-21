@@ -1050,7 +1050,22 @@ const REACTIONS = {
 };
 // Why a fragrance was marked Dislike ("Not for me"). Private to the member. Only the tapped notes feed "Notes I avoid".
 const DISLIKE_WEAR = [["headache","Gave me a headache"],["skin","Turned on my skin"],["faded","Faded too fast"],["strong","Too strong"],["different","Smelled different than expected"],["similar","Too like one I own"],["style","Not my style"]];
-const DislikeWhyCtx = createContext({ why: {}, setWhy: () => {}, snooze: {}, setSnooze: () => {} });
+const DislikeWhyCtx = createContext({ why: {}, setWhy: () => {}, snooze: {}, setSnooze: () => {}, rnote: {}, setRnote: () => {} });
+// A short private note on a Like, Love or Dislike: what you like, or what did not work. Saved when you leave the box.
+function ReactionNote({ fragId, reaction }) {
+  const { rnote, setRnote } = useContext(DislikeWhyCtx);
+  const saved = rnote[fragId] || "";
+  const [txt, setTxt] = useState(saved);
+  useEffect(() => { setTxt(saved); }, [fragId, reaction, saved]);
+  const q = reaction === "dislike" ? ["Add a note", "Anything else about why it was not for you? Only you can see this."] : [reaction === "love" ? "What do you love about it?" : "What do you like about it?", "A few words for your future self. Only you can see this."];
+  return (
+    <div style={{ marginTop:14, maxWidth:560 }}>
+      <label style={{ display:"block", fontFamily:sans, fontSize:13, fontWeight:500, color:T.ink, margin:"0 0 2px" }} htmlFor={"rn-" + fragId}>{q[0]}</label>
+      <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"0 0 8px", lineHeight:1.5 }}>{q[1]}</p>
+      <textarea id={"rn-" + fragId} value={txt} rows={3} maxLength={600} onChange={e => setTxt(e.target.value)} onBlur={() => { if (txt.trim() !== saved.trim()) setRnote(fragId, txt.trim()); }} placeholder={reaction === "dislike" ? "e.g. Too sweet after an hour on my skin" : "e.g. The smoky start, and it lasts all day"} style={{ ...FIELD, resize:"vertical", minHeight:76, fontSize:16, lineHeight:1.5 }}/>
+    </div>
+  );
+}
 function DislikeWhy({ frag, value, onChange }) {
   const cur = value || { notes: [], reasons: [] };
   const seen = new Set(), notes = [];
@@ -3711,7 +3726,13 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
   const today = todayISO();
   const wornToday = mine.some(w => w.date === today);
   async function quick() {
-    if (busy || wornToday) return;
+    if (busy) return;
+    if (wornToday) { // tapped by mistake: tap again to take it off
+      setBusy(true);
+      for (const w of mine.filter(x => x.date === today)) await onDeleteWear(w.id);
+      setBusy(false);
+      return;
+    }
     setBusy(true);
     await onLogWear(frag.id, { date: today, occasion: null, weather: null, occasions: [], weathers: [], lasted: null, presence: null, felt: null, moods: [] });
     setBusy(false);
@@ -3729,7 +3750,7 @@ function WearLog({ first, frag, wears, onLogWear, onDeleteWear }) {
         {mine.length > 0 && <span style={{ fontFamily: sans, fontSize:12, color: T.faint }}>Worn {mine.length} time{mine.length !== 1 ? "s" : ""} · last {fmtWearDate(mine[0].date)}</span>}
       </div>
       <div style={{ display:"flex", gap:10, flexWrap:"wrap", alignItems:"center", margin:"0 0 14px" }}>
-        <button onClick={quick} disabled={busy || wornToday} aria-pressed={wornToday} style={{ ...selBtn(wornToday), flex:"1 1 200px", width:"auto", minHeight:52, fontSize:16, color:wornToday ? "#fff" : T.mid, opacity: busy ? 0.6 : 1, cursor:wornToday ? "default" : "pointer" }}>{wornToday ? "Worn today ✓" : "Worn today"}</button>
+        <button onClick={quick} disabled={busy} aria-pressed={wornToday} title={wornToday ? "Tap again to undo" : undefined} style={{ ...selBtn(wornToday), flex:"1 1 200px", width:"auto", minHeight:52, fontSize:16, color:wornToday ? "#fff" : T.mid, opacity: busy ? 0.6 : 1, cursor:"pointer" }}>{wornToday ? "Worn today ✓" : "Worn today"}{wornToday && <span style={{ display:"block", fontSize:11, fontWeight:400, opacity:0.85, marginTop:1 }}>Tap again to undo</span>}</button>
         <button onClick={() => setMore(m => !m)} aria-expanded={more} style={{ ...ghostBtn, flex:"1 1 160px" }}>{more ? "Hide details" : "Add details or another day"}</button>
       </div>
       {more && (
@@ -3839,7 +3860,7 @@ function VerdictCard({ frag, statusSet, wears, reaction, setReaction, setUserSta
 }
 function DislikeWhyHost({ frag }) {
   const { why, setWhy } = useContext(DislikeWhyCtx);
-  return <DislikeWhy frag={frag} value={why[frag.id]} onChange={v => setWhy(frag.id, v)}/>;
+  return <><DislikeWhy frag={frag} value={why[frag.id]} onChange={v => setWhy(frag.id, v)}/><ReactionNote fragId={frag.id} reaction="dislike"/></>;
 }
 function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish, setFinish, size, setSize, privateNote, setPrivateNote, reaction, setReaction, onOpenFrag, onOpenProfile, onUpdateJournalEntry, onDeleteJournalEntry, onAddJournalEntry, currentUser, onOpenBrand, onOpenPerfumer, wears, onLogWear, onDeleteWear, onBack }) {
   const [tab,setTab]=useState("overview");
@@ -3925,7 +3946,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                 : <AccordWash frag={frag} chips/>}
             </div>
           </div>
-          <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/>{reaction === "dislike" && <DislikeWhyHost frag={frag}/>}</div>
+          <div style={{marginTop:22}}><ReactionBar value={reaction} onChange={setReaction}/>{reaction === "dislike" && <DislikeWhyHost frag={frag}/>}{(reaction === "like" || reaction === "love") && <ReactionNote fragId={frag.id} reaction={reaction}/>}</div>
           {frag.image&&frag.imageCredit&&<p style={{fontFamily:sans,fontSize:12,color:T.faint,margin:"10px 0 0"}}>{frag.imageCredit}</p>}
         </div>
 
@@ -10482,6 +10503,7 @@ export default function SillageApp() {
   const [privateNotes, setPrivateNotes] = useState({});
   const [reactions, setReactions] = useState({});
   const [dislikeWhy, setDislikeWhyState] = useState({});
+  const [rnote, setRnoteState] = useState({});
   const [verdictSnooze, setVerdictSnooze] = useState({});
   const [journalEntries, setJournalEntries] = useState([]);
   const [wears, setWears] = useState([]);
@@ -10721,9 +10743,9 @@ export default function SillageApp() {
   async function saveUserFrag(fragId, patch) {
     if (!uid || !isUuid(fragId)) return;
     let { error } = await supabase.from("user_fragrances").upsert({ user_id: uid, fragrance_id: fragId, ...patch, updated_at: new Date().toISOString() }, { onConflict: "user_id,fragrance_id" });
-    if (error && /dislike_(notes|reasons)|verdict_snooze_until/.test(String(error.message || ""))) {
+    if (error && /dislike_(notes|reasons)|verdict_snooze_until|reaction_note/.test(String(error.message || ""))) {
       // dislike columns not added yet: save everything else
-      const { dislike_notes, dislike_reasons, verdict_snooze_until, ...rest } = patch;
+      const { dislike_notes, dislike_reasons, verdict_snooze_until, reaction_note, ...rest } = patch;
       if (Object.keys(rest).length) ({ error } = await supabase.from("user_fragrances").upsert({ user_id: uid, fragrance_id: fragId, ...rest, updated_at: new Date().toISOString() }, { onConflict: "user_id,fragrance_id" }));
       else error = null;
     }
@@ -10752,13 +10774,13 @@ export default function SillageApp() {
     return { added, already };
   }
   useEffect(() => {
-    setUserStatuses({}); setStatusSets({}); setFinishes({}); setReactions({}); setDislikeWhyState({}); setVerdictSnooze({}); setPrivateNotes({}); setJournalEntries([]); setLayers([]); setWears([]); setLayerWears([]);
+    setUserStatuses({}); setStatusSets({}); setFinishes({}); setReactions({}); setDislikeWhyState({}); setRnoteState({}); setVerdictSnooze({}); setPrivateNotes({}); setJournalEntries([]); setLayers([]); setWears([]); setLayerWears([]);
     if (!uid) return;
     let off = false;
     (async () => {
       try {
         let [uf, je, ly, wr, lw] = await Promise.all([
-          pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml, dislike_notes, dislike_reasons, verdict_snooze_until").eq("user_id", uid).order("fragrance_id").range(a, b)),
+          pageAll((a, b) => supabase.from("user_fragrances").select("fragrance_id, status, statuses, reaction, note, finished_on, rebuy, size_ml, dislike_notes, dislike_reasons, verdict_snooze_until, reaction_note").eq("user_id", uid).order("fragrance_id").range(a, b)),
           pageAll((a, b) => supabase.from("journal_entries").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("layerings").select("*").eq("user_id", uid).order("created_at", { ascending: false }).order("id").range(a, b)),
           pageAll((a, b) => supabase.from("wears").select("id, fragrance_id, worn_on, occasion, weather, occasions, weathers, lasted, presence, felt, moods").eq("user_id", uid).order("worn_on", { ascending: false }).order("id").range(a, b)),
@@ -10772,6 +10794,7 @@ export default function SillageApp() {
         (uf.data || []).forEach(r => { if (r.size_ml) szs[r.fragrance_id] = r.size_ml; if (r.finished_on || r.rebuy) fin[r.fragrance_id] = { on: r.finished_on || null, rebuy: r.rebuy || null }; const set = (r.statuses && r.statuses.length) ? r.statuses : (r.status ? [r.status] : []); if (set.length) { sets[r.fragrance_id] = set; st[r.fragrance_id] = primaryStatus(set) || r.status; } if (r.reaction) rx[r.fragrance_id] = r.reaction; if (r.note) nt[r.fragrance_id] = r.note; });
         setUserStatuses(st); setStatusSets(sets); setFinishes(fin); setSizes(szs); setReactions(rx); setPrivateNotes(nt);
         const dw = {}; (uf.data || []).forEach(r => { if ((r.dislike_notes && r.dislike_notes.length) || (r.dislike_reasons && r.dislike_reasons.length)) dw[r.fragrance_id] = { notes: r.dislike_notes || [], reasons: r.dislike_reasons || [] }; }); setDislikeWhyState(dw);
+        const rn = {}; (uf.data || []).forEach(r => { if (r.reaction_note && r.reaction) rn[r.fragrance_id] = r.reaction_note; }); setRnoteState(rn);
         const sz = {}; (uf.data || []).forEach(r => { if (r.verdict_snooze_until) { const t = Date.parse(r.verdict_snooze_until); if (t > Date.now()) sz[r.fragrance_id] = t; } }); setVerdictSnooze(sz);
         if (!lw.error) setLayerWears((lw.data || []).map(r => ({ id: r.id, name: r.name, frags: r.frags || [], layerWith: r.layer_with, date: r.worn_on })));
         // If the lasted/presence/felt columns are not there yet, fall back to the older shape so wears still load.
@@ -10993,11 +11016,16 @@ export default function SillageApp() {
   function openProfile(username) { goto({ t: "profile", username }); }
   function openPeople() { goto({ t: "people" }); }
   function onReaction(fragId, val) {
+    const before = reactions[fragId] || null;
     setReactions(p => ({ ...p, [fragId]: val }));
     const had = dislikeWhy[fragId] && (dislikeWhy[fragId].notes.length || dislikeWhy[fragId].reasons.length);
-    if (val !== "dislike" && had) { setDislikeWhyState(p => { const n = { ...p }; delete n[fragId]; return n; }); saveUserFrag(fragId, { reaction: val || null, dislike_notes: [], dislike_reasons: [] }); return; }
-    saveUserFrag(fragId, { reaction: val || null });
+    const patch = { reaction: val || null };
+    // A note belongs to the reaction it was written for, so changing or clearing the reaction clears it too.
+    if (before !== (val || null) && rnote[fragId]) { setRnoteState(p => { const n = { ...p }; delete n[fragId]; return n; }); patch.reaction_note = null; }
+    if (val !== "dislike" && had) { setDislikeWhyState(p => { const n = { ...p }; delete n[fragId]; return n; }); patch.dislike_notes = []; patch.dislike_reasons = []; }
+    saveUserFrag(fragId, patch);
   }
+  function setRnote(fragId, text) { setRnoteState(p => { const n = { ...p }; if (text) n[fragId] = text; else delete n[fragId]; return n; }); saveUserFrag(fragId, { reaction_note: text || null }); }
   function setSnooze(fragId, ts) {
     setVerdictSnooze(p => ({ ...p, [fragId]: ts }));
     const m = mosGet("mos_verdict_snooze") || {}; m[fragId] = ts; mosSet("mos_verdict_snooze", m); // also kept on this device in case the column is missing
@@ -11084,7 +11112,7 @@ export default function SillageApp() {
   if (appScreen === "app" && typeof window !== "undefined" && /[?&]admin=moderation\b/.test(window.location.search)) return <ModerationAdmin/>;
 
   return (
-    <DislikeWhyCtx.Provider value={{ why: dislikeWhy, setWhy, snooze: verdictSnooze, setSnooze }}>
+    <DislikeWhyCtx.Provider value={{ why: dislikeWhy, setWhy, snooze: verdictSnooze, setSnooze, rnote, setRnote }}>
     <div style={{ minHeight:"100svh", background:"transparent", fontFamily:sans, position:"relative" }}>
       <header style={{ position:"sticky", top:0, zIndex:40, background:T.glass, backdropFilter:"blur(16px)", WebkitBackdropFilter:"blur(16px)" }}>
         <div className="mos-wrap">
