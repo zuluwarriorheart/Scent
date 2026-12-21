@@ -2845,9 +2845,6 @@ function BrandModal({ brand, onClose, onBack, onOpenFrag }) {
           <h2 style={{ fontFamily:serif, fontSize:"clamp(36px, 4.4vw, 64px)", color:T.black, margin:"0 0 10px", letterSpacing:-1, fontWeight:400, lineHeight:1.05, paddingRight:44 }}>{house === undefined ? (brand.name || "Loading") : (h.name || brand.name || "Brand")}</h2>
           {house && (
             <>
-              <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"6px 12px" }}><BrandTypePill type={h.brand_origin}/><span style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 17px)", color:T.mid }}>{[h.country, h.price_tier].filter(Boolean).join(" · ")}</span></div>
-              <div style={{ margin:"6px 0 0" }}>{own && <OwnershipBadge ownership={own} size="large"/>}</div>
-              {(cleanDiversity(h.diversity) || isWomanOwned(h.diversity)) && <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 17px)", color:T.mid, margin:"8px 0 0", display:"flex", flexWrap:"wrap", alignItems:"baseline", gap:"2px 12px" }}>{cleanDiversity(h.diversity) && <span>Diversity <strong style={{ color:T.tangerine, fontWeight:500 }}>{cleanDiversity(h.diversity)}</strong></span>}{isWomanOwned(h.diversity) && <strong style={{ color:"var(--orchid)", fontWeight:500 }}>Woman-owned</strong>}</p>}
               <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:"0 10px" }}>
                 <BrandWishButton house={h}/>
                 {site && <a href={site} target="_blank" rel="noopener noreferrer" onClick={() => trackEvent("brand_site_click", { houseSlug: h.slug, source: "brand" })} style={{ display:"inline-flex", alignItems:"center", gap:6, margin:"12px 0 0", padding:"6px 14px", minHeight:34, boxSizing:"border-box", borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, fontFamily:sans, fontSize:13, color:T.ink, textDecoration:"none" }}>Brand website<ExtArrow size={11}/></a>}
@@ -8729,8 +8726,6 @@ function PreviewPage({ code, initialFrag }) {
       <div style={{ padding:"28px 0 26px", borderBottom:`1px solid ${T.rule}`, marginBottom:28 }}>
         <p style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:T.accent, margin:"0 0 8px" }}>Brand</p>
         <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:"clamp(38px, 6vw, 64px)", letterSpacing:-1, lineHeight:1.05, color:T.black, margin:"0 0 12px" }}>{h.name}</h1>
-        <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"6px 12px" }}><BrandTypePill type={h.brand_origin}/><span style={{ fontFamily:sans, fontSize:15, color:T.mid }}>{[h.country, h.price_tier].filter(Boolean).join(" · ")}</span></div>
-        {own && <div style={{ margin:"8px 0 0" }}><OwnershipBadge ownership={own} size="large"/></div>}
         {site && <a href={site} target="_blank" rel="noopener noreferrer" style={{ display:"inline-flex", alignItems:"center", gap:6, margin:"16px 0 0", padding:"8px 16px", minHeight:40, borderRadius:20, border:`1px solid ${T.rule}`, background:T.white, color:T.ink, textDecoration:"none", fontFamily:sans, fontSize:14 }}>Brand website<ExtArrow size={12}/></a>}
       </div>
       {facts.length > 0 && (
