@@ -3574,11 +3574,18 @@ async function renderFragranceCard(frag, fmt, bg) {
   const accords = [...(frag.accords || [])].sort((a, b) => b.v - a.v).slice(0, 6);
   const aTop = top + (sub ? 176 : 130);
   const footBottom = H - (story ? 260 : square ? 50 : 56), notesBottom = footBottom - plate - 16, gap = square ? 22 : 16, labelH = square ? 54 : 54, tgap = 16;
+  // Note tiles and their words are the same size on every card of a given size; only the number of rows changes.
+  const hMax = story ? 560 : square ? 330 : 440, hMin = (accords.length || bottle) ? (story ? 460 : square ? 210 : 380) : 0;
+  const CELL = square ? 80 : story ? 104 : 96, NFS = square ? 17 : 20;
+  const labelHF = NFS * 2 + 8, gapF = square ? 14 : 16;
+  const perRow = Math.max(1, Math.floor((W - pad*2 + gapF) / (CELL + gapF)));
+  const rowH = CELL + labelHF + gapF;
+  const maxRows = Math.max(1, Math.floor((notesBottom - aTop - hMin - (hMin ? 36 : 0) - 36 - tgap - 30 + gapF) / rowH));
+  prepped.forEach(t => { const cap = Math.min(MAXN, maxRows * perRow); if (t.tiles.length > cap) { t.extra = [...t.tiles.slice(cap).map(m => m.n), ...t.extra]; t.tiles = t.tiles.slice(0, cap); } });
   const rowsAll = prepped.filter(t => t.tiles.length || t.extra.length);
-  const gridRows = rowsAll.length ? Math.max(1, Math.ceil(rowsAll[0].tiles.length / MAXT)) : 0;
-  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? 36 + gridRows*(labelH + gap) - gap : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
-  const hMax = story ? 560 : square ? 330 : 440, hMin = accords.length ? (story ? 460 : square ? 280 : 380) : 150, cellTarget = story ? 150 : 140;
-  const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - gridRows * (gridRows > 1 ? 100 : cellTarget)));
+  const gridRows = rowsAll.length ? Math.max(1, Math.ceil(rowsAll[0].tiles.length / perRow)) : 0;
+  const fixedAll = rowsAll.reduce((sum, t) => sum + (t.tiles.length ? 36 + gridRows*(labelHF + gapF) - gapF : 0) + tgap + (t.extra.length && !square ? 30 : 0), 0);
+  const hA = (!bottle && !accords.length) ? 0 : Math.max(hMin, Math.min(hMax, notesBottom - aTop - 36 - fixedAll - gridRows * CELL));
   let ax = pad, aw = W - pad*2;
   if (bottle) {
     const bw = Math.min(hA, W * 0.36), sc = Math.min(bw / bottle.width, hA / bottle.height);
@@ -3612,23 +3619,21 @@ async function renderFragranceCard(frag, fmt, bg) {
   const rows = rowsAll;
   if (rows.length) {
     const t = rows[0];
-    const cellW = (W - pad - x0 - gap*(MAXT-1)) / MAXT;
-    const cell = Math.max(56, Math.min(cellW, story ? 190 : 170, (notesBottom - nTop - fixedAll) / gridRows));
+    const cell = CELL, gap = gapF;
     let y = nTop;
     g.fillStyle = ink; g.globalAlpha = 0.6; g.font = "500 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
     g.fillText(t.label, pad, y + 14); g.globalAlpha = 1; if (t.tiles.length) y += 36;
-    const wrapName = (name, maxLw, fs0) => {
-      let fs = fs0, lines = [];
-      for (;;) {
-        g.font = "500 " + fs + "px 'Fraunces Variable', Georgia, serif"; lines = []; let cur = "";
-        String(name).split(/ |(?<=-)/).forEach(w => { const tryL = cur ? (cur.endsWith("-") ? cur + w : cur + " " + w) : w; if (g.measureText(tryL).width <= maxLw || !cur) cur = tryL; else { lines.push(cur); cur = w; } });
-        lines.push(cur);
-        if (fs <= 13 || (lines.length <= 2 && lines.every(l => g.measureText(l).width <= maxLw))) break; fs -= 1;
-      }
-      return { fs, lines };
+    const wrapName = (name, maxLw, fs, maxL) => {
+      g.font = "500 " + fs + "px 'Fraunces Variable', Georgia, serif";
+      const fit = ln => { let z = ln; while (z.length > 1 && g.measureText(z).width > maxLw) z = z.slice(0, -1); return z === ln ? ln : z.trimEnd() + "…"; };
+      let lines = [], cur = "";
+      String(name).split(/ |(?<=-)/).forEach(w => { const tryL = cur ? (cur.endsWith("-") ? cur + w : cur + " " + w) : w; if (g.measureText(tryL).width <= maxLw || !cur) cur = tryL; else { lines.push(cur); cur = w; } });
+      lines.push(cur);
+      if (lines.length > maxL) { lines = lines.slice(0, maxL); lines[maxL - 1] = lines[maxL - 1].replace(/…?$/, "") + "…"; }
+      return { fs, lines: lines.map(fit) };
     };
     t.tiles.forEach((it, idx) => {
-      const k = idx % MAXT, row = Math.floor(idx / MAXT), x = x0 + k*(cell+gap), ty = y + row*(cell + labelH + gap - 0);
+      const k = idx % perRow, row = Math.floor(idx / perRow), x = x0 + k*(cell+gap), ty = y + row*(cell + labelHF + gap);
       if (it.im) {
         const oc = document.createElement("canvas"); oc.width = oc.height = Math.round(cell);
         const o = oc.getContext("2d"); o.filter = "brightness(1.05)"; o.drawImage(it.im, 0, 0, oc.width, oc.height); o.filter = "none";
@@ -3636,18 +3641,18 @@ async function renderFragranceCard(frag, fmt, bg) {
         const ins = dark ? 0 : cell*0.035; o.fillStyle = "#000"; o.beginPath(); o.roundRect(ins, ins, cell-ins*2, cell-ins*2, cell*0.2); o.fill();
         g.save(); g.globalCompositeOperation = dark ? "source-over" : "multiply"; g.drawImage(oc, x, ty); g.restore();
         g.fillStyle = ink; g.textAlign = "center";
-        const { fs, lines } = wrapName(it.n, cell + gap - 2, cell < 110 ? 20 : 24);
+        const { fs, lines } = wrapName(it.n, cell + gap, NFS, 2);
         lines.slice(0, 2).forEach((ln, li) => g.fillText(ln, x + cell/2, ty + cell + fs + 4 + li*(fs + 3)));
       } else {
         g.save(); g.fillStyle = dark ? "#F6F0F7" : "#FFFFFF"; g.globalAlpha = dark ? 0.10 : 0.55; g.beginPath(); g.roundRect(x, ty, cell, cell, cell*0.2); g.fill(); g.restore();
         g.save(); g.strokeStyle = ink; g.globalAlpha = 0.25; g.lineWidth = 2; g.beginPath(); g.roundRect(x + 1, ty + 1, cell - 2, cell - 2, cell*0.2); g.stroke(); g.restore();
         g.fillStyle = ink; g.textAlign = "center";
-        const { fs, lines } = wrapName(it.n, cell - 20, cell < 110 ? 20 : 24);
+        const { fs, lines } = wrapName(it.n, cell - 16, NFS, 3);
         const lh = fs + 4, y0 = ty + cell/2 - ((Math.min(lines.length, 3) - 1) * lh) / 2 + fs*0.35;
         lines.slice(0, 3).forEach((ln, li) => g.fillText(ln, x + cell/2, y0 + li*lh));
       }
     });
-    y += gridRows*(cell + labelH + gap) - gap + labelH*0;
+    y += gridRows*(cell + labelHF + gap) - gap;
     if (t.extra.length && !square) {
       g.fillStyle = ink; g.globalAlpha = 0.7; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.textAlign = "left";
       let ex = "also " + t.extra.join(", "); while (g.measureText(ex).width > W - pad - x0 && ex.length > 6) ex = ex.slice(0, -2);
@@ -11569,3 +11574,4 @@ export default function SillageApp() {
     </DislikeWhyCtx.Provider>
   );
 }
+if (typeof window !== "undefined") window.__cards = { renderFragranceCard, renderNotesCard };
