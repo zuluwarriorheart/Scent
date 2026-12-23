@@ -202,6 +202,15 @@ function useTheme() {
   return { pref, resolved, setPref: setThemePref };
 }
 
+// Draws the Fraunces logo (same outlines as the on-screen logo) onto a canvas. x = left edge, y = text baseline, w = logo width in px.
+function drawLogoCanvas(g, x, y, w, ink, accent) {
+  const k = w / 734.3;
+  g.save(); g.translate(x - 1.5 * k, y); g.scale(k, k);
+  g.fillStyle = ink; g.fill(new Path2D(LOGO_INK));
+  g.translate(486.5, -69.0); g.fillStyle = accent; g.fill(new Path2D(LOGO_ON));
+  g.restore();
+}
+
 // ─── LOGO: "on" sitting on "skin", drawn in Fraunces (Dec 18) ───────────────
 // Outlines live in src/logo-paths.js. Drawn a little larger than the old typed wordmark so the
 // small "on" stays readable; it shrinks to fit if a header gets tight.
@@ -3501,12 +3510,7 @@ async function renderNotesCard(frag, fmt, bg) {
     g.fillText(list[i].n, x + cell/2, y + cell + 40);
   });
   const fy = fmt.h - (fmt.h > 1500 ? 230 : 84);
-  g.fillStyle = ink; g.textAlign = "left";
-  g.font = "500 28px 'Fraunces Variable', Georgia, serif"; const w1 = g.measureText("memoir").width, sp = 8;
-  g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; const w2 = g.measureText("on skin").width;
-  const wx = pad;
-  g.font = "500 28px 'Fraunces Variable', Georgia, serif"; g.fillText("memoir", wx, fy);
-  g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", wx + w1 + sp, fy);
+  drawLogoCanvas(g, pad, fy, 250, ink, dark ? "#FF5C9D" : "#C9206B");
   const blob = await new Promise(r => c.toBlob(r, "image/png"));
   return blob;
 }
@@ -3602,9 +3606,7 @@ async function renderFragranceCard(frag, fmt, bg) {
   g.fillText("Scan to open this fragrance", qx - 24, qy + plate/2 - 2);
   g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", qx - 24, qy + plate/2 + 36); g.globalAlpha = 1;
   const fy = footBottom + 4;
-  g.textAlign = "left"; g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif"; const w1 = g.measureText("memoir").width;
-  g.fillText("memoir", pad, fy);
-  g.font = "italic 400 28px 'Fraunces Variable', Georgia, serif"; g.fillStyle = dark ? "#FF5C9D" : "#C9206B"; g.fillText("on skin", pad + w1 + 8, fy);
+  g.textAlign = "left"; drawLogoCanvas(g, pad, fy, 250, ink, dark ? "#FF5C9D" : "#C9206B");
   // Notes: every note, six across; a note without a photo gets a plain name tile
   const nTop = aTop + hA + (hA ? 36 : 0), x0 = pad;
   const rows = rowsAll;
@@ -7408,8 +7410,7 @@ async function drawLayeringImage(combos, title, subtitle) {
   const wrap = (t, w, maxLines) => { const words = String(t).split(" "), lines = []; let cur = ""; for (const wd of words) { const tr = cur ? cur + " " + wd : wd; if (x.measureText(tr).width > w && cur) { lines.push(cur); cur = wd; } else cur = tr; } if (cur) lines.push(cur); if (lines.length > maxLines) { lines.length = maxLines; lines[maxLines - 1] = fit(lines[maxLines - 1] + "…", w); } return lines; };
   const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
   x.textBaseline = "alphabetic";
-  x.font = `500 52px ${serif}`; x.fillStyle = PAPER; x.fillText("memoir", 70, 110);
-  const mw = x.measureText("memoir ").width; x.font = `italic 500 52px ${serif}`; x.fillStyle = PINK; x.fillText("on skin", 70 + mw, 110);
+  drawLogoCanvas(x, 70, 110, 340, PAPER, PINK);
   x.font = `400 64px ${serif}`; x.fillStyle = PAPER; x.fillText(title, 70, 220);
   x.font = `500 26px ${sans}`; x.fillStyle = MUTED; x.fillText(subtitle.toUpperCase(), 70, 268);
   if (single) {
