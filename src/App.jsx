@@ -3515,7 +3515,9 @@ async function renderNotesCard(frag, fmt, bg) {
   return blob;
 }
 function loadShareImgCors(src) { return new Promise(res => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }); }
-function fragShareUrl(frag) { return "https://www.memoironskin.com/?f=" + encodeURIComponent(frag.id); }
+// For now every downloaded card's QR opens the beta sign-up. Set to false to send it to the fragrance page again.
+const CARD_QR_TO_BETA = true;
+function fragShareUrl(frag) { return CARD_QR_TO_BETA ? "https://www.memoironskin.com/beta?src=card" : "https://www.memoironskin.com/?f=" + encodeURIComponent(frag.id); }
 // The accord bloom from the fragrance page, drawn onto the share card (one petal per accord, longer = stronger).
 function drawAccordBloom(g, list, x, y, w, h, ink, bgCol) {
   const n = list.length, W0 = 380, H0 = 310, cx = 190, cy = 155, maxLen = 124, lab = maxLen + 16;
@@ -3610,7 +3612,7 @@ async function renderFragranceCard(frag, fmt, bg) {
   g.fillStyle = "#1A1420";
   for (let r = 0; r < nm; r++) for (let k = 0; k < nm; k++) if (mods.get(r, k)) g.fillRect(qx + 12 + k*ms, qy + 12 + r*ms, Math.ceil(ms), Math.ceil(ms));
   g.textAlign = "right"; g.fillStyle = ink; g.font = "500 28px 'Fraunces Variable', Georgia, serif";
-  g.fillText("Scan to open this fragrance", qx - 24, qy + plate/2 - 2);
+  g.fillText(CARD_QR_TO_BETA ? "Scan to join the beta" : "Scan to open this fragrance", qx - 24, qy + plate/2 - 2);
   g.globalAlpha = 0.6; g.font = "400 22px 'DM Sans Variable', sans-serif"; g.fillText("memoironskin.com", qx - 24, qy + plate/2 + 36); g.globalAlpha = 1;
   const fy = footBottom + 4;
   g.textAlign = "left"; drawLogoCanvas(g, pad, fy, 250, ink, dark ? "#FF5C9D" : "#C9206B");
