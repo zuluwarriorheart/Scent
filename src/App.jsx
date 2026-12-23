@@ -11574,4 +11574,3 @@ export default function SillageApp() {
     </DislikeWhyCtx.Provider>
   );
 }
-if (typeof window !== "undefined") window.__cards = { renderFragranceCard, renderNotesCard };
