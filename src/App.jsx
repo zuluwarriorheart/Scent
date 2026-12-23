@@ -906,13 +906,13 @@ Object.assign(NOTE_PHOTO_ALIASES, {"cedar (us)": "cedarwood", "cedar duo": "ceda
 
 Object.assign(NOTE_PHOTO_ALIASES, {"graham cracker dust": "biscuit", "peru balm": "peru-balsam", "boswellia": "frankincense", "iso-e": "iso-e-super", "iso e": "iso-e-super"});
 
-const NOTE_DROP_STOP = new Set(["dust", "water", "wood", "woods", "air", "smoke", "stone", "skin", "powder", "paper", "ink", "metal", "earth", "soil", "wool", "linen", "glass", "rain", "ice", "snow", "clay", "ash"]); // generic words never matched after dropping leading words (graham cracker dust is not dust)
+const NOTE_DROP_STOP = new Set(["dust", "water", "air", "smoke", "stone", "skin", "powder", "paper", "ink", "metal", "earth", "soil", "wool", "linen", "glass", "rain", "ice", "snow", "clay", "ash"]); // generic words never matched after dropping leading words (graham cracker dust is not dust)
 function noteImageKey(rawName) {
   let n = String(rawName || "").trim().toLowerCase().replace(/\s+/g, " ");
   let key = NOTE_PHOTO_ALIASES[n];
   if (!key) {
     // Variant fallback: drop trailing form words (absolute, oil, zest...) then up to 5 leading qualifiers (tunisian, white, italian...)
-    const t = n.replace(/\s+(absolute|oil|essence|extract|accord|zest|peel|resinoid|tincture|co2|note|notes)$/, "");
+    const t = n.replace(/\s+(absolute|oil|essence|extract|accord|zest|peel|resinoid|tincture|co2|note|notes|natureprint|smell-the-taste)$/, "");
     const w = t.split(" ");
     for (let i = 0; i < Math.min(6, w.length) && !key; i++) { const c = w.slice(i).join(" "); if (i > 0 && NOTE_DROP_STOP.has(c)) continue; key = NOTE_PHOTO_ALIASES[c]; }
   }
@@ -925,7 +925,7 @@ const NOTE_HEAD_FORM = new Set("leaf leaves petal petals flower flowers blossom 
 function noteSing(w) { if (/ies$/.test(w)) return w.slice(0, -3) + "y"; if (/(ches|shes|sses|xes)$/.test(w)) return w.slice(0, -2); if (/s$/.test(w) && !/ss$/.test(w)) return w.slice(0, -1); return w; }
 function noteImageHead(raw) {
   let n = String(raw || "").replace(/\([^)]*\)/g, " ").replace(/\s+/g, " ").trim();
-  n = n.replace(/\s+(absolute|abs\.?|oil|eo|essence|extract|accord|notes?|orpur|upcycled|resinoid|tincture|co2|infusion|nectar|syrup)$/, "");
+  n = n.replace(/\s+(absolute|abs\.?|oil|eo|essence|extract|accord|notes?|orpur|upcycled|resinoid|tincture|co2|infusion|nectar|syrup|natureprint|smell-the-taste)$/, "");
   let w = n.split(" ");
   const ok = c => { const v = NOTE_PHOTO_ALIASES[c]; return v && !v.startsWith("family-") ? v : null; };
   if (w.length === 1) return ok(noteSing(n)) || ok(n);
