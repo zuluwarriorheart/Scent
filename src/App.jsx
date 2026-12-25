@@ -1490,6 +1490,46 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker,
   );
 }
 
+// Keyboard support for clickable rows and text that are not real buttons.
+const pressKey = e => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.currentTarget.click(); } };
+const pressable = on => on ? { role:"button", tabIndex:0, onKeyDown:pressKey } : {};
+
+// Keyboard and screen reader support for every slide-up sheet (.mos-sheet-wrap): announced as a dialog,
+// takes focus, keeps Tab inside, closes on Escape (same as tapping the backdrop) and gives focus back.
+if (typeof document !== "undefined" && !window.__mosSheets) {
+  window.__mosSheets = true;
+  const open = new Map(); // wrap -> element that had focus before it opened
+  const panelOf = w => w.querySelector(".mos-sheet") || w.firstElementChild;
+  const top = () => [...document.querySelectorAll(".mos-sheet-wrap")].sort((a, b) => (+a.style.zIndex || 0) - (+b.style.zIndex || 0)).pop();
+  new MutationObserver(() => {
+    document.querySelectorAll(".mos-sheet-wrap").forEach(w => {
+      const p = panelOf(w);
+      if (!p || open.has(w)) return;
+      open.set(w, document.activeElement);
+      p.setAttribute("role", "dialog");
+      p.setAttribute("aria-modal", "true");
+      const h = p.querySelector("h1, h2, h3");
+      if (h && !p.getAttribute("aria-label")) p.setAttribute("aria-label", h.textContent);
+      if (!p.contains(document.activeElement)) { p.tabIndex = -1; p.style.outline = "none"; p.focus({ preventScroll:true }); }
+    });
+    open.forEach((opener, w) => { if (!w.isConnected) { open.delete(w); if (opener && opener.isConnected) opener.focus({ preventScroll:true }); } });
+  }).observe(document.documentElement, { childList:true, subtree:true });
+  document.addEventListener("keydown", e => {
+    const w = top();
+    if (!w) return;
+    const p = panelOf(w);
+    // Another pop-up with its own keyboard handling is open above: leave the keys to it.
+    if ([...document.querySelectorAll('[aria-modal="true"]')].some(d => !d.closest(".mos-sheet-wrap"))) return;
+    if (e.key === "Escape") { w.click(); return; }
+    if (e.key !== "Tab") return;
+    const f = [...p.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex="0"]')].filter(x => x.offsetParent);
+    if (!f.length) return;
+    const a = f[0], z = f[f.length - 1], at = document.activeElement;
+    if (!p.contains(at) || (e.shiftKey && (at === a || at === p))) { e.preventDefault(); (e.shiftKey ? z : a).focus(); }
+    else if (!e.shiftKey && at === z) { e.preventDefault(); a.focus(); }
+  });
+}
+
 // ─── LEGAL MODAL ──────────────────────────────────────────────────────────────
 const LEGAL_CONTENT = {
   terms: {
@@ -1597,7 +1637,7 @@ function FooterLinks({ dark = false }) {
       <div style={{ display:"flex", alignItems:"center", justifyContent:"center", gap:0, marginTop:32, flexWrap:"wrap" }}>
         {links.map((l, i) => (
           <span key={l.label} style={{ display:"inline-flex", alignItems:"center" }}>
-            <button type="button" onClick={l.action} style={{ background:"none", border:"none", fontFamily:sans, fontSize:11, color:col, cursor:"pointer", padding:"4px 10px" }}
+            <button type="button" onClick={l.action} style={{ background:"none", border:"none", fontFamily:sans, fontSize:11, color:col, cursor:"pointer", padding:"4px 10px", minHeight:24 }}
               onMouseEnter={e => e.currentTarget.style.color = colHov}
               onMouseLeave={e => e.currentTarget.style.color = col}>
               {l.label}
@@ -2194,11 +2234,11 @@ function ReviewCard({ hueKey, who, whoLabel, badges, date, feeling, text, fragNa
         <div style={{ width:46, height:46, borderRadius:"50%", background:`var(--tint-${hue})`, color:`var(--${hue})`, display:"flex", alignItems:"center", justifyContent:"center", fontFamily:serif, fontSize:20, flexShrink:0 }}>{initial}</div>
         <div style={{ minWidth:0, flex:1 }}>
           <div style={{ display:"flex", alignItems:"baseline", gap:8, flexWrap:"wrap" }}>
-            <span onClick={onWho} style={{ fontFamily:serif, fontSize:18, color:T.black, cursor:onWho?"pointer":"default" }}>{whoLabel || who}</span>
+            <span {...pressable(onWho)} onClick={onWho} style={{ fontFamily:serif, fontSize:18, color:T.black, cursor:onWho?"pointer":"default" }}>{whoLabel || who}</span>
             {badges}
             <span style={{ fontFamily:sans, fontSize:12, color:T.faint }}>{date}</span>
           </div>
-          {fragName && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"2px 0 0", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>Reviewed <span onClick={onFrag} style={{ color:T.violet, cursor:onFrag?"pointer":"default" }}>{fragName}</span></p>}
+          {fragName && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"2px 0 0", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>Reviewed <span {...pressable(onFrag)} onClick={onFrag} style={{ color:T.violet, cursor:onFrag?"pointer":"default" }}>{fragName}</span></p>}
         </div>
       </div>
       <div style={{ marginTop:14, background:`var(--tint-${hue})`, borderRadius:18, padding:"18px 18px 16px" }}>
@@ -2514,7 +2554,7 @@ function HouseStrip({ currentFrag, onOpenFrag, onOpenBrand }) {
       </div>
       <div style={{ display: "flex", gap: 0, overflowX: "auto" }}>
         {siblings.map((f, i) => (
-          <div key={f.id} onClick={() => onOpenFrag(f.id, "house")}
+          <div key={f.id} {...pressable(true)} onClick={() => onOpenFrag(f.id, "house")}
             style={{ flexShrink: 0, width: 160, cursor: "pointer", padding: "14px 16px", borderRight: i < siblings.length - 1 ? `1px solid ${T.rule}` : "none", transition: "background 0.15s" }}
             onMouseEnter={e => e.currentTarget.style.background = T.white}
             onMouseLeave={e => e.currentTarget.style.background = "transparent"}>
@@ -3289,7 +3329,7 @@ function OwnershipBadge({ ownership, size = "normal", showTooltip = false }) {
   }
   return (
     <div style={{ position: "relative", display: "inline" }}>
-      <span style={textStyle} onClick={() => setOpen(o => !o)}>{label}</span>
+      <span style={textStyle} {...pressable(true)} aria-expanded={open} onClick={() => setOpen(o => !o)}>{label}</span>
       {open && (
         <div onClick={e => e.stopPropagation()} style={{
           position: "absolute", bottom: "calc(100% + 8px)", left: 0, zIndex: 100,
@@ -3317,13 +3357,13 @@ function FragCard({ frag, onClick, userStatus, reaction, onReaction, onOpenFrag,
   const siblings=sibList||[];
   return (
     <div style={{background:T.white,borderRadius:16,border:`1px solid ${hov?T.black:T.rule}`,transition:"border-color 0.15s",overflow:"hidden"}}>
-      <div onClick={()=>onClick(frag.id)} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)} style={{padding:"14px 16px",display:"flex",alignItems:"center",gap:16,cursor:"pointer"}}>
+      <div {...pressable(true)} onClick={()=>onClick(frag.id)} onMouseEnter={()=>setHov(true)} onMouseLeave={()=>setHov(false)} style={{padding:"14px 16px",display:"flex",alignItems:"center",gap:16,cursor:"pointer"}}>
         <Thumb frag={frag}/>
         <div style={{flex:1,minWidth:0}}>
           <div style={{display:"flex",alignItems:"flex-start",justifyContent:"space-between",gap:8}}>
             <div>
               <div style={{fontFamily:serif,fontSize:15,color:T.black,margin:0,lineHeight:1.2}}>{frag.name}</div>
-              <div onClick={onOpenBrand&&frag.houseSlug?e=>{e.stopPropagation();onOpenBrand({slug:frag.houseSlug,name:frag.house});}:undefined} style={{fontFamily:sans,fontSize:11,color:T.mid,margin:0,lineHeight:1.4,cursor:onOpenBrand&&frag.houseSlug?"pointer":"inherit",textDecoration:onOpenBrand&&frag.houseSlug?"underline":"none",textDecorationColor:T.rule,textUnderlineOffset:3,display:"inline-block"}}>{frag.house}</div>
+              <div {...pressable(onOpenBrand&&frag.houseSlug)} onClick={onOpenBrand&&frag.houseSlug?e=>{e.stopPropagation();onOpenBrand({slug:frag.houseSlug,name:frag.house});}:undefined} style={{fontFamily:sans,fontSize:11,color:T.mid,margin:0,lineHeight:1.4,cursor:onOpenBrand&&frag.houseSlug?"pointer":"inherit",textDecoration:onOpenBrand&&frag.houseSlug?"underline":"none",textDecorationColor:T.rule,textUnderlineOffset:3,display:"inline-block"}}>{frag.house}</div>
               <div style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:"4px 8px",marginTop:3}}>
                 <BrandTypePill type={frag.brand_origin} size="small"/>
                 {frag.ownership && <span style={{fontFamily:sans,fontSize:11,lineHeight:1.4}}><OwnershipBadge ownership={frag.ownership} size="small"/></span>}
@@ -3351,7 +3391,7 @@ function FragCard({ frag, onClick, userStatus, reaction, onReaction, onOpenFrag,
               {sibList===null&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:0,padding:"10px 14px"}}>Loading</p>}
               {sibList&&sibList.length===0&&<p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:0,padding:"10px 14px"}}>Nothing else from this house yet.</p>}
               {siblings.map((s,i)=>(
-                <div key={s.id} onClick={()=>onOpenFrag&&onOpenFrag(s.id)} style={{flexShrink:0,padding:"10px 14px",borderRight:i<siblings.length-1?`1px solid ${T.lift}`:"none",cursor:"pointer",minWidth:120}} onMouseEnter={e=>e.currentTarget.style.background=T.lift} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
+                <div key={s.id} {...pressable(true)} onClick={()=>onOpenFrag&&onOpenFrag(s.id)} style={{flexShrink:0,padding:"10px 14px",borderRight:i<siblings.length-1?`1px solid ${T.lift}`:"none",cursor:"pointer",minWidth:120}} onMouseEnter={e=>e.currentTarget.style.background=T.lift} onMouseLeave={e=>e.currentTarget.style.background="transparent"}>
                   <p style={{fontFamily:serif,fontSize:12,color:T.black,margin:0}}>{s.name}</p>
                   <p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"2px 0 0"}}>{s.year}</p>
                 </div>
@@ -3435,7 +3475,7 @@ function SamplesSection({ defaultRegion, onVisit, frag, preview }) {
                 <a key={of.k} href={of.url} target="_blank" rel="noopener noreferrer" onClick={preview ? undefined : () => trackEvent("brand_site_click", { fragrance: frag.id, houseSlug: frag.houseSlug, source:"samples_" + of.k })}
                   style={{ display:"flex", alignItems:"center", justifyContent:"space-between", gap:12, padding:"12px 14px", borderRadius:12, background:T.lift, border:`1px solid ${T.rule}`, textDecoration:"none", color:T.black, minHeight:48, boxSizing:"border-box" }}>
                   <span style={{ display:"flex", alignItems:"center", gap:10, minWidth:0 }}>
-                    <span style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:"#fff", background:"var(--teal)", borderRadius:20, padding:"3px 9px", flexShrink:0 }}>Available</span>
+                    <span style={{ fontFamily:sans, fontSize:13, fontWeight:500, color:"#0F0B14", background:"var(--teal)", borderRadius:20, padding:"3px 9px", flexShrink:0 }}>Available</span>
                     <span style={{ fontFamily:sans, fontSize:14, fontWeight:500 }}>{of.label}{of.sub ? <span style={{ color:T.mid, fontWeight:400 }}> · {of.sub}</span> : null}</span>
                   </span>
                   <ExtArrow size={13} color={T.mid}/>
@@ -4372,7 +4412,7 @@ function JournalInsights({ entries, userStatuses, reactions, fragrances, wears, 
         </div>}
         {worn.length > 0 && <div style={{ marginTop:16, paddingTop:14, borderTop:`1px solid ${T.lift}` }}>
           <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"0 0 10px" }}>Most worn</p>
-          {worn.map(({ f, n }) => <div key={f.id} onClick={() => onOpenFrag && onOpenFrag(f.id)} style={{ display:"flex", justifyContent:"space-between", gap:10, marginBottom:8, cursor:"pointer" }}><span style={{ fontFamily:sans, fontSize:13, color:T.ink }}>{f.name} <span style={{ fontSize:12, color:T.faint }}>{f.house}</span></span><span style={{ fontFamily:sans, fontSize:12, color:T.faint, flexShrink:0 }}>{n}×</span></div>)}
+          {worn.map(({ f, n }) => <div key={f.id} {...pressable(true)} onClick={() => onOpenFrag && onOpenFrag(f.id)} style={{ display:"flex", justifyContent:"space-between", gap:10, marginBottom:8, cursor:"pointer" }}><span style={{ fontFamily:sans, fontSize:13, color:T.ink }}>{f.name} <span style={{ fontSize:12, color:T.faint }}>{f.house}</span></span><span style={{ fontFamily:sans, fontSize:12, color:T.faint, flexShrink:0 }}>{n}×</span></div>)}
           {(topOcc || topWx) && <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"6px 0 0", lineHeight:1.6 }}>You wear most when it is {[topWx && topWx[0], topOcc && topOcc[0] && `for ${topOcc[0]}`].filter(Boolean).join(" ")}.</p>}
         </div>}
       </InsightCard>
@@ -5556,7 +5596,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
               {messages.map((m,i)=>(
                 <div key={i} style={{display:"flex",flexDirection:"column",alignItems:m.role==="user"?"flex-end":"flex-start"}}>
                   <div style={{maxWidth:"82%",padding:"10px 14px",borderRadius:16,borderTopRightRadius:m.role==="user"?4:16,borderTopLeftRadius:m.role==="ai"?4:16,background:m.role==="user"?T.black:T.lift,color:m.role==="user"?T.white:T.ink,fontSize:13,lineHeight:1.65,fontFamily:sans}}>{m.text}</div>
-                  {m.frag&&<div onClick={()=>onOpenFrag(m.frag.id)} style={{marginTop:8,maxWidth:"82%",background:T.white,border:`1px solid ${T.rule}`,borderRadius:12,padding:"10px 12px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}><Mono name={m.frag.name} size={36}/><div><p style={{fontFamily:serif,fontSize:13,color:T.black,margin:0}}>{m.frag.name}</p><p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"2px 0 0"}}>{m.frag.house}{m.frag.family?` · ${m.frag.family}`:""}</p></div></div>}
+                  {m.frag&&<div {...pressable(true)} onClick={()=>onOpenFrag(m.frag.id)} style={{marginTop:8,maxWidth:"82%",background:T.white,border:`1px solid ${T.rule}`,borderRadius:12,padding:"10px 12px",display:"flex",alignItems:"center",gap:10,cursor:"pointer"}}><Mono name={m.frag.name} size={36}/><div><p style={{fontFamily:serif,fontSize:13,color:T.black,margin:0}}>{m.frag.name}</p><p style={{fontFamily:sans,fontSize:11,color:T.mid,margin:"2px 0 0"}}>{m.frag.house}{m.frag.family?` · ${m.frag.family}`:""}</p></div></div>}
                 </div>
               ))}
               {typing&&<div style={{display:"flex"}}><div style={{background:T.lift,borderRadius:16,borderTopLeftRadius:4,padding:"12px 14px",display:"flex",gap:4}}>{[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:T.mid,animation:"bounce 1.2s infinite",animationDelay:`${i*150}ms`}}/>)}</div></div>}
@@ -9766,7 +9806,7 @@ function InviteAdmin() {
           {w.src && <p style={{ fontSize:11, color:T.mid, margin:"3px 0 0" }}>From: <strong style={{ fontWeight:500 }}>{w.src}</strong></p>}
           {w.status === "waiting"
             ? <button onClick={() => inviteWl(w.id, w.email)} style={{ ...btn, marginTop:10 }}>Let in: make their code</button>
-            : <p style={{ fontSize:12, margin:"8px 0 0" }}>Code: <span style={{ fontFamily:"ui-monospace, monospace" }}>{w.code}</span> <span onClick={() => share(w.code)} style={{ color:T.mid, cursor:"pointer", textDecoration:"underline" }}>Share</span></p>}
+            : <p style={{ fontSize:12, margin:"8px 0 0" }}>Code: <span style={{ fontFamily:"ui-monospace, monospace" }}>{w.code}</span> <span {...pressable(true)} onClick={() => share(w.code)} style={{ color:T.mid, cursor:"pointer", textDecoration:"underline" }}>Share</span></p>}
         </div>
       ))}
       <h2 style={{ fontFamily:serif, fontSize:20, fontWeight:400, margin:"24px 0 10px" }}>All codes</h2>
@@ -10043,7 +10083,7 @@ function LoginScreen({ onWaitlist }) {
               <div style={{ textAlign:"center", padding:"8px 0" }}>
                 <p style={{ fontFamily:sans, fontSize:13, color:T.ink, margin:"0 0 4px", fontWeight:500 }}>Check your inbox</p>
                 <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"0 0 12px", lineHeight:1.6 }}>A reset link has been sent to <strong>{forgotEmail}</strong>. If it doesn't arrive, check your spam folder or write to us at <span style={{ color:T.ink }}>team@memoironskin.com</span>.</p>
-                <span onClick={() => { setShowForgot(false); setForgotSent(false); }} style={{ fontFamily:sans, fontSize:12, color:T.mid, cursor:"pointer" }}>Back to sign in</span>
+                <span {...pressable(true)} onClick={() => { setShowForgot(false); setForgotSent(false); }} style={{ fontFamily:sans, fontSize:12, color:T.mid, cursor:"pointer" }}>Back to sign in</span>
               </div>
             )}
           </div>
@@ -10051,7 +10091,7 @@ function LoginScreen({ onWaitlist }) {
 
         <p style={{ fontFamily:sans, fontSize:12, color:T.mid, textAlign:"center", margin:0 }}>
           Don't have early access?{" "}
-          <span onClick={onWaitlist} style={{ color:T.black, fontWeight:500, cursor:"pointer" }}>Join the waitlist →</span>
+          <span {...pressable(true)} onClick={onWaitlist} style={{ color:T.black, fontWeight:500, cursor:"pointer" }}>Join the waitlist →</span>
         </p>
         <FooterLinks/>
       </div>
@@ -10275,7 +10315,7 @@ function PeopleSearch({ initialQ, onQ, onClose, onBack, onOpenProfile, following
           {(rows || []).map((m, i) => {
             const on = following.has(String(m.username).toLowerCase());
             return (
-              <div key={m.username} onClick={() => onOpenProfile(m.username)} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom: i < rows.length-1 ? `1px solid ${T.lift}` : "none", cursor:"pointer" }}>
+              <div key={m.username} {...pressable(true)} onClick={() => onOpenProfile(m.username)} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom: i < rows.length-1 ? `1px solid ${T.lift}` : "none", cursor:"pointer" }}>
                 <div style={{ width:42, height:42, borderRadius:"50%", background:T.black, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:500, color:T.white, fontFamily:sans, flexShrink:0 }}>{String(m.username).slice(0,2).toUpperCase()}</div>
                 <div style={{ flex:1, minWidth:0 }}>
                   <span style={{ fontFamily:serif, fontSize:15, color:T.black }}>@{m.username}</span>{m.country && <span style={{ marginLeft:6, fontSize:13 }}>{countryFlag(m.country)}</span>}
@@ -10564,7 +10604,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
 
           {isSelf && (
             <div style={{ display:"flex", gap:10, marginBottom:18 }}>
-              <button onClick={() => setEditing(e => !e)} aria-expanded={editing} style={{ flex:1, minHeight:46, borderRadius:14, border:`1px solid ${editing ? T.rule : "var(--accent)"}`, background:editing ? T.lift : "var(--accent)", color:editing ? T.ink : "#fff", fontSize:16, fontWeight:500, fontFamily:sans, cursor:"pointer" }}>{editing ? "Close editor" : "Edit profile"}</button>
+              <button onClick={() => setEditing(e => !e)} aria-expanded={editing} style={{ flex:1, minHeight:46, borderRadius:14, border:`1px solid ${editing ? T.rule : "var(--accent)"}`, background:editing ? T.lift : "var(--accent)", color:editing ? T.ink : "var(--on-accent)", fontSize:16, fontWeight:500, fontFamily:sans, cursor:"pointer" }}>{editing ? "Close editor" : "Edit profile"}</button>
               <button onClick={() => { setTab("followers"); setEditing(false); }} style={{ flex:1, minHeight:46, borderRadius:14, border:`1px solid ${T.rule}`, background:T.lift, color:T.ink, fontSize:16, fontWeight:500, fontFamily:sans, cursor:"pointer" }}>View followers</button>
             </div>
           )}
@@ -10656,7 +10696,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
           {!editing && (tab === "following" || tab === "followers") && isSelf && (
             <div>
               {tab === "following" && (
-                <div onClick={() => onOpenProfile && onOpenProfile("memoir")} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.lift}`, cursor:"pointer" }}>
+                <div {...pressable(true)} onClick={() => onOpenProfile && onOpenProfile("memoir")} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.lift}`, cursor:"pointer" }}>
                   <div style={{ width:40, height:40, borderRadius:"50%", background:T.black, display:"flex", alignItems:"center", justifyContent:"center", fontSize:13, fontWeight:500, color:T.white, fontFamily:serif, flexShrink:0 }}>m.</div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <div style={{ display:"flex", alignItems:"center", gap:6 }}>
@@ -10677,7 +10717,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                 </div>
               )}
               {(list || []).map((m, i) => (
-                <div key={m.username} onClick={() => onOpenProfile && onOpenProfile(m.username)} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom: i < list.length-1 ? `1px solid ${T.lift}` : "none", cursor:"pointer" }}>
+                <div key={m.username} {...pressable(true)} onClick={() => onOpenProfile && onOpenProfile(m.username)} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom: i < list.length-1 ? `1px solid ${T.lift}` : "none", cursor:"pointer" }}>
                   <div style={{ width:40, height:40, borderRadius:"50%", background:T.black, display:"flex", alignItems:"center", justifyContent:"center", fontSize:14, fontWeight:500, color:T.white, fontFamily:sans, flexShrink:0 }}>{(m.username||"?").slice(0,2).toUpperCase()}</div>
                   <div style={{ flex:1, minWidth:0 }}>
                     <span style={{ fontFamily:serif, fontSize:14, color:T.black }}>@{m.username}</span>{m.country && <span style={{ marginLeft:6, fontSize:13 }}>{countryFlag(m.country)}</span>}
@@ -10746,7 +10786,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                   const st = STATUSES.find(s => s.key === member.statuses[f.id]);
                   const isShared = commonIds.includes(f.id);
                   return (
-                    <div key={f.id} onClick={() => { onOpenFrag && onOpenFrag(f.id); }} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.rule}`, cursor:"pointer" }}>
+                    <div key={f.id} {...pressable(true)} onClick={() => { onOpenFrag && onOpenFrag(f.id); }} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.rule}`, cursor:"pointer" }}>
                       <div style={{ width:38, height:38, borderRadius:9, background:T.lift, border:`1px solid ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                         <span style={{ fontFamily:serif, fontSize:11, color:T.ink }}>{f.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
                       </div>
@@ -10791,7 +10831,7 @@ function ProfileModal({ username, onClose, onBack, currentUser, userStatuses, st
                     const myReaction = (userStatuses || {})[f.id];
                     const theirReaction = (member.reactions || {})[f.id];
                     return (
-                      <div key={f.id} onClick={() => { onOpenFrag && onOpenFrag(f.id); }} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.rule}`, cursor:"pointer" }}>
+                      <div key={f.id} {...pressable(true)} onClick={() => { onOpenFrag && onOpenFrag(f.id); }} style={{ display:"flex", alignItems:"center", gap:12, padding:"12px 0", borderBottom:`1px solid ${T.rule}`, cursor:"pointer" }}>
                         <div style={{ width:38, height:38, borderRadius:9, background:T.lift, border:`1px solid ${T.rule}`, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>
                           <span style={{ fontFamily:serif, fontSize:11, color:T.ink }}>{f.name.split(" ").map(w=>w[0]).join("").slice(0,2).toUpperCase()}</span>
                         </div>
