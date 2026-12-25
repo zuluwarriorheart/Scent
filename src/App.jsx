@@ -952,7 +952,7 @@ function NoteIllustration({ name: rawName, size = 72, big = false, tile = false,
   const photo = notePhotoFor(rawName);
   if (photo) {
     const label = String(rawName || "").replace(/(^|[\s-])([a-z])/g, (m, p, ch) => p + ch.toUpperCase());
-    const img = <img className="note-photo" src={photo} alt={label} loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain", mixBlendMode:"multiply", filter:"drop-shadow(0 4px 6px rgba(0,0,0,0.12))", display:"block" }}/>;
+    const img = <img className="note-photo" src={photo} alt={tile && noLabel ? label : ""} loading="lazy" draggable={false} style={{ width:"100%", height:"100%", objectFit:"contain", mixBlendMode:"multiply", filter:"drop-shadow(0 4px 6px rgba(0,0,0,0.12))", display:"block" }}/>;
     if (tile) return (
       <div style={{ width:TILE_W, flex:"none", boxSizing:"border-box", textAlign:"left" }}>
         <div style={{ position:"relative", width:"100%", aspectRatio:"0.8", borderRadius:12, overflow:"hidden", background:"#FFFFFF", border:`1px solid ${T.rule}`, padding:"8%", boxSizing:"border-box" }}>{img}</div>
@@ -1447,7 +1447,7 @@ function JournalComposer({ frag, entries, legacyNote, onAddJournalEntry, picker,
               })}
             </div>
             <div style={{ display:"flex", gap:8 }}>
-              <input value={mine[pr.key] || ""} onChange={e => setMine(p => ({ ...p, [pr.key]: e.target.value }))} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addOwn(pr.key); } }} placeholder="Add your own word" style={{ ...FIELD, minHeight:42 }}/>
+              <input aria-label="Add your own word" value={mine[pr.key] || ""} onChange={e => setMine(p => ({ ...p, [pr.key]: e.target.value }))} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addOwn(pr.key); } }} placeholder="Add your own word" style={{ ...FIELD, minHeight:42 }}/>
               <button onClick={() => addOwn(pr.key)} disabled={!(mine[pr.key] || "").trim()} style={{ ...ghostBtn, minHeight:42, padding:"0 16px" }}>Add</button>
             </div>
           </>)}
@@ -2657,7 +2657,7 @@ function BrandsDirectory({ onOpenBrand }) {
     <div>
       <div style={{ position:"relative", marginBottom:10, maxWidth:760 }}>
         <span style={{ position:"absolute", left:14, top:"50%", transform:"translateY(-50%)", pointerEvents:"none" }}><Icon name="search" size={15} color={T.faint}/></span>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search brands by name or country" style={{ width:"100%", background:T.white, border:`1.5px solid ${q?T.accent:T.rule}`, borderRadius:14, padding:"14px 16px 14px 44px", fontSize:14, color:T.black, outline:"none", boxSizing:"border-box", fontFamily:serif }}/>
+        <input aria-label="Search brands by name or country" value={q} onChange={e => setQ(e.target.value)} placeholder="Search brands by name or country" style={{ width:"100%", background:T.white, border:`1.5px solid ${q?T.accent:T.rule}`, borderRadius:14, padding:"14px 16px 14px 44px", fontSize:14, color:T.black, outline:"none", boxSizing:"border-box", fontFamily:serif }}/>
       </div>
       <div role="group" aria-label="Brand type" style={{ display:"flex", gap:8, overflowX:"auto", padding:"6px 0 12px" }}>
         {HOUSE_GROUPS.map(g => { const on = group === g.key; return (
@@ -2779,7 +2779,7 @@ function BrandsToTry({ onOpenBrand }) {
       {<div style={{ marginTop:14 }}>
         <div style={{ position:"relative" }}>
           <div style={{ display:"flex", gap:8 }}>
-          <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); const m = res.find(h => h.name.toLowerCase() === typed.toLowerCase()); add(m ? m.name : typed, m && m.id); } }} placeholder="Search for a brand, or type a new one" style={{ ...FIELD, minHeight:44 }}/>
+          <input aria-label="Search for a brand, or type a new one" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); const m = res.find(h => h.name.toLowerCase() === typed.toLowerCase()); add(m ? m.name : typed, m && m.id); } }} placeholder="Search for a brand, or type a new one" style={{ ...FIELD, minHeight:44 }}/>
           <button onClick={() => { const m = res.find(h => h.name.toLowerCase() === typed.toLowerCase()); add(m ? m.name : typed, m && m.id); }} disabled={typed.length < 1} aria-label="Add brand" style={{ flexShrink:0, width:48, minHeight:44, borderRadius:12, border:"none", background:typed ? "var(--accent)" : T.white, color:typed ? "var(--on-accent)" : T.faint, fontSize:24, lineHeight:1, cursor:typed ? "pointer" : "default", ...(typed ? null : { border:`1px solid ${T.rule}` }) }}>+</button>
           </div>
           {typed.length >= 2 && (res.length > 0 || !exact) && <div style={{ marginTop:8, background:T.white, border:`1px solid ${T.rule}`, borderRadius:12, overflow:"hidden" }}>
@@ -3114,7 +3114,7 @@ function PerfumersDirectory({ onOpenPerfumer }) {
     <div>
       <div style={{ position:"relative", marginBottom:10, maxWidth:760 }}>
         <span style={{ position:"absolute", left:14, top:"50%", transform:"translateY(-50%)", pointerEvents:"none" }}><Icon name="search" size={15} color={T.faint}/></span>
-        <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search perfumers by name" style={{ width:"100%", background:T.white, border:`1.5px solid ${q?T.accent:T.rule}`, borderRadius:14, padding:"14px 16px 14px 44px", fontSize:14, color:T.black, outline:"none", boxSizing:"border-box", fontFamily:serif }}/>
+        <input aria-label="Search perfumers by name" value={q} onChange={e => setQ(e.target.value)} placeholder="Search perfumers by name" style={{ width:"100%", background:T.white, border:`1.5px solid ${q?T.accent:T.rule}`, borderRadius:14, padding:"14px 16px 14px 44px", fontSize:14, color:T.black, outline:"none", boxSizing:"border-box", fontFamily:serif }}/>
       </div>
       {rows === null && <p style={{ fontFamily:sans, fontSize:13, color:T.mid }}>Loading</p>}
       {spot && !needle && (
@@ -4180,7 +4180,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                   <div style={{display:"flex",flexWrap:"wrap",gap:8,marginBottom:12}}>
                     {FEELINGS.map(f=><button key={f.key} onClick={()=>setMyFeeling(f.key)} aria-pressed={myFeeling===f.key} style={{fontFamily:sans,fontSize:13,fontWeight:500,minHeight:40,padding:"0 14px",borderRadius:20,cursor:"pointer",border:`1px solid ${f.color}`,background:myFeeling===f.key?f.color:"transparent",color:myFeeling===f.key?T.white:f.color}}>{f.label}</button>)}
                   </div>
-                  <textarea value={myText} onChange={e=>setMyText(e.target.value)} placeholder="In your own words (optional)" rows={3} style={{...FIELD,width:"100%",height:"auto",padding:12,resize:"vertical"}}/>
+                  <textarea aria-label="In your own words (optional)" value={myText} onChange={e=>setMyText(e.target.value)} placeholder="In your own words (optional)" rows={3} style={{...FIELD,width:"100%",height:"auto",padding:12,resize:"vertical"}}/>
                   <button onClick={submitImpression} disabled={!myFeeling} style={{...ctaBtn(true),width:"auto",padding:"0 20px",minHeight:44,marginTop:10,opacity:myFeeling?1:0.5}}>Post</button>
                 </div>
               )}
@@ -4205,7 +4205,7 @@ function DetailModal({ frag, entries, onClose, userStatus, setUserStatus, finish
                   ))}
                   {replyTo===r.id&&(
                     <div style={{marginTop:12,display:"flex",gap:8}}>
-                      <input value={replyText} onChange={e=>setReplyText(e.target.value)} placeholder="Add a reply…" onKeyDown={e=>e.key==="Enter"&&submitReply(r.id)} style={{...FIELD,flex:1,width:"auto"}}/>
+                      <input aria-label="Add a reply" value={replyText} onChange={e=>setReplyText(e.target.value)} placeholder="Add a reply…" onKeyDown={e=>e.key==="Enter"&&submitReply(r.id)} style={{...FIELD,flex:1,width:"auto"}}/>
                       <button onClick={()=>submitReply(r.id)} style={{...ctaBtn(true),width:"auto",padding:"0 20px"}}>Post</button>
                     </div>
                   )}
@@ -4672,7 +4672,7 @@ function RequestForm({ onCancel, onDone }) {
   return (
     <div style={{ background:T.white, border:`1px solid ${T.rule}`, borderRadius:16, padding:16, marginBottom:16 }}>
       <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"0 0 6px" }}>I want to smell like</p>
-      <input value={title} maxLength={160} onChange={e => setTitle(e.target.value)} placeholder="A wet stone courtyard after rain" style={FIELD}/>
+      <input aria-label="Request title" value={title} maxLength={160} onChange={e => setTitle(e.target.value)} placeholder="A wet stone courtyard after rain" style={FIELD}/>
       {JPROMPTS.filter(p => REQ_KEYS.includes(p.key)).map(p => (
         <div key={p.key} style={{ marginTop:14 }}>
           <p style={{ fontFamily:sans, fontSize:13, color:T.faint, margin:"0 0 6px" }}>{p.q}</p>
@@ -4684,7 +4684,7 @@ function RequestForm({ onCancel, onDone }) {
         </div>
       ))}
       <p style={{ fontFamily:sans, fontSize:12, color:T.mid, margin:"14px 0 6px" }}>Anything to avoid, or a budget (optional)</p>
-      <input value={cons} maxLength={300} onChange={e => setCons(e.target.value)} placeholder="No florals, under $150" style={FIELD}/>
+      <input aria-label="What to avoid" value={cons} maxLength={300} onChange={e => setCons(e.target.value)} placeholder="No florals, under $150" style={FIELD}/>
       {msg && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"10px 0 0" }}>{msg}</p>}
       <div style={{ display:"flex", gap:8, marginTop:14 }}>
         <button onClick={onCancel} style={{ ...ctaBtn(false), background:T.white, border:`1px solid ${T.rule}`, color:T.ink, cursor:"pointer", width:"auto", padding:"0 20px", minHeight:46, fontSize:14, fontWeight:500 }}>Cancel</button>
@@ -4760,10 +4760,10 @@ function RequestCard({ r, open, onToggle, onChanged, onOpenFrag, onSearch }) {
             </div>
           ); })}
           <div style={{ marginTop:6 }}>
-            <input value={text} maxLength={800} onChange={e => setText(e.target.value)} placeholder="Reminds me of…" style={FIELD}/>
+            <input aria-label="Your reply" value={text} maxLength={800} onChange={e => setText(e.target.value)} placeholder="Reminds me of…" style={FIELD}/>
             {pick
               ? <p style={{ fontFamily:sans, fontSize:12, color:T.ink, margin:"8px 0 0" }}>Linking {pick.name} by {pick.house} <button onClick={() => setPick(null)} style={{ ...small, display:"inline", padding:0, minHeight:0, marginLeft:6, textDecoration:"underline" }}>Remove</button></p>
-              : onSearch && <input value={q} onChange={e => setQ(e.target.value)} placeholder="Link a fragrance (optional)" style={{ ...FIELD, marginTop:8, minHeight:42, fontSize:16 }}/>}
+              : onSearch && <input aria-label="Link a fragrance (optional)" value={q} onChange={e => setQ(e.target.value)} placeholder="Link a fragrance (optional)" style={{ ...FIELD, marginTop:8, minHeight:42, fontSize:16 }}/>}
             {!pick && hits.map(f => <button key={f.id} onClick={() => { setPick(f); setHits([]); setQ(""); }} style={{ display:"block", width:"100%", textAlign:"left", padding:"9px 4px", background:"none", border:"none", borderBottom:`1px solid ${T.lift}`, fontFamily:sans, fontSize:13, color:T.ink, cursor:"pointer" }}>{f.name} <span style={{ color:T.mid }}>· {f.house}</span></button>)}
             {note && <p style={{ fontFamily:sans, fontSize:13, color:T.mid, margin:"8px 0 0" }}>{note}</p>}
             <div style={{ display:"flex", gap:12, alignItems:"center", marginTop:10 }}>
@@ -5234,7 +5234,7 @@ function KitsShelf({ onOpenBrand, tinted }) {
         <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:"8px 14px" }}><h3 style={{ fontFamily:serif, fontSize:"clamp(26px, 2.3vw, 38px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:0, lineHeight:1.1 }}>Discovery kits</h3><SeeAllPill open={all} onClick={() => { setAll(v => !v); setQ(""); }} label="See all"/></div>
         <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 17px)", color:T.mid, margin:"6px 0 0", lineHeight:1.5 }}>Sample first. Houses that sell a discovery set or samples on their own site. Links go straight to the brand, so check the contents and price there.</p>
         {all && <div style={{ position:"relative", marginTop:14, maxWidth:520 }}>
-          <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search kits by brand or country" style={{ ...FIELD, width:"100%", boxSizing:"border-box" }}/>
+          <input aria-label="Search kits by brand or country" value={q} onChange={e => setQ(e.target.value)} placeholder="Search kits by brand or country" style={{ ...FIELD, width:"100%", boxSizing:"border-box" }}/>
         </div>}
       </div>
       {all
@@ -5517,7 +5517,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
           <div className={sxOn?"mos-sx-on":""} style={{marginBottom:search?10:6,maxWidth:760,display:"flex",gap:10,alignItems:"stretch"}}>
             <div style={{position:"relative",flex:1,minWidth:0}}>
               <span style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)",pointerEvents:"none"}}><Icon name="search" size={15} color={T.faint}/></span>
-              <input
+              <input aria-label="Search fragrances"
                 ref={sxRef} className="mos-sx-in" onFocus={()=>setSxOn(true)} onBlur={()=>setSxOn(false)}
                 value={search}
                 onChange={e=>setSearch(e.target.value)}
@@ -5602,7 +5602,7 @@ function DiscoverTab({ onSignOut, onOpenFrag, onOpenBrand, onOpenPerfumer, onOpe
               {typing&&<div style={{display:"flex"}}><div style={{background:T.lift,borderRadius:16,borderTopLeftRadius:4,padding:"12px 14px",display:"flex",gap:4}}>{[0,1,2].map(i=><div key={i} style={{width:5,height:5,borderRadius:"50%",background:T.mid,animation:"bounce 1.2s infinite",animationDelay:`${i*150}ms`}}/>)}</div></div>}
             </div>
             <div style={{display:"flex",gap:8,padding:"11px 16px",borderTop:`1px solid ${T.lift}`}}>
-              <input value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder="A library in autumn…" style={{flex:1,minWidth:0,background:T.lift,border:`1px solid ${T.rule}`,borderRadius:10,padding:"9px 14px",fontSize:13,color:T.black,outline:"none",fontFamily:sans}}/>
+              <input aria-label="Describe a scent" value={input} onChange={e=>setInput(e.target.value)} onKeyDown={e=>e.key==="Enter"&&send()} placeholder="A library in autumn…" style={{flex:1,minWidth:0,background:T.lift,border:`1px solid ${T.rule}`,borderRadius:10,padding:"9px 14px",fontSize:13,color:T.black,outline:"none",fontFamily:sans}}/>
               <button onClick={()=>send()} aria-label="Send" style={{width:38,height:38,borderRadius:10,background:T.black,border:"none",color:T.white,fontSize:16,cursor:"pointer",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>↑</button>
             </div>
           </div>
@@ -6584,7 +6584,7 @@ function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
       {mode === "test" && (
         <>
           <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:14 }}>
-            <input className="mos-in" value={place} onChange={e => setPlace(e.target.value)} placeholder="Where? e.g. Sephora Paris, ScentXplore" style={{ flex:"1 1 200px", minWidth:0 }}/>
+            <input aria-label="Where? e.g. Sephora Paris, ScentXplore" className="mos-in" value={place} onChange={e => setPlace(e.target.value)} placeholder="Where? e.g. Sephora Paris, ScentXplore" style={{ flex:"1 1 200px", minWidth:0 }}/>
             <input type="date" className="mos-in" value={day} max={todayISO()} onChange={e => setDay(e.target.value)} aria-label="Date" style={{ width:"auto", minWidth:150 }}/>
           </div>
           <div style={{ display:"flex", gap:8, justifyContent:"center", marginBottom:8 }}>{chip(side === "front", "Front", () => { setSide("front"); setSpot(null); }, "sf")}{chip(side === "back", "Back", () => { setSide("back"); setSpot(null); }, "sb")}</div>
@@ -6595,7 +6595,7 @@ function SkinTests({ onSearch, onOpenFrag, statusSets, onWishlist }) {
               <p style={{ fontFamily:serif, fontSize:18, color:T.ink, margin:"0 0 10px" }}>{SKIN_LABEL[spot]}</p>
               <FragPicker key={"sk" + pk} value={pick.label} onPick={(l, f) => setPick({ label:l, f:f || null })} onSearch={onSearch} placeholder="What did you spray?"/>
               <div style={{ display:"flex", gap:8, flexWrap:"wrap", margin:"12px 0" }}>{["love","like","dislike"].map(k => chip(rx === k, rxLabel[k], () => setRx(rx === k ? "" : k), "r" + k))}</div>
-              <textarea value={note} onChange={e => setNote(e.target.value)} placeholder="How does it smell on you? (optional)" rows={2} className="mos-in" style={{ resize:"vertical", marginBottom:10 }}/>
+              <textarea aria-label="How does it smell on you? (optional)" value={note} onChange={e => setNote(e.target.value)} placeholder="How does it smell on you? (optional)" rows={2} className="mos-in" style={{ resize:"vertical", marginBottom:10 }}/>
               {err && <p style={{ fontFamily:sans, fontSize:12.5, color:T.accent, margin:"0 0 8px" }}>{err}</p>}
               <button disabled={!pick.f || busy} onClick={save} style={{ ...ctaBtn(!!pick.f && !busy), width:"100%" }}>{busy ? "Saving…" : "Save to this spot"}</button>
             </div>
@@ -6785,7 +6785,7 @@ function CollectionTab({ onAddFrags, resetKey, onSearch, onEvents, onImport, onO
       <div className={sxOn?"mos-sx-on":""} style={{display:"flex",gap:8,alignItems:"center",marginBottom:12}}>
       <div style={{position:"relative",flex:1,minWidth:0}}>
         <span style={{position:"absolute",left:14,top:"50%",transform:"translateY(-50%)"}}><Icon name="search" size={14} color={T.faint}/></span>
-        <input ref={sxRef} className="mos-sx-in" onFocus={()=>setSxOn(true)} onBlur={()=>setSxOn(false)} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
+        <input aria-label="Search" ref={sxRef} className="mos-sx-in" onFocus={()=>setSxOn(true)} onBlur={()=>setSxOn(false)} value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search…" style={{width:"100%",background:T.white,border:`1px solid ${search?T.black:T.rule}`,borderRadius:12,padding:"12px 14px 12px 40px",fontSize:13,color:T.black,outline:"none",boxSizing:"border-box",fontFamily:sans,transition:"border-color 0.15s"}}/>
         {search&&<button onClick={()=>setSearch("")} style={{position:"absolute",right:12,top:"50%",transform:"translateY(-50%)",background:"none",border:"none",fontSize:14,color:T.mid,cursor:"pointer"}}>✕</button>}
       </div>
       <button className="mos-sx-cancel" onMouseDown={e=>e.preventDefault()} onClick={()=>sxRef.current&&sxRef.current.blur()} style={{flexShrink:0,background:"none",border:"none",color:T.accent,fontFamily:sans,fontSize:15,cursor:"pointer",minHeight:44,padding:"0 4px"}}>Cancel</button>
@@ -7395,7 +7395,7 @@ function FragPicker({ value, onPick, onSearch, placeholder }) {
   }, [q]);
   return (
     <div style={{ position:"relative" }}>
-      <input value={q} onChange={e => { picked.current = false; setQ(e.target.value); onPick(""); setOpen(true); }} onFocus={() => res.length && setOpen(true)} placeholder={placeholder || "Type a name or house…"} autoComplete="off" style={{ ...FIELD, borderColor:value ? "var(--accent)" : T.rule }}/>
+      <input aria-label={placeholder || "Type a name or house"} value={q} onChange={e => { picked.current = false; setQ(e.target.value); onPick(""); setOpen(true); }} onFocus={() => res.length && setOpen(true)} placeholder={placeholder || "Type a name or house…"} autoComplete="off" style={{ ...FIELD, borderColor:value ? "var(--accent)" : T.rule }}/>
       {value && <span aria-hidden="true" style={{ position:"absolute", right:14, top:"50%", transform:"translateY(-50%)", color:"var(--accent)", fontSize:18 }}>✓</span>}
       {open && !value && q.trim().length >= 2 && (
         <div style={{ position:"absolute", left:0, right:0, top:"calc(100% + 6px)", zIndex:20, background:T.white, border:`1px solid ${T.rule}`, borderRadius:14, boxShadow:"0 12px 28px rgba(0,0,0,0.4)", maxHeight:300, overflowY:"auto" }}>
@@ -7748,7 +7748,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
       {(
         <div style={{background:glowBg(topAccordHex(f1o) || "#E2639B", topAccordHex(f2o) || "#B193EA", T.lift),border:`1px solid ${T.rule}`,borderRadius:22,padding:18,marginBottom:16,boxShadow:"0 10px 30px rgba(0,0,0,0.22)"}}>
           <Lbl>Name</Lbl>
-          <input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Rainy Sunday" style={{...inp,marginBottom:16}}/>
+          <input aria-label="Layering name" value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Rainy Sunday" style={{...inp,marginBottom:16}}/>
           <Lbl>Layer with</Lbl>
           <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:16}}>
             {[{key:"fragrance",label:"Fragrance",iconName:"spray"},{key:"lotion",label:"Lotion",iconName:"lotion"},{key:"oil",label:"Body Oil",iconName:"droplet"}].map(lt=>(
@@ -7769,7 +7769,7 @@ function LayeringTab({ layers, onSaveLayer, onSearch, fragrances, statusSets, on
             )}
           </div>
           <ComboPreview a={f1o} b={f2o} second={layerWith==="fragrance"}/>
-          <div style={{marginBottom:16}}><Lbl>Notes</Lbl><textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="How to apply, what it smells like…" rows={3} style={{...inp,resize:"vertical",lineHeight:1.6,padding:"12px 14px"}}/></div>
+          <div style={{marginBottom:16}}><Lbl>Notes</Lbl><textarea aria-label="How to apply, what it smells like" value={note} onChange={e=>setNote(e.target.value)} placeholder="How to apply, what it smells like…" rows={3} style={{...inp,resize:"vertical",lineHeight:1.6,padding:"12px 14px"}}/></div>
 
           
           <Lbl>Who can see it</Lbl>
@@ -8028,7 +8028,7 @@ function StoreFinder({ onBack, onOpenBrand }) {
       <h3 style={{ fontFamily:serif, fontSize:"clamp(30px, 3.4vw, 50px)", fontWeight:400, letterSpacing:-0.6, color:T.black, margin:"0 0 10px" }}>Find where to try it.</h3>
       <p style={{ fontFamily:sans, fontSize:"clamp(14px, 1.1vw, 16px)", color:T.mid, lineHeight:1.65, margin:"0 0 22px", maxWidth:680 }}>Niche stores and sample sets, worldwide. Listings come from store pages and public guides, so check hours and ranges on the store's own site before you go.</p>
       <div style={{ display:"flex", gap:8, alignItems:"center", marginBottom:12, maxWidth:620 }}>
-        <input className="mos-in" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by city, country, store or house" style={{ flex:1, minWidth:0 }}/>
+        <input aria-label="Search by city, country, store or house" className="mos-in" value={q} onChange={e => setQ(e.target.value)} placeholder="Search by city, country, store or house" style={{ flex:1, minWidth:0 }}/>
         <FilterBtn open={showF} active={country !== "All" || cat !== "all"} onClick={() => setShowF(v => !v)}/>
       </div>
       {showF && (
@@ -8539,8 +8539,8 @@ function WaitlistScreen({ onJoin, onHaveCode }) {
               </p>
             </div>
             <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:14 }}>
-              <input value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="Your name" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
-              <input value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+              <input aria-label="Your name" value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="Your name" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+              <input aria-label="Email address" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
             </div>
             {error && <p style={{ fontFamily:sans, fontSize:12, color:T.bad, margin:"0 0 12px" }}>{error}</p>}
             <button onClick={handleSubmit} disabled={loading} style={{ width:"100%", padding:"16px 0", borderRadius:14, background:loading?T.faint:T.black, border:"none", color:T.white, fontSize:14, fontFamily:sans, fontWeight:500, cursor:loading?"not-allowed":"pointer", transition:"background-color .2s, box-shadow .2s", boxShadow:loading?"none":"0 8px 24px rgba(201,32,107,0.28)" }}>
@@ -8648,8 +8648,8 @@ function LandingScreen({ onSignIn, onHaveCode }) {
               <p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:"0 0 4px" }}>Join the beta list</p>
               <p style={{ fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 16px" }}>Just your first name and email. No password, no payment.</p>
               <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:12 }}>
-                <input value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="First name" autoComplete="given-name" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
-                <input value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" autoComplete="email" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
+                <input aria-label="First name" value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="First name" autoComplete="given-name" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
+                <input aria-label="Email address" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" autoComplete="email" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
               </div>
               {error && <p role="alert" style={{ fontSize:13, color:T.bad, margin:"0 0 10px" }}>{error}</p>}
               <button onClick={submit} disabled={loading} style={ctaBtn(!loading)}>{loading ? "Joining…" : "Save my spot"}</button>
@@ -8944,8 +8944,8 @@ function BetaSignupCard({ heading = "Join the beta list", note = "Just your firs
         <p style={{ fontFamily:serif, fontSize:22, color:T.black, margin:"0 0 4px" }}>{heading}</p>
         <p style={{ fontSize:13, color:T.mid, lineHeight:1.6, margin:"0 0 16px" }}>{note}</p>
         <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:12 }}>
-          <input value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="First name" autoComplete="given-name" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
-          <input value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" autoComplete="email" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
+          <input aria-label="First name" value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="First name" autoComplete="given-name" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
+          <input aria-label="Email address" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" autoComplete="email" style={inp} onKeyDown={e => e.key === "Enter" && submit()}/>
         </div>
         {error && <p role="alert" style={{ fontSize:13, color:T.bad, margin:"0 0 10px" }}>{error}</p>}
         <button onClick={submit} disabled={loading} style={ctaBtn(!loading)}>{loading ? "Joining…" : cta}</button>
@@ -9334,7 +9334,7 @@ function BrandSubmitPage() {
           <div style={{ display:"flex", flexWrap:"wrap", gap:8 }}>
             {DIVERSITY_OPTS.map(d => { const on = h.diversity.includes(d); return <button type="button" key={d} onClick={() => toggleDiv(d)} aria-pressed={on} style={{ minHeight:42, padding:"0 14px", borderRadius:21, border:`1px solid ${on ? "transparent" : T.rule}`, background:on ? "var(--accent)" : T.white, color:on ? "var(--on-accent)" : T.ink, fontFamily:sans, fontSize:13.5, cursor:"pointer" }}>{d}</button>; })}
           </div>
-          <input className="mos-in" style={{ marginTop:10 }} value={h.diversityOther} onChange={e => setHF("diversityOther", e.target.value)} placeholder="Other (please describe)"/>
+          <input aria-label="Other (please describe)" className="mos-in" style={{ marginTop:10 }} value={h.diversityOther} onChange={e => setHF("diversityOther", e.target.value)} placeholder="Other (please describe)"/>
         </FormField>
         <FormField group label="Brand type">{choice(h.brandType, [{ val:"Indie", label:"Indie" }, { val:"Niche", label:"Niche" }, { val:"Designer", label:"Heritage" }], v => setHF("brandType", v))}</FormField>
         <FormField group label="Price tier">{choice(h.priceTier, [{ val:"Mass-market", label:"Mass-market" }, { val:"Prestige", label:"Prestige" }, { val:"Luxury", label:"Luxury" }], v => setHF("priceTier", v))}</FormField>
@@ -9592,7 +9592,7 @@ function PreviewAdmin() {
       <h1 style={{ fontFamily:serif, fontWeight:400, fontSize:34, letterSpacing:-0.6, color:T.black, margin:"0 0 6px" }}>Brand preview links</h1>
       <p style={{ ...small, lineHeight:1.6, margin:"0 0 18px", fontSize:13 }}>Each brand has two private links: its own page and the completed example. Recording the day you emailed a brand starts its 14 days. Until then both links stay open, to a safety expiry on Feb 3, 2027.</p>
       <div style={{ display:"flex", gap:8, flexWrap:"wrap", margin:"0 0 14px" }}>
-        <input value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { setPage(0); load(q, 0); } }} placeholder="Search brands" style={{ ...FIELD, flex:"1 1 200px", minHeight:44 }}/>
+        <input aria-label="Search brands" value={q} onChange={e => setQ(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { setPage(0); load(q, 0); } }} placeholder="Search brands" style={{ ...FIELD, flex:"1 1 200px", minHeight:44 }}/>
         <button onClick={() => { setPage(0); load(q, 0); }} style={{ ...btn, minHeight:44 }}>Search</button>
         <button onClick={exportAll} disabled={busy} style={{ ...btn, minHeight:44 }}>Download all links (CSV)</button>
         <a href="/" style={{ ...btn, minHeight:44, display:"inline-flex", alignItems:"center", textDecoration:"none" }}>Back to the site</a>
@@ -9779,7 +9779,7 @@ function InviteAdmin() {
         {isOpen !== null && <button onClick={() => setOpen(!isOpen)} style={btn}>{isOpen ? "Close" : "Open"}</button>}
       </div>
       <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:12 }}>
-        <input value={note} onChange={e => setNote(e.target.value)} placeholder="Who is it for? (e.g. Maya, ScentXplore)" style={inp}/>
+        <input aria-label="Who is it for? (e.g. Maya, ScentXplore)" value={note} onChange={e => setNote(e.target.value)} placeholder="Who is it for? (e.g. Maya, ScentXplore)" style={inp}/>
         <div style={{ display:"flex", gap:10, alignItems:"center" }}>
           <span style={{ fontSize:13, color:T.mid, whiteSpace:"nowrap" }}>People who can use it</span>
           <input value={uses} onChange={e => setUses(e.target.value.replace(/\D/g, ""))} inputMode="numeric" style={{ ...inp, width:90 }}/>
@@ -10042,17 +10042,17 @@ function LoginScreen({ onWaitlist }) {
         <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:14 }}>
           {mode === "signup" && (
             <>
-              <input value={inviteCode} onChange={e => { setInviteCode(e.target.value.toUpperCase()); setError(""); }} placeholder="Invite code" style={{ ...inp, letterSpacing:"0.08em" }} autoCapitalize="characters" onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
-              <input value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="Your name" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+              <input aria-label="Invite code" value={inviteCode} onChange={e => { setInviteCode(e.target.value.toUpperCase()); setError(""); }} placeholder="Invite code" style={{ ...inp, letterSpacing:"0.08em" }} autoCapitalize="characters" onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+              <input aria-label="Your name" value={name} onChange={e => { setName(e.target.value); setError(""); }} placeholder="Your name" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
               <div>
-                <input value={username} onChange={e => { setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g,"")); setError(""); }} placeholder="Username (e.g. scenthunter_uk)" style={inp} maxLength={20} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+                <input aria-label="Username (e.g. scenthunter_uk)" value={username} onChange={e => { setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g,"")); setError(""); }} placeholder="Username (e.g. scenthunter_uk)" style={inp} maxLength={20} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
                 <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"5px 0 0" }}>Letters, numbers, underscores. 3–20 characters. Publicly visible.</p>
               </div>
               <CountryPicker value={country} onChange={setCountry}/>
             </>
           )}
-          <input value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
-          <input value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder="Password" type="password" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+          <input aria-label="Email address" value={email} onChange={e => { setEmail(e.target.value); setError(""); }} placeholder="Email address" type="email" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
+          <input aria-label="Password" value={password} onChange={e => { setPassword(e.target.value); setError(""); }} placeholder="Password" type="password" style={inp} onKeyDown={e => e.key==="Enter" && handleSubmit()}/>
         </div>
 
         <Turnstile onToken={setCaptcha} resetKey={captchaReset + mode}/>
@@ -10073,7 +10073,7 @@ function LoginScreen({ onWaitlist }) {
             {!forgotSent ? (
               <>
                 <p style={{ fontFamily:sans, fontSize:12, color:T.ink, margin:"0 0 10px", lineHeight:1.6 }}>Enter the email address on your account and we'll send a reset link.</p>
-                <input value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} placeholder="Email address" type="email" style={{ ...inp, marginBottom:10 }}/>
+                <input aria-label="Email address" value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} placeholder="Email address" type="email" style={{ ...inp, marginBottom:10 }}/>
                 <div style={{ display:"flex", gap:8 }}>
                   <button onClick={() => setShowForgot(false)} style={{ flex:1, padding:"10px 0", borderRadius:10, border:`1px solid ${T.rule}`, background:T.white, color:T.mid, fontSize:12, fontFamily:sans, cursor:"pointer" }}>Cancel</button>
                   <button onClick={handleForgotSubmit} style={{ flex:2, padding:"10px 0", borderRadius:10, background:T.black, border:"none", color:T.white, fontSize:12, fontFamily:sans, cursor:"pointer" }}>Send reset link</button>
@@ -10142,7 +10142,7 @@ function OnboardingScreen({ onComplete }) {
         <p style={{ fontFamily:sans, fontSize:13, color:T.mid, lineHeight:1.65, margin:"0 0 28px" }}>Your username is how the community will know you. Choose carefully, it's how your reviews and layering combos are credited.</p>
         <div style={{ display:"flex", flexDirection:"column", gap:10, marginBottom:14 }}>
           <div>
-            <input value={username} onChange={e => { setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, "")); setError(""); }} placeholder="Username (e.g. scenthunter_uk)" style={inp} maxLength={20}/>
+            <input aria-label="Username (e.g. scenthunter_uk)" value={username} onChange={e => { setUsername(e.target.value.replace(/[^a-zA-Z0-9_]/g, "")); setError(""); }} placeholder="Username (e.g. scenthunter_uk)" style={inp} maxLength={20}/>
             <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"5px 0 0" }}>Letters, numbers, underscores. 3–20 characters.</p>
           </div>
           <CountryPicker value={country} onChange={setCountry}/>
@@ -10242,7 +10242,7 @@ function ProfileEditor({ user, onCancel, onSaved }) {
   return (
     <div>
       <p style={{ ...FLABEL, margin:"0 0 6px" }}>Bio</p>
-      <textarea value={bio} onChange={e => setBio(e.target.value.slice(0, 280))} rows={4} placeholder="A line or two about your nose." style={{ ...FIELD, padding:"12px 14px", lineHeight:1.5, resize:"vertical" }}/>
+      <textarea aria-label="A line or two about your nose" value={bio} onChange={e => setBio(e.target.value.slice(0, 280))} rows={4} placeholder="A line or two about your nose." style={{ ...FIELD, padding:"12px 14px", lineHeight:1.5, resize:"vertical" }}/>
       <p style={{ fontFamily:sans, fontSize:12, color:T.faint, margin:"4px 0 18px", textAlign:"right" }}>{bio.length} / 280</p>
       <p style={{ ...FLABEL, margin:"0 0 6px" }}>Country</p>
       <CountryPicker value={country} onChange={setCountry} style={{ marginBottom:18 }}/>
@@ -11540,6 +11540,7 @@ export default function SillageApp() {
       </header>
 
       <main className="mos-main mos-wrap" style={{ position:"relative", zIndex:1, paddingTop:28, paddingBottom:64 }}>
+        <h1 style={{ position:"absolute", width:1, height:1, margin:-1, overflow:"hidden", clipPath:"inset(50%)", whiteSpace:"nowrap" }}>{activeTab}</h1>
         {activeTab==="Discover"   && <DiscoverTab   onSignOut={handleSignOut} onOpenBrand={openBrand} onOpenPerfumer={openPerfumer} onOpenProfile={openProfile} following={following} fragrances={fragrances} serverShelves={serverShelves} onSearch={serverShelves ? searchFrags : null} onOpenFrag={openFrag} userStatuses={userStatuses} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} currentUser={currentUser}/>}
         {activeTab==="Collection" && <CollectionTab onAddFrags={applyImport} resetKey={collReset} onSearch={searchFrags} onOpenBrand={openBrand} onEvents={EVENTS_PREVIEW ? () => setEventsOpen(true) : null} onWishlist={onSkinWishlist} onImport={() => {}} importOpen={importOpen} setImportOpen={setImportOpen} importNode={<ImportSheet inline fragrances={fragrances} existing={statusSets} onApply={applyImport} onClose={() => setImportOpen(false)}/>} fragrances={fragrances} onOpenFrag={openFrag} statuses={userStatuses} statusSets={statusSets} reactions={reactions} onReaction={onReaction} onSuggest={() => setShowSuggest(true)} wears={wears} onOpenJournal={() => setActiveTab("Journal")}/>}
         {activeTab==="Layering"   && <div className="mos-prose"><LayeringTab layers={layers} onSaveLayer={saveLayer} onSearch={searchFrags} fragrances={fragrances} statusSets={statusSets} onOpenFrag={openFrag} onLogLayerWear={logLayerWear}/></div>}
